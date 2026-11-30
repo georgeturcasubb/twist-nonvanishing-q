@@ -1,130 +1,107 @@
-# Theorem 1.1.5 and its cited inputs
+# Review material
 
-The public library proves the pair theorem
-relative to §1.1.4 and §2.2.1. Both are explicit per-curve hypotheses.
-The source table below pins the editions used for the density statement.
-[Checked pair theorem](../Diaconu/Rational/Pair.lean) · [Density hypothesis](../Diaconu/Rational/Goldfeld.lean)
+The library in [`Diaconu/Rational/`](../Diaconu/Rational) proves Theorems 1.1.5 and 1.1.6 of the
+rational-twists manuscript relative to the results that the manuscript quotes. This folder holds
+what a reader needs in order to check that claim: the two theorems exactly as the manuscript
+prints them, which remain open, the two statements displayed in the main README, an axiom check,
+and notes that compare each Lean hypothesis and definition with the manuscript and with its
+source.
+
+Everything here is compiled by `lake build Review`. Nothing in the library depends on this
+folder.
+
+## What is in this folder
+
+| File | What it is |
+| --- | --- |
+| [`Pair.lean`](Pair.lean) | Theorem 1.1.5 with exactly the hypotheses printed in the manuscript. It is an open statement, declared with `theorem_wanted`: Lean checks that it is well formed and records it as a goal. Proving it requires the periodicity of root numbers. |
+| [`PairRelative.lean`](PairRelative.lean) | Theorem 1.1.5 as it is displayed in the main README, proved by the public theorem. |
+| [`PairCheck.lean`](PairCheck.lean) | The same theorem with the project's predicates written out: the continued L-functions, the plus sign in the functional equation, the signed periodicity, and the nonzero product. |
+| [`Unconditional.lean`](Unconditional.lean) | Theorem 1.1.6 with exactly the hypotheses printed in the manuscript. Open, as above. Proving it requires periodicity and the Selmer results (S1), (S2), (S3). |
+| [`UnconditionalRelative.lean`](UnconditionalRelative.lean) | Theorem 1.1.6 as it is displayed in the main README, proved by the public theorem. |
+| [`Axioms.lean`](Axioms.lean) | Asks Lean for the axioms behind 22 results, the two theorems included. The build fails unless each list is `propext`, `Classical.choice`, `Quot.sound`. |
+| [`Pair.md`](Pair.md) | Notes on Theorem 1.1.5: the statement clause by clause, the two cited inputs, and the map from the written proof to Lean, with manuscript line numbers. |
+| [`Unconditional.md`](Unconditional.md) | Notes on Theorem 1.1.6: the two geometric definitions, the cited inputs with their sources, and the proof map. |
 
 ## Pinned sources
 
+Line numbers in the notes refer to these files. The manuscript is kept locally in the Git-ignored
+`paper/` directory.
+
 | Source | Locator | SHA-256 |
 | --- | --- | --- |
-| `paper/rational-twists.tex` | Lines 76–96, notation and red paragraph `announced`. Lines 99–107 distinguish the two pair theorems. | `b93cf189c4b940017a798c7f82c9a41cdcc3f356cc034812c9c5f59ba2e9a717` |
+| `paper/rational-twists.tex` | Lines 76–96, notation and red paragraph `announced`. Lines 99–107, the two pair theorems. | `b93cf189c4b940017a798c7f82c9a41cdcc3f356cc034812c9c5f59ba2e9a717` |
 | `paper/rational-twists.pdf` | Page 2, §1.1.4 | `5beb3792a1d1e60879946dfc2d8033ab54c7c7ff6e88ec178169575bb98fe109` |
-| [OpenAI, Theorem 1.2, October 7 edition](https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/preprints/Goldfelds-analytic-density-conjecture-and-the-2-converse-for-elliptic-curves-October-7-2026/build/sections/00-introduction.tex) | Introduction, display under `thm:main-density`. Hash covers the whole introduction file. | `adf4b79dafca784ddc4f114e94a69def81aae36d1dfba0aa98cf9d4f21f1ca7e` |
+| [OpenAI, Theorem 1.2, October 7 edition](https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/preprints/Goldfelds-analytic-density-conjecture-and-the-2-converse-for-elliptic-curves-October-7-2026/build/sections/00-introduction.tex) | Introduction, display under `thm:main-density`. The hash covers the whole introduction file. | `adf4b79dafca784ddc4f114e94a69def81aae36d1dfba0aa98cf9d4f21f1ca7e` |
 
-## Correspondence with the manuscript
+The other sources are public and are cited by version:
+[Cowland Kellock–Dokchitser, Theorem 2.13(i)](https://arxiv.org/pdf/2303.07883v1#page=7),
+[Smith, Theorem 1.1 and equation (1.2)](https://arxiv.org/pdf/2503.17619v1#page=2),
+[Burungale–Tian, complex multiplication](https://arxiv.org/abs/2506.03465v2) and
+[Burungale–Tian, abelian two-division field, Theorem A](https://arxiv.org/abs/2611.11566v1).
 
-| Lean object | Source meaning |
-| --- | --- |
-| `E : RationalEllipticCurve` | Every nonsingular rational Weierstrass equation, with no restriction on reduction, torsion, isogenies or CM. |
-| `j : Fin 2` | Two separate limits, one for rank zero and one for rank one. |
-| `X : ℝ`, `twistsUpTo X` | A real cutoff tending to positive infinity. The finite interval from −⌊X⌋ to ⌊X⌋ counts each signed nonzero square-free integer once, including ±1. The denominator is the full family. |
-| `quadraticTwist E d` | A rational change of variables puts the equation in short form with coefficients A and B. The twist has coefficients d²A and d³B. The substitution (x,y) ↦ (dx,d²y) takes the manuscript's dy² = x³ + Ax + B to this model. |
-| `HasAnalyticRank W j` | An entire function agrees with the Hasse–Weil Dirichlet series by actual summation on Re(s) > 2 and has zero of order j at s = 1 (order zero includes a nonzero central value). The complex identity theorem makes that continuation unique. This relational definition requires no choice of an unspecified rank function. |
+## Record of checks
 
-The rational pair theorem uses the single-curve proposition only at its two
-curves. For each curve it counts twists satisfying neither the rank-zero nor
-the rank-one predicate. The other conclusions in OpenAI's Theorem 1.2 and the
-companion mean-rank theorem are outside this input.
+**30 November 2026. Statement of Theorem 1.1.5.** The first Lean statement was a faithful
+translation of the displayed theorem, but its proof could not be completed: Lemma 3.1.1 uses the
+periodicity of root numbers, which Mathlib does not have. The hypothesis `RootNumberPeriodicFor`
+was added for each curve, in the same style as the density hypothesis. The finished proof was
+then recompiled from source and its axioms were inspected.
 
-## Theorem 1.1.5 over ℚ
+**30 November and 1 December 2026. Theorem 1.1.6.** The statement was reviewed in the same way.
+One-way parity, the distribution over all non-zero integers and the two separate converses were
+agreed as hypotheses on a single function `corank`. The proof was recompiled from source. The
+transport of complex multiplication along the twist, the example y² = x³ − x and the use of
+(S1), (S2), (S3) were read step by step. A comments-only pass over eight proof files, commit
+`deb011a`, was confirmed to change no code.
 
-The theorem labelled `thm:pair` on page 2 (TeX lines 99–103) assumes §1.1.4
-for each of two rational elliptic curves and the existence of a single signed
-square-free twist with both root numbers positive. Write $\mathcal D^{++}(X)$
-for those common positive-sign twists with $0<|d|\le X$. Adrian's conclusion is
+**1 December 2026. Final revision.** Starting from commit `9593389`:
 
-$$
-\lim_{X\to\infty}
-\frac{\#\{d\in\mathcal D^{++}(X) : L(E_1^{(d)},1)L(E_2^{(d)},1)\ne0\}}
-     {\#\mathcal D^{++}(X)}=1.
-$$
+- All 33 Lean modules were recompiled from source with Lean 4.36.0, outside Lake and its cache,
+  with warnings treated as errors. The compiled Mathlib and its dependencies were taken from the
+  local build, each at the commit recorded in `lake-manifest.json`, with a clean tree. There was
+  no error and no warning.
+- `#print axioms` was run on all 106 public declarations of the library. Each depends on
+  `propext`, `Classical.choice`, `Quot.sound` or a subset of them.
+- A `sorry` was planted in the lemma `sum_Icc_inv_sq_le` of a scratch copy. The compilation then
+  fails, and `sorryAx` appears in exactly the declarations that use the lemma, the two main
+  theorems included. So both checks see through imported modules.
+- The sources contain no `sorry`, no `axiom`, no `native_decide` and no `set_option`. The only
+  notations they introduce are local abbreviations, such as `K` for `AlgebraicClosure ℚ`.
+- The six cited inputs were compared again with their sources: the pinned OpenAI introduction,
+  whose hash was recomputed, and the arXiv versions listed above. For the two papers of Burungale
+  and Tian the comparison was made with the abstracts. The twist model, the families counted and
+  the directions used agree with the Lean hypotheses.
+- The definitions of Mathlib on which the statements rest were read at the pinned commit, in
+  particular `WeierstrassCurve.LFunction`, which uses a minimal model and the Euler factors for
+  good, split multiplicative, nonsplit multiplicative and additive reduction.
 
-The product is consequently nonzero for infinitely many square-free $d$.
-The two curves may coincide or be isogenous.
+The same revision changed the following.
 
-| Manuscript clause | Corresponding Lean expression |
-| --- | --- |
-| Elliptic curves over ℚ (line 100) | `E₁ E₂ : RationalEllipticCurve` |
-| §1.1.4 for the first curve (lines 92–99) | `h₁ : GoldfeldDensityFor E₁` |
-| §1.1.4 for the second curve (lines 92–99) | `h₂ : GoldfeldDensityFor E₂` |
-| A common positive-sign twist (line 100) | `hCommon : ∃ d₀ : TwistParameter, BothRootNumbersPositive E₁ E₂ d₀` |
-| Relative density one (line 101) | `Tendsto` of the nonvanishing count divided by the size of `positiveSignTwistsUpTo E₁ E₂ X` |
-| Infinitely many twists (line 102) | `Set.Infinite {d : TwistParameter \| CentralProductNonzero E₁ E₂ d}` |
+- Docstrings were expanded in the files that state the theorems and their hypotheses, and every
+  helper lemma received a docstring. These edits touch comments only: for each of the 18 edited
+  library files the code with comments removed is identical to that of commit `9593389`.
+- [`Axioms.lean`](Axioms.lean) and [`PairRelative.lean`](PairRelative.lean) were added, the
+  statement in [`UnconditionalRelative.lean`](UnconditionalRelative.lean) was annotated, and
+  `scripts/check_readme.py` was added.
+- The main README was rewritten, and the notes of this folder were reorganized. Their formulas
+  were rewritten so that they render on GitHub.
+- Two files that only re-exported library modules, `Goldfeld.lean` and `IntegerTwist.lean`, were
+  removed from this folder.
 
-The Lean definitions use the manuscript's arithmetic functional equation
-(lines 144–151).
-`HasPositiveRootNumber` asks for a positive conductor scale and an entire
-completion satisfying $\Lambda(2-s)=\Lambda(s)$. The true conductor supplies
-this scale when the sign is positive. For the converse, the sign-comparison
-lemma compares two completions at a real $x>2$ with $L(x)\ne0$ and at $2-x$.
-Both scale factors are positive on the real axis, so opposite signs would force
-$L(x)=0$.
-`CentralProductNonzero` uses the product of the two continued values at 1.
-[Definitions](../Diaconu/Rational/PairDefinitions.lean) · [Sign comparison](../Diaconu/Rational/FunctionalEquation.lean)
-
-### Periodicity in the proof
-
-Lemma 3.1.1 uses §2.2.1 to transfer the two positive root numbers at $d_0$
-to square-free twists of the same sign in a residue class (TeX lines 193–201).
-The cited theorem gives the common modulus $4N_E^2$ for the two signs of
-the twist parameter, including parameters sharing primes with the conductor.
-[Cowland Kellock–Dokchitser, Theorem 2.13(i), p. 7](https://arxiv.org/pdf/2303.07883#page=7)
-
-| Input to the proof of §§3–4 | Binder in `simultaneousNonvanishingOfGoldfeldOfPeriodicity` |
-| --- | --- |
-| §2.2.1 for the first curve | `hPer₁ : RootNumberPeriodicFor E₁` |
-| §2.2.1 for the second curve | `hPer₂ : RootNumberPeriodicFor E₂` |
-
-`RootNumberPeriodicFor E` asks for some positive period. For the progression
-$d=d_0m$, take positive square-free $m$ congruent to $1$ modulo $|d_0|P_1P_2$,
-where $P_i$ is a period for $E_i$. The factor $|d_0|$ ensures that $m$ is
-coprime to $d_0$, so $d_0m$ is square-free.
-The functional equation needed for the central-zero argument comes from
-`HasPositiveRootNumber`. The rank predicate supplies continuation and central order.
-
-The agreed formalization treats §2.2.1 as a cited input. The declaration
-`simultaneousNonvanishingOfGoldfeld` is an open `theorem_wanted` with
-the hypotheses as printed. Building the review tree type-checks this
-declaration. A Lean proof of
-`∀ E : RationalEllipticCurve, RootNumberPeriodicFor E` would discharge the
-two periodicity hypotheses of the public theorem. [Manuscript statement](Pair.lean)
-
-The observation in §1.1.7 also gives a finite way to check the common-twist hypothesis. For the least common multiple of the two supplied periods, the program searches each attainable residue class for its first positive square-free representative and includes its negative. For instance, the first square-free integer congruent to 4 modulo 5 is 14. Termination follows from Mathlib's theorem on primes in an arithmetic progression after dividing the modulus and residue by their gcd. Correctness requires the two sign evaluations only on this finite set. [Finite test and opposite-sign vanishing](../Diaconu/Rational/SignTest.lean)
-
-## Proof map
-
-| Manuscript | Corresponding Lean declarations |
-| --- | --- |
-| Lemma 2.1.3, lines 154–159 | `not_hasAnalyticRank_of_central_zero` excludes analytic ranks zero and one for a positive-sign central zero. [Analytic argument](../Diaconu/Rational/Analytic.lean) |
-| Lemma 3.1.1, lines 193–202 | Given the periods $4N_i^2$, `exists_twistParameter_mul_of_conductor_periods` gives the common positive-sign twist $d_0m$ for each permitted multiplier at the printed modulus $4\lvert d_0\rvert N_1^2N_2^2$. Multiplication by $d_0$ is injective. `exists_progression_card_le` gives the counting version used when the periods are supplied existentially. [Progression](../Diaconu/Rational/Progression.lean) |
-| Lemma 3.2.1, lines 206–218 | `squarefree_progression_lower_bound` gives $Y/(4M)-\sqrt Y-1$ for $Y\ge1$. It uses `sum_Icc_inv_sq_le` to bound the sum over all integers from $2$ to $\lfloor\sqrt Y\rfloor$. [Sieve](../Diaconu/Rational/Sieve.lean) · [Reciprocal-square sum](../Diaconu/Rational/SieveSum.lean) |
-| Corollary 3.3.1, lines 222–229 | `eventually_le_positiveSignTwistsUpTo_of_conductor_periods` gives the eventual lower bound $X/(8M\lvert d_0\rvert)$ with the printed $M$. The pair theorem uses `exists_modulus_eventually_le_positiveSignTwistsUpTo` since any positive linear lower bound suffices. [Positive density](../Diaconu/Rational/PositiveDensity.lean) |
-| Lemma 4.1.1, lines 236–242 | `tendsto_exceptional_density` shows that the proportion of twists in neither of the two rank classes tends to zero **among all signed square-free twists**. [Analytic argument](../Diaconu/Rational/Analytic.lean) |
-| §4.2, lines 246–252 | `tendsto_positiveCentralZeros_of_goldfeld` bounds the positive-sign central zeros for each curve. The shared `simultaneousNonvanishing_of_centralZeros` uses their sum to bound the product-zero count. The linear lower bound for the common positive-sign family gives relative density one and infinitude. [Counting](../Diaconu/Rational/Counting.lean) · [Pair theorem](../Diaconu/Rational/Pair.lean) |
-| Remark after §4.2, lines 254–256 | `simultaneousNonvanishingOfHighRankEstimateOfPeriodicity` takes the two sublinear high-rank counts directly, together with periodicity and the common twist. [Rank.lean](../Diaconu/Rational/Rank.lean) |
-
-The library also proves the two formulations as printed in `Rank.lean`.
-Lemma 2.1.3 produces a finite rank at least two. Lemma 4.1.1 divides
-the number of twists of rank at least two by $X$. The functional-equation sign comparison
-and finiteness of the order of the continued L-series support the interpretation
-of the definitions. These three modules are outside the pair theorem's import
-chain. [Rank lemmas](../Diaconu/Rational/Rank.lean) · [Sign comparison](../Diaconu/Rational/FunctionalEquation.lean) · [Nontriviality of the L-series](../Diaconu/Rational/LSeriesNonzero.lean)
+After these changes all modules were recompiled in the same way, again without errors or
+warnings, and the axiom check passed.
 
 ## Reproducing the checks
 
-`lake build` checks the public proof. `lake build Review.PairCheck` checks a
-direct application of that theorem with the signs and product of continued
-central values written out. `lake build Review` also elaborates the open
-manuscript declarations. [Expanded statement check](PairCheck.lean)
-
-To inspect all axioms used transitively by the public theorem, run the
-following in the project environment.
-
-```lean
-import Diaconu
-
-#print axioms Diaconu.Rational.simultaneousNonvanishingOfGoldfeldOfPeriodicity
--- propext, Classical.choice, Quot.sound
+```sh
+lake exe cache get
+lake build
+lake build Review
+python3 scripts/check_readme.py
 ```
+
+`lake build` checks the public proofs. `lake build Review` compiles this folder: the axiom
+check, the two displayed statements, the expanded statement of Theorem 1.1.5, and the two open
+statements. The last command checks that the Lean quoted in the main README is the Lean in the
+sources.

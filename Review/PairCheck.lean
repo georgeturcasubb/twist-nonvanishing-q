@@ -16,10 +16,14 @@ namespace Diaconu.Rational
 open Filter
 open scoped Topology Classical
 
+/-- `L` is entire and is the sum of the Hasse–Weil series for `Re s > 2`.
+This is the body of `IsHasseWeilLFunction`. -/
 private def continuesSeries (W : WeierstrassCurve ℚ) (L : ℂ → ℂ) : Prop :=
   Differentiable ℂ L ∧ ∀ s : ℂ, 2 < s.re →
     LSeriesHasSum (fun n ↦ (W.LFunction n : ℂ)) s (L s)
 
+/-- The twist `E^{(d)}` has a completed function whose functional equation has sign `+1`.
+This is the body of `HasPositiveRootNumber`. -/
 private def hasPlusSign (E : RationalEllipticCurve) (d : TwistParameter) : Prop :=
   ∃ (N : ℕ) (L Λ : ℂ → ℂ), 0 < N ∧ continuesSeries (quadraticTwist E d) L ∧
     Differentiable ℂ Λ ∧
@@ -27,11 +31,14 @@ private def hasPlusSign (E : RationalEllipticCurve) (d : TwistParameter) : Prop 
       Λ s = (N : ℂ) ^ (s / 2) * (2 * (Real.pi : ℂ)) ^ (-s) * Complex.Gamma s * L s) ∧
     ∀ s : ℂ, Λ (2 - s) = Λ s
 
+/-- The periodicity input of §2.2.1, written out. This is the body of `RootNumberPeriodicFor`. -/
 private def hasSignedPeriod (E : RationalEllipticCurve) : Prop :=
   ∃ P : ℕ, 0 < P ∧ ∀ d d' : TwistParameter,
     d.val.sign = d'.val.sign → d.val ≡ d'.val [ZMOD (P : ℤ)] →
       (hasPlusSign E d ↔ hasPlusSign E d')
 
+/-- The product of the two continued central values is nonzero.
+This is the body of `CentralProductNonzero`. -/
 private def nonzeroProduct (E₁ E₂ : RationalEllipticCurve) (d : TwistParameter) : Prop :=
   ∃ L₁ L₂ : ℂ → ℂ, continuesSeries (quadraticTwist E₁ d) L₁ ∧
     continuesSeries (quadraticTwist E₂ d) L₂ ∧ L₁ 1 * L₂ 1 ≠ 0
