@@ -60,7 +60,7 @@ supplied arithmetic functional equation. [Sign comparison](../Diaconu/Rational/F
 | Manuscript | Checked step |
 | --- | --- |
 | §2.1.1, geometric CM | A change of Weierstrass coordinates gives an additive equivalence on points. In homogeneous coordinates it and its inverse are regular everywhere. Conjugation preserves regularity and commutes with integer multiplication. Applying this to the short-model change and twist dilation over the algebraic closure proves `hasComplexMultiplication_integerQuadraticTwist_iff`. [Affine point map](../Diaconu/Rational/CoordinateChange.lean) · [Composition of regular maps](../Diaconu/Rational/GeometricCoordinateChange.lean) · [CM transport](../Diaconu/Rational/ComplexMultiplication.lean) |
-| §2.1.1, two-division field | Passing to short form translates the roots over ℚ. Twisting then scales them by the nonzero integer parameter. The twisted two-torsion polynomial splits over the original splitting field, so abelianity descends along a field embedding. [Two-division-field transport](../Diaconu/Rational/TwoDivisionField.lean) |
+| §2.1.1, two-division field | Passing to short form translates the roots over ℚ, and twisting scales them by a nonzero integer. The two cubics split over exactly the same extensions. `twoDivisionField_integerQuadraticTwist_eq` identifies the fields they generate inside a common algebraic closure, and `hasAbelianTwoDivisionField_integerQuadraticTwist_iff` gives both directions for abelianity. Proposition 5.1.1 uses only transport from the original curve to its twist. [Two-division fields](../Diaconu/Rational/TwoDivisionField.lean) |
 | §5.1, lines 268–271 | Smith's disjoint corank-zero and corank-one classes together have size $2X+o(X)$. All nonzero integer parameters number at most $2X$. Forgetting square-freeness injects the twists of corank at least two into the remaining $o(X)$ integers. [Integer twists](../Diaconu/Rational/IntegerTwist.lean) · [Corank estimate](../Diaconu/Rational/CorankEstimate.lean) |
 | Proposition 5.1.1, lines 273–275 | On a positive-sign twist of corank at most one, parity forces corank zero. The applicable converse gives a nonzero continued value at 1. Uniqueness of continuation rules out a central zero for that twist. [Single-curve estimate](../Diaconu/Rational/Unconditional.lean) |
 | §5.2 | Each common positive-sign twist with vanishing product belongs to the central-zero set of at least one curve. The sum of those counts is $o(X)$, while the common family has at least $cX$ members. This gives density one and infinitude by the same counting lemma as in §4.2. [Shared counting argument](../Diaconu/Rational/Counting.lean) · [Pair theorem](../Diaconu/Rational/Unconditional.lean) |
@@ -77,6 +77,8 @@ inputs are the steps still required for the printed theorem. The relative proof
 is independent of the analytic density assertion in §1.1.4.
 
 ## Reproducing the checks
+
+The original reviewed proofs are at commit `a23da6c`. To inspect the subsequent comments-only pass over the eight proof files, run `git diff a23da6c deb011a -- Diaconu/Rational`. The two-division-field equality was added separately.
 
 `lake build` checks the proof and both predicates on the example curve.
 `lake build Review.UnconditionalRelative` applies the exported theorem to the

@@ -1,6 +1,6 @@
 # Theorem 1.1.5 and its cited inputs
 
-**Status on 30 November 2026.** The public library proves the pair theorem
+The public library proves the pair theorem
 relative to §1.1.4 and §2.2.1. Both are explicit per-curve hypotheses.
 The source table below pins the editions used for the density statement.
 [Checked pair theorem](../Diaconu/Rational/Pair.lean) · [Density hypothesis](../Diaconu/Rational/Goldfeld.lean)
@@ -91,16 +91,19 @@ declaration. A Lean proof of
 `∀ E : RationalEllipticCurve, RootNumberPeriodicFor E` would discharge the
 two periodicity hypotheses of the public theorem. [Manuscript statement](Pair.lean)
 
+The observation in §1.1.7 also gives a finite way to check the common-twist hypothesis. For the least common multiple of the two supplied periods, the program searches each attainable residue class for its first positive square-free representative and includes its negative. For instance, the first square-free integer congruent to 4 modulo 5 is 14. Termination follows from Mathlib's theorem on primes in an arithmetic progression after dividing the modulus and residue by their gcd. Correctness requires the two sign evaluations only on this finite set. [Finite test and opposite-sign vanishing](../Diaconu/Rational/SignTest.lean)
+
 ## Proof map
 
-| Manuscript | Lemmas used by the public pair theorem |
+| Manuscript | Corresponding Lean declarations |
 | --- | --- |
 | Lemma 2.1.3, lines 154–159 | `not_hasAnalyticRank_of_central_zero` excludes analytic ranks zero and one for a positive-sign central zero. [Analytic argument](../Diaconu/Rational/Analytic.lean) |
-| Lemma 3.1.1, lines 193–202 | `exists_modulus_bothRootNumbersPositive` combines the two periods. `exists_progression_card_le` injects the square-free multipliers into the common positive-sign twists by $m\mapsto d_0m$. [Sign transport](../Diaconu/Rational/Analytic.lean) · [Progression](../Diaconu/Rational/Progression.lean) |
+| Lemma 3.1.1, lines 193–202 | Given the periods $4N_i^2$, `exists_twistParameter_mul_of_conductor_periods` gives the common positive-sign twist $d_0m$ for each permitted multiplier at the printed modulus $4\lvert d_0\rvert N_1^2N_2^2$. Multiplication by $d_0$ is injective. `exists_progression_card_le` gives the counting version used when the periods are supplied existentially. [Progression](../Diaconu/Rational/Progression.lean) |
 | Lemma 3.2.1, lines 206–218 | `squarefree_progression_lower_bound` gives $Y/(4M)-\sqrt Y-1$ for $Y\ge1$. It uses `sum_Icc_inv_sq_le` to bound the sum over all integers from $2$ to $\lfloor\sqrt Y\rfloor$. [Sieve](../Diaconu/Rational/Sieve.lean) · [Reciprocal-square sum](../Diaconu/Rational/SieveSum.lean) |
-| Corollary 3.3.1, lines 222–229 | `exists_modulus_eventually_le_positiveSignTwistsUpTo` gives the eventual lower bound $X/(8M\lvert d_0\rvert)$. [Positive density](../Diaconu/Rational/PositiveDensity.lean) |
+| Corollary 3.3.1, lines 222–229 | `eventually_le_positiveSignTwistsUpTo_of_conductor_periods` gives the eventual lower bound $X/(8M\lvert d_0\rvert)$ with the printed $M$. The pair theorem uses `exists_modulus_eventually_le_positiveSignTwistsUpTo` since any positive linear lower bound suffices. [Positive density](../Diaconu/Rational/PositiveDensity.lean) |
 | Lemma 4.1.1, lines 236–242 | `tendsto_exceptional_density` shows that the proportion of twists in neither of the two rank classes tends to zero **among all signed square-free twists**. [Analytic argument](../Diaconu/Rational/Analytic.lean) |
 | §4.2, lines 246–252 | `tendsto_positiveCentralZeros_of_goldfeld` bounds the positive-sign central zeros for each curve. The shared `simultaneousNonvanishing_of_centralZeros` uses their sum to bound the product-zero count. The linear lower bound for the common positive-sign family gives relative density one and infinitude. [Counting](../Diaconu/Rational/Counting.lean) · [Pair theorem](../Diaconu/Rational/Pair.lean) |
+| Remark after §4.2, lines 254–256 | `simultaneousNonvanishingOfHighRankEstimateOfPeriodicity` takes the two sublinear high-rank counts directly, together with periodicity and the common twist. [Rank.lean](../Diaconu/Rational/Rank.lean) |
 
 The library also proves the two formulations as printed in `Rank.lean`.
 Lemma 2.1.3 produces a finite rank at least two. Lemma 4.1.1 divides
