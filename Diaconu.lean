@@ -1,10 +1,17 @@
 module
 
-public import Mathlib.Init
+public import Diaconu.Rational.Pair
+public import Diaconu.Rational.Unconditional
+public import Diaconu.Rational.CMExample
+public import Diaconu.Rational.TwoDivisionField
+public import Diaconu.Rational.Rank
+public import Diaconu.Rational.FunctionalEquation
 
 /-!
 # Twist nonvanishing over ℚ
 
-Public import root for verified results about simultaneous quadratic twists
-over the rationals. The proposed external density statement lives in `Review/`.
+Theorems 1.1.5 and 1.1.6 give density one and infinitely many simultaneous
+nonvanishing twists. Both use the periodicity of root numbers. Their
+single-curve inputs are the Goldfeld densities and the cited Selmer results,
+respectively. The congruent-number curve realizes both geometric conditions.
 -/
