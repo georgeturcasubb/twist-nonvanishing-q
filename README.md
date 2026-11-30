@@ -1,37 +1,45 @@
-# Adrian Diaconu's Lean formalization
+# Twist nonvanishing over ℚ
 
-The project is ready for the manuscript. To check the library from this
-directory, run `lake build`. The project pins Lean and mathlib to v4.32.1.
-The exact dependency revisions are in `lake-manifest.json`.
+Lean formalization of *Simultaneous non-vanishing of central values of quadratic
+twists over the rationals*, a manuscript credited to Adrian Diaconu and ChatGPT.
+The [function-field project](https://github.com/georgeturcasubb/twist-nonvanishing-ff)
+has its own repository.
 
-## When the paper arrives
+## Status
 
-Place Adrian's original PDF, TeX source, or source archive in `paper/`.
-Manuscript files in that directory are ignored by Git. Start with one
-numbered result whose proof will exercise the definitions the paper needs.
+The [first statement for review](Review/Goldfeld.lean) translates the external
+input in §1.1.4. For each elliptic curve over ℚ, among all signed square-free
+twists ordered by absolute value, the proportions with analytic ranks zero and
+one each tend to one half. The Lean file defines this proposition and records
+no proof of it. [Source and translation notes](Review/README.md)
 
-In a Codex chat opened in this project, use this prompt (adding the filename
-and theorem label if known).
+The intended statement of Theorem 1.1.5 takes explicit hypotheses
+`GoldfeldDensityFor E₁` and `GoldfeldDensityFor E₂`, together with the
+manuscript's common positive-sign twist. A future proof of
+`GoldfeldAnalyticDensity` could discharge both density hypotheses by
+application to the two curves. Theorem 1.1.6 uses the CM or abelian
+two-division-field condition on each curve and is independent of this input.
+Both pair theorems await formalization.
 
-> $lean-workflow Read the manuscript in paper/ and record its version and
-> SHA-256. Identify the main result and suggest a small first lemma. Trace its
-> notation and standing assumptions to the source, check what mathlib already
-> provides, and show me the complete proposed Lean declaration for review.
+## Build
 
-## Reproduce the setup on another machine
-
-With Git, elan and Python 3.10+ installed, run these commands from a checkout
-of this project. The submodule records the exact skills revision. Its installer
-creates local links to all 12 skills.
+The project pins Lean and mathlib to v4.36.0. With elan installed, run:
 
 ```sh
-git submodule update --init
-python3 tools/LeanAutoformalizationSkills/scripts/install_skills.py --agent codex --project . --dry-run
-python3 tools/LeanAutoformalizationSkills/scripts/install_skills.py --agent codex --project .
 lake exe cache get
 lake build
+lake env lean -DwarningAsError=true Review/Goldfeld.lean
 ```
 
-The workflow comes from Scott Armstrong's
-[LeanAutoformalizationSkills](https://github.com/scottnarmstrong/LeanAutoformalizationSkills).
-The checkout includes its license and third-party notices.
+The last command checks the proposed statement separately from the public
+library. Original manuscript files belong in the Git-ignored `paper/` directory.
+
+To install [Scott Armstrong's workflow skills](https://github.com/scottnarmstrong/LeanAutoformalizationSkills)
+in a fresh checkout, use Python 3.10+ and run:
+
+```sh
+git clone https://github.com/scottnarmstrong/LeanAutoformalizationSkills.git tools/LeanAutoformalizationSkills
+git -C tools/LeanAutoformalizationSkills checkout 1837b95b3d5a9fd8d311367603902ad7fe261adf
+python3 tools/LeanAutoformalizationSkills/scripts/install_skills.py --agent codex --project . --dry-run
+python3 tools/LeanAutoformalizationSkills/scripts/install_skills.py --agent codex --project .
+```

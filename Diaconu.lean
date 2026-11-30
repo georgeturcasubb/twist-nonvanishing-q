@@ -3,7 +3,8 @@ module
 public import Mathlib.Init
 
 /-!
-# Adrian Diaconu's formalization
+# Twist nonvanishing over ℚ
 
-This root module will import the verified results of the paper.
+Public import root for verified results about simultaneous quadratic twists
+over the rationals. The proposed external density statement lives in `Review/`.
 -/
