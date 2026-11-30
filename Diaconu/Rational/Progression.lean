@@ -27,6 +27,9 @@ theorem twistParameter_mul_injective (d₀ : TwistParameter) :
     Function.Injective (fun m : ℕ ↦ d₀.val * (m : ℤ)) :=
   fun _ _ heq ↦ Int.ofNat_inj.mp (mul_left_cancel₀ d₀.property.1 heq)
 
+/-- The core of Lemma 3.1.1, for any modulus `M` divisible by `|d₀|`. Suppose both signs are
+positive at every square-free `d ≡ d₀ (mod M)` with the sign of `d₀`. Then for every positive
+square-free `m ≡ 1 (mod M)` the product `d₀m` is a square-free twist with both signs positive. -/
 private theorem exists_twistParameter_mul_of_period {E₁ E₂ : RationalEllipticCurve}
     {d₀ : TwistParameter} {M : ℕ} (hdM : d₀.val.natAbs ∣ M)
     (hsigns : ∀ d : TwistParameter, d₀.val.sign = d.val.sign →

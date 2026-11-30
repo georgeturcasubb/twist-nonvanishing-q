@@ -21,6 +21,9 @@ namespace Diaconu.Rational
 open Filter
 open scoped Topology
 
+/-- Two completions `Λ`, `Λ'` of the same `L`-function, with scales `N` and `M`, satisfy
+`M^{x/2} Λ(x) = N^{x/2} Λ'(x)` for every real `x`. The identity holds for `Re s > 2` by the
+gamma-factor formulas, and the identity theorem extends it to the whole plane. -/
 private theorem scale_mul_completion_eq {N M : ℕ} (hN : 0 < N) (hM : 0 < M)
     {Λ Λ' : ℂ → ℂ} (hΛ : Differentiable ℂ Λ) (hΛ' : Differentiable ℂ Λ')
     (h : ∀ s : ℂ, 2 < s.re →
@@ -41,6 +44,8 @@ private theorem scale_mul_completion_eq {N M : ℕ} (hN : 0 < N) (hM : 0 < M)
   simpa only [Complex.ofReal_cpow (Nat.cast_nonneg M), Complex.ofReal_cpow (Nat.cast_nonneg N),
     Complex.ofReal_natCast, Complex.ofReal_div, Complex.ofReal_ofNat] using congrFun heq (x : ℂ)
 
+/-- A curve whose functional equation has sign `-1` does not satisfy `HasPositiveRootNumber`.
+Compare the two completions at a real `x > 2` with `L(x) ≠ 0` and at the reflected point `2 - x`. -/
 private theorem not_hasPositiveRootNumber_of_negative_sign {W : WeierstrassCurve ℚ}
     {N : ℕ} (hN : 0 < N) {L Λ : ℂ → ℂ}
     (hL : IsHasseWeilLFunction W L) (hΛ : Differentiable ℂ Λ)

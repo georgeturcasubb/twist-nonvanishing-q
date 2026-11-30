@@ -56,6 +56,9 @@ private theorem le_progression_card (K : ℕ) {M : ℕ} (hM : 0 < M) :
     exact (Int.le_ceil _).trans (le_max_left _ _)
   simpa only [Rat.cast_natCast, Rat.cast_div] using (Rat.cast_le (K := ℝ)).mpr hq
 
+/-- For a fixed `p`, the members of the progression `1 mod M` up to `K` that are divisible by `p²`
+number at most `K/(Mp²) + 1`. When `p` is prime to `M` they form one residue class modulo
+`Mp²` (Chinese remainder theorem). Otherwise there are none. -/
 private theorem squareDivisor_class_card_le (K : ℕ) {M p : ℕ} (hM : 0 < M) (hp : 0 < p) :
     (((Icc 1 K).filter (fun x ↦ x ≡ 1 [MOD M] ∧ p ^ 2 ∣ x)).card : ℝ)
       ≤ K / ((M : ℝ) * (p : ℝ) ^ 2) + 1 := by
@@ -80,6 +83,9 @@ private theorem squareDivisor_class_card_le (K : ℕ) {M p : ℕ} (hM : 0 < M) (
     rw [hempty, card_empty, Nat.cast_zero]
     positivity
 
+/-- A member of the progression up to `Y` that is not square-free is divisible by `p²` for some
+prime `p ≤ √Y`. So the excluded members are covered by the classes of the previous lemma with
+`2 ≤ p ≤ ⌊√Y⌋`. -/
 private theorem nonSquarefree_card_le_sum (M : ℕ) {Y : ℝ} (hY : 0 ≤ Y) :
     ((Icc 1 ⌊Y⌋₊).filter (fun x ↦ x ≡ 1 [MOD M] ∧ ¬Squarefree x)).card ≤
       ∑ p ∈ Icc 2 ⌊Real.sqrt Y⌋₊,

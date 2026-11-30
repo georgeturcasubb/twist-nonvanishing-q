@@ -19,6 +19,9 @@ namespace Diaconu.Rational
 open Filter
 open scoped Topology
 
+/-- The arithmetic function of a power series with constant term one, supported on the powers of
+the cardinality of a field, is multiplicative. For a finite field the cardinality is a prime
+power. For an infinite field it is the junk value zero and the statement is trivial. -/
 private theorem isMultiplicative_ofPowerSeries_card (k : Type*) [Field k]
     (f : PowerSeries ℤ) (hf : f.constantCoeff = 1) :
     (ArithmeticFunction.ofPowerSeries (Nat.card k) f).IsMultiplicative := by

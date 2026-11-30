@@ -20,6 +20,8 @@ namespace Diaconu.Rational
 
 open Polynomial
 
+/-- Passing to the short model translates the two-torsion cubic: the cubic of the short model is
+`p(x + r)`, where `p` is the cubic of `W` and `r` is rational. -/
 private theorem toShortNF_twoTorsionPolynomial (W : WeierstrassCurve ℚ) :
     (W.toShortNF • W).twoTorsionPolynomial.toPoly =
       W.twoTorsionPolynomial.toPoly.comp (X + C W.toShortNF.r) := by
@@ -35,6 +37,8 @@ private theorem toShortNF_twoTorsionPolynomial (W : WeierstrassCurve ℚ) :
     WeierstrassCurve.variableChange_b₆, hu, inv_one, Units.val_one, one_pow, one_mul]
   ring
 
+/-- The two-torsion cubic of the twist by `d` is `d³ p(x/d)`, where `p` is the cubic of the short
+model. Its roots are the roots of `p` multiplied by `d`. -/
 private theorem integerQuadraticTwist_twoTorsionPolynomial (E : RationalEllipticCurve)
     (d : {z : ℤ // z ≠ 0}) :
     (integerQuadraticTwist E d).val.twoTorsionPolynomial.toPoly =
@@ -80,6 +84,8 @@ theorem hasAbelianTwoDivisionField_integerQuadraticTwist (E : RationalEllipticCu
 
 /-! ## Equality of the two-division fields in §2.1.1 -/
 
+/-- Over any field containing ℚ, the two-torsion cubic of a twist splits exactly when the
+two-torsion cubic of the original curve does. -/
 private theorem integerQuadraticTwist_twoTorsionPolynomial_splits_iff
     (E : RationalEllipticCurve) (d : {z : ℤ // z ≠ 0}) (K : Type*) [Field K] [Algebra ℚ K] :
     (((integerQuadraticTwist E d).val.twoTorsionPolynomial.toPoly).map (algebraMap ℚ K)).Splits ↔

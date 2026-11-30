@@ -24,14 +24,18 @@ def affineX (x : F) : F := (C.u : F) ^ 2 * x + C.r
 /-- The old y-coordinate as a function of the two new coordinates. -/
 def affineY (x y : F) : F := (C.u : F) ^ 3 * y + (C.u : F) ^ 2 * C.s * x + C.t
 
+/-- The x-substitution is injective, because `u` is a unit. -/
 private theorem affineX_injective : Function.Injective C.affineX := by
   intro x x' h
   exact (mul_left_cancel₀ (pow_ne_zero 2 C.u.ne_zero)) (add_right_cancel h)
 
+/-- For a fixed x-coordinate, the y-substitution is injective. -/
 private theorem affineY_injective (x : F) : Function.Injective (C.affineY x) := by
   intro y y' h
   exact mul_left_cancel₀ (pow_ne_zero 3 C.u.ne_zero) (add_right_cancel (add_right_cancel h))
 
+/-- A pair `(x, y)` satisfies the changed equation `C • W` exactly when its image under the
+substitution satisfies the original equation `W`. -/
 private theorem affineEquation (x y : F) :
     W.toAffine.Equation (C.affineX x) (C.affineY x y) ↔ (C • W).toAffine.Equation x y := by
   rw [Affine.equation_iff', Affine.equation_iff']
@@ -53,12 +57,16 @@ theorem affineNonsingular [W.IsElliptic] {x y : F} (h : (C • W).toAffine.Nonsi
     W.toAffine.Nonsingular (C.affineX x) (C.affineY x y) :=
   Affine.equation_iff_nonsingular.mp ((C.affineEquation W x y).mpr h.1)
 
+/-- The substitution commutes with negation: it takes the y-coordinate of `-P` on the changed
+curve to that of the negative of the image point. -/
 private theorem affine_negY (x y : F) :
     W.toAffine.negY (C.affineX x) (C.affineY x y) = C.affineY x ((C • W).toAffine.negY x y) := by
   simp only [Affine.negY, affineX, affineY, variableChange_def, Units.val_inv_eq_inv_val]
   field_simp
   ring
 
+/-- The substitution commutes with the x-coordinate of a sum. A line of slope `m` on the changed
+curve corresponds to a line of slope `u * m + s` on the original curve. -/
 private theorem affine_addX (x₁ x₂ m : F) :
     W.toAffine.addX (C.affineX x₁) (C.affineX x₂) ((C.u : F) * m + C.s) =
       C.affineX ((C • W).toAffine.addX x₁ x₂ m) := by
@@ -66,6 +74,7 @@ private theorem affine_addX (x₁ x₂ m : F) :
   field_simp
   ring
 
+/-- The substitution commutes with the y-coordinate of a sum, for corresponding slopes. -/
 private theorem affine_addY (x₁ x₂ y₁ m : F) :
     W.toAffine.addY (C.affineX x₁) (C.affineX x₂) (C.affineY x₁ y₁) ((C.u : F) * m + C.s) =
       C.affineY ((C • W).toAffine.addX x₁ x₂ m) ((C • W).toAffine.addY x₁ x₂ y₁ m) := by
@@ -99,6 +108,8 @@ theorem affineNonsingularInv [W.IsElliptic] {x y : F} (h : W.toAffine.Nonsingula
 
 variable [DecidableEq F]
 
+/-- The slope of the chord through two points, or of the tangent at a point, transforms by
+`m ↦ u * m + s` under the substitution. -/
 private theorem affine_slope {x₁ x₂ y₁ y₂ : F}
     (h₁ : (C • W).toAffine.Equation x₁ y₁) (h₂ : (C • W).toAffine.Equation x₂ y₂)
     (hxy : ¬ (x₁ = x₂ ∧ y₁ = (C • W).toAffine.negY x₂ y₂)) :
@@ -184,14 +195,18 @@ def affinePointAddEquiv : (C • W).toAffine.Point ≃+ W.toAffine.Point where
       exact ⟨C.affineX_inv x, C.affineY_inv x y⟩
   map_add' := affinePointMap_add C W
 
+/-- The equivalence fixes the point at infinity. -/
 @[simp] theorem affinePointAddEquiv_zero : C.affinePointAddEquiv W 0 = 0 := rfl
 
+/-- On an affine point the equivalence is the substitution `(x, y) ↦ (u²x + r, u³y + u²sx + t)`. -/
 @[simp] theorem affinePointAddEquiv_some {x y : F} (h : (C • W).toAffine.Nonsingular x y) :
     C.affinePointAddEquiv W (.some x y h) =
       .some (C.affineX x) (C.affineY x y) (C.affineNonsingular W h) := rfl
 
+/-- The inverse equivalence fixes the point at infinity. -/
 @[simp] theorem affinePointAddEquiv_symm_zero : (C.affinePointAddEquiv W).symm 0 = 0 := rfl
 
+/-- On an affine point the inverse equivalence is the substitution of the inverse change `C⁻¹`. -/
 @[simp] theorem affinePointAddEquiv_symm_some {x y : F} (h : W.toAffine.Nonsingular x y) :
     (C.affinePointAddEquiv W).symm (.some x y h) =
       .some (C⁻¹.affineX x) (C⁻¹.affineY x y) (C.affineNonsingularInv W h) := rfl

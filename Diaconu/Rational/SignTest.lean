@@ -18,6 +18,8 @@ public section
 
 namespace Diaconu.Rational
 
+/-- Every residue class `r mod P` with `gcd(r, P)` square-free contains a positive square-free
+integer. -/
 private theorem exists_squarefree_modEq (r P : ℕ) (hP : 0 < P) (hs : Squarefree (r.gcd P)) :
     ∃ n : ℕ, 0 < n ∧ Squarefree n ∧ n ≡ r [MOD P] := by
   -- With g = gcd(r,P), the reduced class r/g is a unit modulo P/g. Dirichlet's
@@ -52,9 +54,11 @@ private def representative (r P : ℕ) (hP : 0 < P) (hs : Squarefree (r.gcd P)) 
   change (r % P + P * k) % P = r % P
   simp
 
+/-- A square-free natural number `n`, as a positive twist parameter. -/
 private def positiveParameter (n : ℕ) (hs : Squarefree n) : TwistParameter :=
   ⟨n, Int.natCast_ne_zero.mpr hs.ne_zero, Int.squarefree_natAbs.mp hs⟩
 
+/-- The negative `-n` of a square-free natural number `n`, as a twist parameter. -/
 private def negativeParameter (n : ℕ) (hs : Squarefree n) : TwistParameter :=
   ⟨-(n : ℤ), neg_ne_zero.mpr (Int.natCast_ne_zero.mpr hs.ne_zero),
     Int.squarefree_natAbs.mp (by simpa only [Int.natAbs_neg, Int.natAbs_natCast] using hs)⟩

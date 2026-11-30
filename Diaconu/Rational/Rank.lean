@@ -85,6 +85,8 @@ open Classical in
     Finset TwistParameter :=
   (twistsUpTo X).filter fun d ↦ ∃ r : ℕ, 2 ≤ r ∧ HasAnalyticRank (quadraticTwist E d) r
 
+/-- If the twists of analytic rank at least two number `o(X)`, then so do the positive-sign
+central zeros. -/
 private theorem tendsto_positiveCentralZeros_of_highRank {E : RationalEllipticCurve}
     (h : Tendsto (fun X : ℝ ↦ ((highRankTwistsUpTo E X).card : ℝ) / X) atTop (𝓝 0)) :
     Tendsto (fun X : ℝ ↦ ((positiveCentralZerosUpTo E X).card : ℝ) / X) atTop (𝓝 0) := by

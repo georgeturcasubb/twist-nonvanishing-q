@@ -20,24 +20,30 @@ open WeierstrassCurve WeierstrassCurve.Projective
 
 local notation "K" => AlgebraicClosure ℚ
 
+/-- The curve `y² = x³ - x` over `ℚ̄`. -/
 private noncomputable abbrev W : WeierstrassCurve K := ⟨0, 0, 0, -1, 0⟩
 
+/-- Its discriminant is `64`, so the curve is nonsingular. -/
 private instance : W.IsElliptic := by
   rw [WeierstrassCurve.isElliptic_iff, isUnit_iff_ne_zero]
   norm_num [W, WeierstrassCurve.Δ, WeierstrassCurve.b₂, WeierstrassCurve.b₄,
     WeierstrassCurve.b₆, WeierstrassCurve.b₈]
 
+/-- Extending scalars from ℚ to `ℚ̄` turns the rational curve `y² = x³ - x` into `W`. -/
 private theorem baseChange_congruentNumberCurve : congruentNumberCurve.val.baseChange K = W := by
   ext <;> simp [congruentNumberCurve, WeierstrassCurve.baseChange]
 
+/-- The affine point `(1, 0)` lies on the curve, in projective coordinates `[1 : 0 : 1]`. -/
 private theorem nonsingular_one_zero : W.toProjective.Nonsingular ![1, 0, 1] := by
   apply (nonsingular_some ..).mpr
   apply Affine.equation_iff_nonsingular.mp
   norm_num [Affine.equation_iff, W]
 
+/-- The point `P = (1, 0)`. It has order two. -/
 private noncomputable def torsionPoint : W.toProjective.Point :=
   .mk (point := ⟦![1, 0, 1]⟧) nonsingular_one_zero
 
+/-- `2P = 0`. -/
 private theorem two_zsmul_torsionPoint : (2 : ℤ) • torsionPoint = 0 := by
   -- Negation on this short equation sends (x,y) to (x,−y), so P = (1,0)
   -- is its own inverse. Adding P to both sides gives the doubling relation.
@@ -47,6 +53,7 @@ private theorem two_zsmul_torsionPoint : (2 : ℤ) • torsionPoint = 0 := by
     simp [Projective.neg, Projective.negY]
   simpa only [two_zsmul, hn] using neg_add_cancel torsionPoint
 
+/-- Every integer multiple of `P` is `0` or `P`, according to the parity of the integer. -/
 private theorem zsmul_torsionPoint (n : ℤ) : n • torsionPoint = 0 ∨ n • torsionPoint = torsionPoint := by
   have heven : (n / 2 * 2) • torsionPoint = 0 := by
     rw [mul_smul, two_zsmul_torsionPoint, zsmul_zero]
@@ -56,6 +63,7 @@ private theorem zsmul_torsionPoint (n : ℤ) : n • torsionPoint = 0 ∨ n • 
     conv_lhs => rw [hn]
     rw [add_zsmul, heven, one_zsmul, zero_add]
 
+/-- A point with coordinates `(-1, 0)` is not an integer multiple of `P = (1, 0)`. -/
 private theorem movedPoint_ne_zsmul (Q : W.toProjective.Point)
     (hQ : Q.point = ⟦![(-1 : K), 0, 1]⟧) (n : ℤ) : Q ≠ n • torsionPoint := by
   -- Every nP is infinity or P. The last projective coordinate distinguishes
@@ -72,12 +80,15 @@ private theorem movedPoint_ne_zsmul (Q : W.toProjective.Point)
     change (-1 : K) * 1 = 1 * 1 at hx
     norm_num at hx
 
+/-- The change of variables with `u = i`, where `i² = -1`, maps the equation `y² = x³ - x` to
+itself. -/
 private theorem quarterTurn_preserves_model (i : Kˣ) (hi : (i : K) ^ 2 = -1) :
     (⟨i, 0, 0, 0⟩ : VariableChange K) • W = W := by
   have h4 : (i : K) ^ 4 = 1 := by rw [show 4 = 2 * 2 by decide, pow_mul, hi]; norm_num
   ext <;> simp [W, WeierstrassCurve.variableChange_def, Units.val_inv_eq_inv_val,
     inv_pow, h4]
 
+/-- The field `ℚ̄` contains a square root of `-1`. -/
 private theorem exists_imaginary_unit : ∃ i : Kˣ, (i : K) ^ 2 = -1 := by
   obtain ⟨z, hz⟩ := IsAlgClosed.exists_pow_nat_eq (-1 : K) zero_lt_two
   have hz0 : z ≠ 0 := by

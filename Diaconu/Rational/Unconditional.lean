@@ -9,12 +9,19 @@ import Diaconu.Rational.PositiveDensity
 import Diaconu.Rational.TwoDivisionField
 
 /-!
-# Simultaneous central nonvanishing via the rank-zero Selmer converses
+# Theorem 1.1.6: simultaneous central nonvanishing via the rank-zero Selmer converses
 
 In §5 of `rational-twists.tex`, parity and the rank-zero converses put every
 positive-sign central zero in the large-corank exceptional set. Smith's two
 limits control this set even after restricting to square-free parameters.
 The common positive-sign lower bound from §3 then gives the pair conclusion.
+
+The manuscript calls Theorem 1.1.6 unconditional because it does not use the density theorem
+announced in §1.1.4. It does quote results from the literature: periodicity (§2.2.1) and the
+Selmer inputs (S1)–(S3) of §2.3.1. None of them is available in Mathlib, so here they are
+explicit hypotheses. They are stated for one function `corank` on elliptic curves over ℚ, whose
+intended value is the `ℤ₂`-corank of the `2^∞`-Selmer group. The statement with the manuscript's
+hypotheses alone is kept as an open target in `Review/Unconditional.lean`.
 -/
 
 public section
@@ -25,8 +32,16 @@ open Filter
 open scoped Topology
 
 open Classical in
-/-- Proposition 5.1.1. Positive-sign twists with vanishing central value have
-corank at least two by parity and the applicable rank-zero converse. -/
+/-- **Proposition 5.1.1, relative to (S1)–(S3).** Let `E` have complex multiplication or abelian
+two-division field. Then the number of square-free `d` with `|d| ≤ X` for which `E^{(d)}` has
+root number `+1` and `L(E^{(d)}, 1) = 0` is `o(X)`.
+
+Positive-sign twists with vanishing central value have corank at least two by parity and the
+applicable rank-zero converse. In detail: at a positive-sign twist of corank at most one, (S1)
+forces corank zero. The twist inherits complex multiplication or the abelian two-division field
+from `E` (§2.1.1, proved in `ComplexMultiplication.lean` and `TwoDivisionField.lean`), so (S3)
+gives a nonzero central value. By (S2) the twists of corank at least two number `o(X)`
+(equation (5.1), `tendsto_card_squarefree_corank_ge_two_div`). -/
 theorem tendsto_positiveCentralZeros_of_selmerInputs
     (E : RationalEllipticCurve)
     (hE : HasComplexMultiplication E ∨ HasAbelianTwoDivisionField E)
@@ -70,8 +85,35 @@ theorem tendsto_positiveCentralZeros_of_selmerInputs
   · exact tendsto_card_squarefree_corank_ge_two_div corank E hDist
 
 open Classical in
-/-- The §5 implication with the per-curve periods of §2.2.1 and the named
-parity, distribution and rank-zero converse inputs of §2.3.1. -/
+/-- **Theorem 1.1.6 of the manuscript, relative to its cited inputs.** This is the §5
+implication with the per-curve periods of §2.2.1 and the named parity, distribution and
+rank-zero converse inputs of §2.3.1.
+
+Let `E₁`, `E₂` be elliptic curves over ℚ.
+
+Hypotheses of the theorem itself:
+* `hCommon`: some square-free `d₀` gives both `E₁^{(d₀)}` and `E₂^{(d₀)}` root number `+1`.
+* `h₁`, `h₂`: each curve has complex multiplication or abelian two-division field. The two
+  curves may satisfy different alternatives.
+
+Assumed, as explicit hypotheses that are not proved in this library:
+* `hPer₁`, `hPer₂`: periodicity of root numbers for `E₁` and for `E₂`, from §2.2.1
+  (Cowland Kellock–Dokchitser, Theorem 2.13(i)).
+* `hParity`: (S1), one direction of Monsky's parity theorem. Root number `+1` implies even
+  corank.
+* `hDist₁`, `hDist₂`: (S2), Smith's distribution of coranks in the twist families of `E₁` and
+  of `E₂`. Coranks `0` and `1` each occur for half of all nonzero integers `d`.
+* `hCMConverse`, `hAbelianConverse`: (S3), the rank-zero `2`-converse theorems of
+  Burungale–Tian. For a curve with complex multiplication, respectively with abelian
+  two-division field, corank zero implies `L(A, 1) ≠ 0`.
+
+Here `corank` is an arbitrary function on elliptic curves over ℚ, and the same function appears
+in (S1), (S2) and (S3). The intended reading is `corank A = corank_{ℤ₂} Sel_{2^∞}(A/ℚ)`, for
+which these hypotheses are the cited theorems.
+
+Conclusion, as in Theorem 1.1.5: inside `𝒟⁺⁺(X)` the proportion of `d` with
+`L(E₁^{(d)}, 1) L(E₂^{(d)}, 1) ≠ 0` tends to `1`, and the product is nonzero for infinitely many
+square-free `d`. The announced density theorem of §1.1.4 is not used. -/
 theorem simultaneousNonvanishingOfCMOrAbelianTwoDivisionFieldOfSelmerInputs
     (E₁ E₂ : RationalEllipticCurve)
     (hCommon : ∃ d₀ : TwistParameter, BothRootNumbersPositive E₁ E₂ d₀)

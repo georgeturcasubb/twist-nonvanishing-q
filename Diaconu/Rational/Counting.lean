@@ -27,6 +27,8 @@ open Classical in
     ∃ L : ℂ → ℂ, IsHasseWeilLFunction (quadraticTwist E d) L ∧ L 1 = 0
 
 open Classical in
+/-- The union bound in the proof of Theorem 1.1.5 (§4.2). A twist in `𝒟⁺⁺(X)` at which the
+product of the two central values vanishes is a positive-sign central zero for `E₁` or for `E₂`. -/
 private theorem card_central_product_exceptions_le (E₁ E₂ : RationalEllipticCurve) (X : ℝ) :
     ((positiveSignTwistsUpTo E₁ E₂ X).filter fun d ↦ ¬ CentralProductNonzero E₁ E₂ d).card ≤
       (positiveCentralZerosUpTo E₁ X).card + (positiveCentralZerosUpTo E₂ X).card := by

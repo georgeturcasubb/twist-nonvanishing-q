@@ -31,14 +31,18 @@ noncomputable def projectiveCoordinates (C : Change) (Q : Fin 3 → K) : Fin 3 �
   ![(C.u : K) ^ 2 * Q 0 + C.r * Q 2,
     (C.u : K) ^ 3 * Q 1 + (C.u : K) ^ 2 * C.s * Q 0 + C.t * Q 2, Q 2]
 
+/-- The three linear forms of `projectiveCoordinates`, as polynomials in the variables
+`X = X 0`, `Y = X 1`, `Z = X 2`. -/
 private noncomputable def coordinatePolynomials (c : Change) : Fin 3 → MvPolynomial (Fin 3) K :=
   ![C ((c.u : K) ^ 2) * X 0 + C c.r * X 2,
     C ((c.u : K) ^ 3) * X 1 + C ((c.u : K) ^ 2 * c.s) * X 0 + C c.t * X 2, X 2]
 
+/-- Evaluating the three linear forms at `Q` gives the substituted coordinates of `Q`. -/
 private theorem eval_coordinatePolynomials (c : Change) (Q : Fin 3 → K) (i : Fin 3) :
     eval Q (coordinatePolynomials c i) = projectiveCoordinates c Q i := by
   fin_cases i <;> simp [coordinatePolynomials, projectiveCoordinates]
 
+/-- The substituted coordinates of a point of the curve do not all vanish. -/
 private theorem exists_coordinate_ne_zero (C : Change) {W : Curve} {Q : Fin 3 → K}
     (hQ : W.toProjective.Nonsingular Q) : ∃ i, projectiveCoordinates C Q i ≠ 0 := by
   -- The last coordinate stays Z. At infinity X = Z = 0, and the remaining
@@ -51,6 +55,8 @@ private theorem exists_coordinate_ne_zero (C : Change) {W : Curve} {Q : Fin 3 �
     simpa [hz, hx] using mul_ne_zero (pow_ne_zero 3 C.u.ne_zero) hy
   · exact ⟨2, hz⟩
 
+/-- A map that is given at every point by the linear substitution of a coordinate change is
+regular: the same three linear forms serve as a chart around every point. -/
 private theorem regular_of_coordinates (c : Change) {W V : Curve}
     (f : W.toProjective.Point → V.toProjective.Point)
     (hf : ∀ (Q : Fin 3 → K) (hQ : W.toProjective.Nonsingular Q),
@@ -68,6 +74,8 @@ private theorem regular_of_coordinates (c : Change) {W V : Curve}
   · intro Q hQ _
     simpa only [eval_coordinatePolynomials] using hf Q hQ
 
+/-- If an additive equivalence acts on affine points by the substitution formulas of `C`, then on
+projective representatives it acts by `projectiveCoordinates C`, also at infinity. -/
 private theorem point_of_affine_coordinates (C : Change) {W V : Curve}
     (f : W.toAffine.Point ≃+ V.toAffine.Point)
     (hf : ∀ {a b : K} (h : W.toAffine.Nonsingular a b),
@@ -126,6 +134,7 @@ theorem isRegular_projectiveCoordinateEquiv_symm (C : Change) (W : Curve) [W.IsE
 noncomputable def projectivePointCongr {W V : Curve} (h : W = V) :
     W.toProjective.Point ≃+ V.toProjective.Point := h ▸ AddEquiv.refl _
 
+/-- Transport along an equality of equations does not change projective coordinates. -/
 private theorem projectivePointCongr_point {W V : Curve} (h : W = V) (P : W.toProjective.Point) :
     (projectivePointCongr h P).point = P.point := by cases h; rfl
 
@@ -149,10 +158,15 @@ theorem isRegular_projectiveCoordinateEnd (C : Change) (W : Curve) [W.IsElliptic
     IsRegularOnGeometricCurve W.toProjective (projectiveCoordinateEnd C W h) :=
   regular_of_coordinates C _ (projectiveCoordinateEnd_point C W h)
 
+/-- The complex multiplication condition for a Weierstrass equation over `ℚ̄`. This is the body of
+`HasComplexMultiplication`, stated for an arbitrary geometric equation so that it can be moved
+along coordinate changes. -/
 private def geometricCM (W : Curve) : Prop :=
   ∃ φ : W.toProjective.Point →+ W.toProjective.Point, IsRegularOnGeometricCurve W.toProjective φ ∧
     ∀ n : ℤ, ∃ P : W.toProjective.Point, φ P ≠ n • P
 
+/-- Complex multiplication transfers along an isomorphism of curves that is regular in both
+directions: conjugate the extra endomorphism by the isomorphism. -/
 private theorem geometricCM_of_regularEquiv {V W : Curve}
     (e : V.toProjective.Point ≃+ W.toProjective.Point)
     (he : IsRegularGeometricMap V.toProjective W.toProjective e)
