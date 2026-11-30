@@ -28,11 +28,14 @@ folder.
 Line numbers in the notes refer to these files. The manuscript is kept locally in the Git-ignored
 `paper/` directory.
 
-| Source | Locator | SHA-256 |
-| --- | --- | --- |
-| `paper/rational-twists.tex` | Lines 76–96, notation and red paragraph `announced`. Lines 99–107, the two pair theorems. | `b93cf189c4b940017a798c7f82c9a41cdcc3f356cc034812c9c5f59ba2e9a717` |
-| `paper/rational-twists.pdf` | Page 2, §1.1.4 | `5beb3792a1d1e60879946dfc2d8033ab54c7c7ff6e88ec178169575bb98fe109` |
-| [OpenAI, Theorem 1.2, October 7 edition](https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/preprints/Goldfelds-analytic-density-conjecture-and-the-2-converse-for-elliptic-curves-October-7-2026/build/sections/00-introduction.tex) | Introduction, display under `thm:main-density`. The hash covers the whole introduction file. | `adf4b79dafca784ddc4f114e94a69def81aae36d1dfba0aa98cf9d4f21f1ca7e` |
+- **`paper/rational-twists.tex`.** Lines 76–96 hold the notation and the red paragraph
+  `announced`. Lines 99–107 hold the two pair theorems. SHA-256
+  `b93cf189c4b940017a798c7f82c9a41cdcc3f356cc034812c9c5f59ba2e9a717`
+- **`paper/rational-twists.pdf`.** Page 2, §1.1.4. SHA-256
+  `5beb3792a1d1e60879946dfc2d8033ab54c7c7ff6e88ec178169575bb98fe109`
+- **[OpenAI, Theorem 1.2, October 7 edition](https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/preprints/Goldfelds-analytic-density-conjecture-and-the-2-converse-for-elliptic-curves-October-7-2026/build/sections/00-introduction.tex).**
+  Introduction, display under `thm:main-density`. The hash covers the whole introduction file.
+  SHA-256 `adf4b79dafca784ddc4f114e94a69def81aae36d1dfba0aa98cf9d4f21f1ca7e`
 
 The other sources are public and are cited by version:
 [Cowland Kellock–Dokchitser, Theorem 2.13(i)](https://arxiv.org/pdf/2303.07883v1#page=7),

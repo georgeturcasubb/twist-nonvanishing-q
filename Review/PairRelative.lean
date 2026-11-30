@@ -26,9 +26,9 @@ example
     (h₁ : GoldfeldDensityFor E₁) (h₂ : GoldfeldDensityFor E₂)
     -- Assumed: periodicity of root numbers, §2.2.1, for each curve.
     (hPer₁ : RootNumberPeriodicFor E₁) (hPer₂ : RootNumberPeriodicFor E₂)
-    -- Hypothesis of the theorem: a common twist at which both root numbers are +1.
+    -- Hypothesis of the theorem: a common twist with both root numbers +1.
     (hCommon : ∃ d₀ : TwistParameter, BothRootNumbersPositive E₁ E₂ d₀) :
-    -- Conclusion: inside 𝒟⁺⁺(X) the proportion with nonzero product tends to 1,
+    -- Conclusion: in 𝒟⁺⁺(X) the proportion with nonzero product tends to 1,
     Tendsto (fun X : ℝ ↦
       let D := positiveSignTwistsUpTo E₁ E₂ X
       ((D.filter (CentralProductNonzero E₁ E₂)).card : ℝ) / D.card)
