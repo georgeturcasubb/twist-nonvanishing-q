@@ -1,0 +1,3 @@
+[submodule "tools/LeanAutoformalizationSkills"]
+	path = tools/LeanAutoformalizationSkills
+	url = https://github.com/scottnarmstrong/LeanAutoformalizationSkills.git
