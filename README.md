@@ -99,9 +99,9 @@ theorem simultaneousNonvanishingOfGoldfeldOfPeriodicity
     (h₁ : GoldfeldDensityFor E₁) (h₂ : GoldfeldDensityFor E₂)
     -- Assumed: periodicity of root numbers, §2.2.1, for each curve.
     (hPer₁ : RootNumberPeriodicFor E₁) (hPer₂ : RootNumberPeriodicFor E₂)
-    -- Hypothesis of the theorem: a common twist at which both root numbers are +1.
+    -- Hypothesis of the theorem: a common twist with both root numbers +1.
     (hCommon : ∃ d₀ : TwistParameter, BothRootNumbersPositive E₁ E₂ d₀) :
-    -- Conclusion: inside 𝒟⁺⁺(X) the proportion with nonzero product tends to 1,
+    -- Conclusion: in 𝒟⁺⁺(X) the proportion with nonzero product tends to 1,
     Tendsto (fun X : ℝ ↦
       let D := positiveSignTwistsUpTo E₁ E₂ X
       ((D.filter (CentralProductNonzero E₁ E₂)).card : ℝ) / D.card)
@@ -126,8 +126,8 @@ statement they are hypotheses.
 ```lean
 theorem simultaneousNonvanishingOfCMOrAbelianTwoDivisionFieldOfSelmerInputs
     (E₁ E₂ : RationalEllipticCurve)
-    -- Hypotheses of the theorem: a common twist at which both root numbers are +1,
-    -- and each curve has complex multiplication or abelian two-division field.
+    -- Hypotheses of the theorem: a common twist with both root numbers +1, and
+    -- each curve has complex multiplication or abelian two-division field.
     (hCommon : ∃ d₀ : TwistParameter, BothRootNumbersPositive E₁ E₂ d₀)
     (h₁ : HasComplexMultiplication E₁ ∨ HasAbelianTwoDivisionField E₁)
     (h₂ : HasComplexMultiplication E₂ ∨ HasAbelianTwoDivisionField E₂)
@@ -142,15 +142,15 @@ theorem simultaneousNonvanishingOfCMOrAbelianTwoDivisionFieldOfSelmerInputs
     -- each have density 1/2.
     (hDist₁ : CorankDistributionFor corank E₁)
     (hDist₂ : CorankDistributionFor corank E₂)
-    -- Assumed (S3), Burungale–Tian: corank 0 implies L(A, 1) ≠ 0, for a curve with
-    -- complex multiplication and for a curve with abelian two-division field.
+    -- Assumed (S3), Burungale–Tian: corank 0 implies L(A, 1) ≠ 0, for a curve
+    -- with complex multiplication and for one with abelian two-division field.
     (hCMConverse : ∀ A : RationalEllipticCurve,
       HasComplexMultiplication A → corank A = 0 →
         ∃ L : ℂ → ℂ, IsHasseWeilLFunction A.val L ∧ L 1 ≠ 0)
     (hAbelianConverse : ∀ A : RationalEllipticCurve,
       HasAbelianTwoDivisionField A → corank A = 0 →
         ∃ L : ℂ → ℂ, IsHasseWeilLFunction A.val L ∧ L 1 ≠ 0) :
-    -- Conclusion, as in Theorem 1.1.5: inside 𝒟⁺⁺(X) the proportion of twists
+    -- Conclusion, as in Theorem 1.1.5: in 𝒟⁺⁺(X) the proportion of twists
     -- with nonzero product tends to 1,
     Tendsto (fun X : ℝ ↦
       let D := positiveSignTwistsUpTo E₁ E₂ X
@@ -546,10 +546,10 @@ What Lean has not checked is the mathematics of the quoted results, and that the
 You need [Lean 4](https://lean-lang.org/install/) and, for the last step, Python 3.
 
 ```sh
-lake exe cache get                 # download the compiled Mathlib
-lake build                         # compile the library
-lake build Review                  # axiom check, displayed statements, open statements
-python3 scripts/check_readme.py    # the Lean shown on this page is the Lean in the sources
+lake exe cache get                # download the compiled Mathlib
+lake build                        # compile the library
+lake build Review                 # axiom check and statement checks
+python3 scripts/check_readme.py   # compare this page with the sources
 ```
 
 The toolchain is `leanprover/lean4:v4.36.0` (see [`lean-toolchain`](lean-toolchain)), and Mathlib
