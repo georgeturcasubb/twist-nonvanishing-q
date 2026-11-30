@@ -78,4 +78,54 @@ theorem hasAbelianTwoDivisionField_integerQuadraticTwist (E : RationalEllipticCu
   · exact (SplittingField.splits _).comp_X_add_C _
   · exact (natDegree_C_mul_le _ X).trans natDegree_X_le
 
+/-! ## Equality of the two-division fields in §2.1.1 -/
+
+private theorem integerQuadraticTwist_twoTorsionPolynomial_splits_iff
+    (E : RationalEllipticCurve) (d : {z : ℤ // z ≠ 0}) (K : Type*) [Field K] [Algebra ℚ K] :
+    (((integerQuadraticTwist E d).val.twoTorsionPolynomial.toPoly).map (algebraMap ℚ K)).Splits ↔
+      (E.val.twoTorsionPolynomial.toPoly.map (algebraMap ℚ K)).Splits := by
+  have hd : (d.val : ℚ) ≠ 0 := by exact_mod_cast d.property
+  have hi : algebraMap ℚ K (d.val : ℚ) ≠ 0 := (_root_.map_ne_zero _).mpr hd
+  -- The factor d³ is nonzero. Both substitutions are linear with nonzero slope,
+  -- so a polynomial splits over K exactly when its image under the substitution splits.
+  rw [integerQuadraticTwist_twoTorsionPolynomial, toShortNF_twoTorsionPolynomial]
+  simp only [Polynomial.map_mul, Polynomial.map_comp, map_C, Polynomial.map_add, map_X]
+  rw [map_pow, map_inv₀]
+  rw [splits_mul_iff_right (C_ne_zero.mpr (pow_ne_zero 3 hi)) (Splits.C _),
+    ← splits_iff_comp_splits_of_natDegree_eq_one (natDegree_C_mul_X _ (inv_ne_zero hi)),
+    ← splits_iff_comp_splits_of_natDegree_eq_one (natDegree_X_add_C _)]
+
+/-- In a common algebraic closure, a nonzero signed integer twist and the original
+curve generate the same field of two-torsion x-coordinates (§2.1.1). On a general
+Weierstrass equation the corresponding y-coordinate is −(a₁x + a₃)/2. -/
+theorem twoDivisionField_integerQuadraticTwist_eq (E : RationalEllipticCurve)
+    (d : {z : ℤ // z ≠ 0}) :
+    IntermediateField.adjoin ℚ
+        ((integerQuadraticTwist E d).val.twoTorsionPolynomial.toPoly.rootSet (AlgebraicClosure ℚ)) =
+      IntermediateField.adjoin ℚ (E.val.twoTorsionPolynomial.toPoly.rootSet (AlgebraicClosure ℚ)) := by
+  -- Compare the subfields that contain each set of roots. Containing every root
+  -- is equivalent to splitting the cubic, and the two cubics split over the same fields.
+  refine eq_of_forall_ge_iff fun F ↦ ?_
+  have h (p : ℚ[X]) : IntermediateField.adjoin ℚ (p.rootSet (AlgebraicClosure ℚ)) ≤ F ↔
+      (p.map (algebraMap ℚ F)).Splits := by
+    rw [IntermediateField.adjoin_le_iff, Set.subset_def,
+      IntermediateField.splits_iff_mem (IsAlgClosed.splits _)]
+    rfl
+  rw [h, h]
+  exact integerQuadraticTwist_twoTorsionPolynomial_splits_iff E d F
+
+/-- Having an abelian two-division field is invariant under every nonzero
+signed integer twist (§2.1.1). -/
+theorem hasAbelianTwoDivisionField_integerQuadraticTwist_iff (E : RationalEllipticCurve)
+    (d : {z : ℤ // z ≠ 0}) :
+    HasAbelianTwoDivisionField (integerQuadraticTwist E d) ↔ HasAbelianTwoDivisionField E := by
+  refine ⟨?_, hasAbelianTwoDivisionField_integerQuadraticTwist E d⟩
+  intro h
+  -- In the reverse direction, embed the original splitting field into the twist's.
+  let L := (integerQuadraticTwist E d).val.twoTorsionPolynomial.toPoly.SplittingField
+  have : IsAbelianGalois ℚ L := h
+  apply IsAbelianGalois.of_algHom (M := L)
+  apply SplittingField.lift
+  exact (integerQuadraticTwist_twoTorsionPolynomial_splits_iff E d L).mp (SplittingField.splits _)
+
 end Diaconu.Rational

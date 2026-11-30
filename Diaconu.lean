@@ -6,6 +6,10 @@ public import Diaconu.Rational.CMExample
 public import Diaconu.Rational.TwoDivisionField
 public import Diaconu.Rational.Rank
 public import Diaconu.Rational.FunctionalEquation
+public import Diaconu.Rational.SquareClass
+public import Diaconu.Rational.PositiveDensity
+public import Diaconu.Rational.Sieve
+public import Diaconu.Rational.SignTest
 
 /-!
 # Twist nonvanishing over ℚ

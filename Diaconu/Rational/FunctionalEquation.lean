@@ -99,4 +99,22 @@ theorem hasPositiveRootNumber_iff_of_functionalEquation {W : WeierstrassCurve �
   · rintro rfl
     exact ⟨N, L, Λ, hN, hL, hΛ, hformula, fun s ↦ by simpa only [one_mul] using hFE s⟩
 
+/-- Manuscript §1.1.1. A negative sign in the arithmetic functional equation forces
+the Hasse–Weil function to vanish at the centre. -/
+theorem centralValue_eq_zero_of_negative_sign {W : WeierstrassCurve ℚ}
+    {N : ℕ} (hN : 0 < N) {L Λ : ℂ → ℂ}
+    (hL : IsHasseWeilLFunction W L) (hΛ : Differentiable ℂ Λ)
+    (hformula : ∀ s : ℂ, 2 < s.re →
+      Λ s = (N : ℂ) ^ (s / 2) * (2 * (Real.pi : ℂ)) ^ (-s) * Complex.Gamma s * L s)
+    (hneg : ∀ s : ℂ, Λ (2 - s) = -Λ s) : L 1 = 0 := by
+  -- The reflection fixes 1, so at the centre the completed value equals its own negative.
+  have hcentre : Λ 1 = -Λ 1 := by simpa only [show (2 : ℂ) - 1 = 1 by norm_num] using hneg 1
+  have hzero : Λ 1 = 0 := by linear_combination (1 / 2 : ℂ) * hcentre
+  -- The completion factor has order zero at 1. Thus a nonzero L(1) would
+  -- force the completed function to have order zero there as well.
+  by_contra hne
+  have hord := (hL.1.analyticAt 1).analyticOrderAt_eq_zero.mpr hne
+  rw [← analyticOrderAt_completed_eq hN hL.1 hΛ hformula] at hord
+  exact (hΛ.analyticAt 1).analyticOrderAt_eq_zero.mp hord hzero
+
 end Diaconu.Rational

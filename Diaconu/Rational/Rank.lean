@@ -3,6 +3,7 @@ module
 public import Diaconu.Rational.Analytic
 import Diaconu.Rational.LSeriesNonzero
 import Diaconu.Rational.Counting
+import Diaconu.Rational.PositiveDensity
 
 /-!
 # Central zeros and twists of analytic rank at least two
@@ -77,5 +78,65 @@ theorem tendsto_card_analyticRank_ge_two_div {E : RationalEllipticCurve}
       _ ≤ _ := mul_le_mul_of_nonneg_left ((div_le_iff₀ hX').mpr (card_twistsUpTo_le_two_mul hX'.le))
         (div_nonneg (Nat.cast_nonneg _) hD.le)
   · simpa only [zero_mul] using hexc.mul_const 2
+
+open Classical in
+/-- The set counted in Lemma 4.1.1, over both signs of the square-free twist parameter. -/
+@[expose] noncomputable def highRankTwistsUpTo (E : RationalEllipticCurve) (X : ℝ) :
+    Finset TwistParameter :=
+  (twistsUpTo X).filter fun d ↦ ∃ r : ℕ, 2 ≤ r ∧ HasAnalyticRank (quadraticTwist E d) r
+
+private theorem tendsto_positiveCentralZeros_of_highRank {E : RationalEllipticCurve}
+    (h : Tendsto (fun X : ℝ ↦ ((highRankTwistsUpTo E X).card : ℝ) / X) atTop (𝓝 0)) :
+    Tendsto (fun X : ℝ ↦ ((positiveCentralZerosUpTo E X).card : ℝ) / X) atTop (𝓝 0) := by
+  classical
+  -- Lemma 2.1.3 puts each positive-sign central zero in the high-rank set.
+  have hsub (X : ℝ) : positiveCentralZerosUpTo E X ⊆ highRankTwistsUpTo E X := by
+    intro d hd
+    obtain ⟨hd, hpos, L, hL, hz⟩ := Finset.mem_filter.mp hd
+    exact Finset.mem_filter.mpr ⟨hd, exists_hasAnalyticRank_ge_two_of_central_zero hpos hL hz⟩
+  apply squeeze_zero' _ _ h
+  · filter_upwards [eventually_gt_atTop (0 : ℝ)] with X hX using div_nonneg (Nat.cast_nonneg _) hX.le
+  · filter_upwards [eventually_gt_atTop (0 : ℝ)] with X hX using
+      div_le_div_of_nonneg_right (Nat.cast_le.mpr (Finset.card_le_card (hsub X))) hX.le
+
+open Classical in
+/-- The remark at the end of §4.2. For each of the two curves it suffices to
+bound the number of twists of analytic rank at least two by `o(X)`. -/
+theorem simultaneousNonvanishingOfHighRankEstimateOfPeriodicity
+    (E₁ E₂ : RationalEllipticCurve)
+    (h₁ : Tendsto (fun X : ℝ ↦ ((highRankTwistsUpTo E₁ X).card : ℝ) / X) atTop (𝓝 0))
+    (h₂ : Tendsto (fun X : ℝ ↦ ((highRankTwistsUpTo E₂ X).card : ℝ) / X) atTop (𝓝 0))
+    (hPer₁ : RootNumberPeriodicFor E₁) (hPer₂ : RootNumberPeriodicFor E₂)
+    (hCommon : ∃ d₀ : TwistParameter, BothRootNumbersPositive E₁ E₂ d₀) :
+    Tendsto (fun X : ℝ ↦
+      let D := positiveSignTwistsUpTo E₁ E₂ X
+      ((D.filter (CentralProductNonzero E₁ E₂)).card : ℝ) / D.card)
+      atTop (𝓝 (1 : ℝ)) ∧
+    Set.Infinite {d : TwistParameter | CentralProductNonzero E₁ E₂ d} := by
+  obtain ⟨d₀, h₀⟩ := hCommon
+  -- The progression through d₀ gives a linear lower bound for the denominator.
+  obtain ⟨M, hM, hcount⟩ := exists_modulus_eventually_le_positiveSignTwistsUpTo hPer₁ hPer₂ h₀
+  have hd : 0 < d₀.val.natAbs := Int.natAbs_pos.mpr d₀.property.1
+  exact simultaneousNonvanishing_of_centralZeros E₁ E₂ (tendsto_positiveCentralZeros_of_highRank h₁)
+    (tendsto_positiveCentralZeros_of_highRank h₂) ⟨_, by positivity, hcount⟩
+
+/-- The parity observation in the proof of Lemma 2.1.3. If the functional
+equation has positive sign, the analytic rank at the centre is even. -/
+theorem even_analyticRank_of_positiveRootNumber {W : WeierstrassCurve ℚ} {r : ℕ}
+    (hpos : HasPositiveRootNumber W) (hrank : HasAnalyticRank W r) : Even r := by
+  obtain ⟨N, L, Λ, hN, hL, hΛ, hformula, hsymm⟩ := hpos
+  obtain ⟨L', hL', hsum, hr⟩ := hrank
+  obtain rfl : L' = L := IsHasseWeilLFunction.unique ⟨hL', hsum⟩ hL
+  -- The completion factor is nonzero at 1, so Λ and L have the same first
+  -- nonzero Taylor coefficient index r. In particular the r-th derivative survives.
+  have hord : analyticOrderAt Λ 1 = r := (analyticOrderAt_completed_eq hN hL.1 hΛ hformula).trans hr
+  have hderiv := ((analyticOrderAt_eq_nat_iff_iteratedDeriv_eq_zero (hΛ.analyticAt 1)).mp hord).2
+  -- Reflection multiplies that derivative by (−1)^r. Symmetry fixes it,
+  -- so we can cancel the nonzero derivative and conclude (−1)^r = 1.
+  have heq := congrFun (iteratedDeriv_comp_const_sub r Λ 2) (1 : ℂ)
+  rw [funext hsymm] at heq
+  simp only [show (2 : ℂ) - 1 = 1 by norm_num, smul_eq_mul] at heq
+  apply (neg_one_pow_eq_one_iff_even (by norm_num : (-1 : ℂ) ≠ 1)).mp
+  exact mul_right_cancel₀ hderiv (heq.symm.trans (one_mul _).symm)
 
 end Diaconu.Rational
