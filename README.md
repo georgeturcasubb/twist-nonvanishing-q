@@ -25,12 +25,12 @@ both twists have root number +1. In particular the product is non-zero for infin
   or abelian two-division field.
 
 Both theorems are proved here in Lean, **relative to the results that the paper quotes from the
-literature**. Root numbers, Selmer groups and the theorems about them are a long way from being
-available in Mathlib. So each quoted result enters as an explicit hypothesis in the statement of
-the Lean theorem, where it can be read, and no axiom is added. Everything the paper proves itself
-is formalized: the progression of twists, the square-free sieve, the lemma on double zeros, the
-counting arguments of Sections 4 and 5, and the fact that twisting preserves complex
-multiplication and the two-division field.
+literature**. Root numbers and Selmer groups of elliptic curves, and the theorems about them,
+are a long way from being available in Mathlib. So each quoted result enters as an explicit
+hypothesis in the statement of the Lean theorem, where it can be read, and no axiom is added.
+Everything the paper proves itself is formalized: the progression of twists, the square-free
+sieve, the lemma on double zeros, the counting arguments of Sections 4 and 5, and the fact that
+twisting preserves complex multiplication and the two-division field.
 
 | | Theorem 1.1.5 | Theorem 1.1.6 |
 |---|---|---|
@@ -162,8 +162,9 @@ theorem simultaneousNonvanishingOfCMOrAbelianTwoDivisionFieldOfSelmerInputs
 
 The two statements above are compiled exactly as displayed, in
 [`Review/PairRelative.lean`](Review/PairRelative.lean) and
-[`Review/UnconditionalRelative.lean`](Review/UnconditionalRelative.lean). If a public theorem
-and this page ever disagree, `lake build Review` fails.
+[`Review/UnconditionalRelative.lean`](Review/UnconditionalRelative.lean), where each is proved by
+the public theorem. If a public theorem changes, `lake build Review` fails. If this page stops
+showing what those two files contain, `scripts/check_readme.py` fails.
 
 ## What is assumed
 
@@ -227,11 +228,11 @@ applies them to the twists.
 
 Three remarks on how these hypotheses are written.
 
-**The Selmer corank is a parameter.** Mathlib has no Selmer groups. The Lean theorem therefore
-takes a function `corank` from elliptic curves over ℚ to the natural numbers, and (S1), (S2) and
-(S3) are hypotheses about that one function. The theorem holds for every function that satisfies
-them. Reading `corank A` as s₂(A) turns the hypotheses into the cited theorems and the conclusion
-into Theorem 1.1.6.
+**The Selmer corank is a parameter.** Mathlib has no Selmer groups of elliptic curves. The Lean
+theorem therefore takes a function `corank` from elliptic curves over ℚ to the natural numbers,
+and (S1), (S2) and (S3) are hypotheses about that one function. The theorem holds for every
+function that satisfies them. Reading `corank A` as s₂(A) turns the hypotheses into the cited
+theorems and the conclusion into Theorem 1.1.6.
 
 **The period is only required to exist.** This is all the main theorems need. With the periods
 4N₁² and 4N₂² of [CKD], the library also recovers the modulus M = 4|d₀|N₁²N₂² and the constant
@@ -617,11 +618,11 @@ The paper over function fields has a repository of its own,
 
 The Lean development was written with OpenAI's GPT, working as a Codex agent with the
 [LeanAutoformalizationSkills](https://github.com/scottnarmstrong/LeanAutoformalizationSkills)
-collection of Scott Armstrong, under the supervision of George Țurcaș. Each statement was written
-first and compared with the manuscript before its proof was started. Anthropic's Claude reviewed
-the statements and the finished proofs independently, recompiled every module from source outside
-the build cache, checked the axioms, and wrote this page. The record of these checks is in
-[`Review/README.md`](Review/README.md).
+collection of Scott Armstrong, under the supervision of George Țurcaș. The statements of the two
+theorems were written first and compared with the manuscript before their proofs were started.
+Anthropic's Claude reviewed the statements and the finished proofs independently, recompiled
+every module from source outside the build cache, checked the axioms, and wrote this page. The
+record of these checks is in [`Review/README.md`](Review/README.md).
 
 If something on this page is unclear, or a statement does not say what you expected it to say,
 we would like to know.
