@@ -9,9 +9,9 @@ In §2.3.1 of `rational-twists.tex`, the intended value of `corank A` is the
 ℤ₂-corank of the 2-power Selmer group of `A/ℚ`. The relative theorem takes
 one function on rational elliptic curves and uses it throughout (S1)–(S3).
 
-Mathlib has no Selmer groups, which is why `corank` is a parameter. The proposition
-`CorankDistributionFor corank E` defined below is a hypothesis of Theorem 1.1.6. It is not
-proved in this library.
+Mathlib has no Selmer groups of elliptic curves, which is why `corank` is a parameter. The
+proposition `CorankDistributionFor corank E` defined below is a hypothesis of Theorem 1.1.6.
+It is not proved in this library.
 -/
 
 @[expose] public section
