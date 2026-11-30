@@ -39,6 +39,8 @@ private noncomputable def torsionPoint : W.toProjective.Point :=
   .mk (point := ⟦![1, 0, 1]⟧) nonsingular_one_zero
 
 private theorem two_zsmul_torsionPoint : (2 : ℤ) • torsionPoint = 0 := by
+  -- Negation on this short equation sends (x,y) to (x,−y), so P = (1,0)
+  -- is its own inverse. Adding P to both sides gives the doubling relation.
   have hn : -torsionPoint = torsionPoint := by
     apply Projective.Point.ext
     change ⟦W.toProjective.neg ![1, 0, 1]⟧ = ⟦![1, 0, 1]⟧
@@ -56,6 +58,8 @@ private theorem zsmul_torsionPoint (n : ℤ) : n • torsionPoint = 0 ∨ n • 
 
 private theorem movedPoint_ne_zsmul (Q : W.toProjective.Point)
     (hQ : Q.point = ⟦![(-1 : K), 0, 1]⟧) (n : ℤ) : Q ≠ n • torsionPoint := by
+  -- Every nP is infinity or P. The last projective coordinate distinguishes
+  -- Q from infinity, and the affine x-coordinate distinguishes Q from P.
   intro h
   rcases zsmul_torsionPoint n with h0 | hP
   · have heq := (congrArg Projective.Point.point (h.trans h0))
@@ -87,6 +91,8 @@ theorem hasComplexMultiplication_congruentNumberCurve :
   unfold HasComplexMultiplication
   rw [baseChange_congruentNumberCurve]
   obtain ⟨i, hi⟩ := exists_imaginary_unit
+  -- With u = i, the affine formulas read (x,y) ↦ (−x,−iy). The coordinate
+  -- change supplies regularity and additivity, so it remains to evaluate it at P.
   let C : VariableChange K := ⟨i, 0, 0, 0⟩
   have hC : C • W = W := quarterTurn_preserves_model i hi
   refine ⟨(projectiveCoordinateEnd C W hC).toAddMonoidHom,

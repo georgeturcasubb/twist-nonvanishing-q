@@ -41,6 +41,8 @@ private theorem eval_coordinatePolynomials (c : Change) (Q : Fin 3 → K) (i : F
 
 private theorem exists_coordinate_ne_zero (C : Change) {W : Curve} {Q : Fin 3 → K}
     (hQ : W.toProjective.Nonsingular Q) : ∃ i, projectiveCoordinates C Q i ≠ 0 := by
+  -- The last coordinate stays Z. At infinity X = Z = 0, and the remaining
+  -- coordinate is u³Y, which is nonzero. Thus these linear forms work globally.
   by_cases hz : Q 2 = 0
   · have hx := X_eq_zero_of_Z_eq_zero hQ.1 hz
     have hy := Y_ne_zero_of_Z_eq_zero hQ hz
@@ -157,11 +159,15 @@ private theorem geometricCM_of_regularEquiv {V W : Curve}
     (he' : IsRegularGeometricMap W.toProjective V.toProjective e.symm)
     (h : geometricCM W) : geometricCM V := by
   obtain ⟨φ, hφ, hns⟩ := h
+  -- The isomorphism e goes from V to W. Travel to W, apply its extra
+  -- endomorphism φ, then travel back. All three maps are regular.
   let ψ := e.symm.toAddMonoidHom.comp (φ.comp e.toAddMonoidHom)
   refine ⟨ψ, ?_, ?_⟩
   · exact he'.comp ((show IsRegularGeometricMap _ _ φ from hφ).comp he)
   · intro n
     obtain ⟨P, hP⟩ := hns n
+    -- Test the conjugate at e⁻¹(P). Equality with multiplication by n there
+    -- would give φ(P) = nP after applying the additive map e.
     refine ⟨e.symm P, fun h ↦ hP ?_⟩
     simpa [ψ] using congrArg e h
 
@@ -178,6 +184,8 @@ theorem hasComplexMultiplication_integerQuadraticTwist_iff (E : RationalElliptic
     rintro rfl
     exact hd (by simpa only [zero_pow two_ne_zero] using hs.symm)
   let δ : Kˣ := Units.mk0 s hs0
+  -- In the changed equation the short coefficients scale by u⁻⁴ and u⁻⁶.
+  -- Taking u = 1/s with s² = d gives the twist coefficients d²A and d³B.
   let c : Change := ⟨δ⁻¹, 0, 0, 0⟩
   let b := E.val.toShortNF.map (algebraMap ℚ K)
   -- First put the original equation in short form, then apply the dilation
@@ -195,7 +203,7 @@ theorem hasComplexMultiplication_integerQuadraticTwist_iff (E : RationalElliptic
   have he' := isRegular_projectiveCoordinateEquiv_symm (c * b) (E.val.baseChange K)
   exact ⟨geometricCM_of_regularEquiv e.symm he' he, geometricCM_of_regularEquiv e he he'⟩
 
-/-- The forward implication used in the proof of manuscript Lemma 5.1.1. -/
+/-- CM passes from the base curve to its twist in the proof of manuscript Proposition 5.1.1. -/
 theorem hasComplexMultiplication_integerQuadraticTwist (E : RationalEllipticCurve)
     (d : {z : ℤ // z ≠ 0}) (h : HasComplexMultiplication E) :
     HasComplexMultiplication (integerQuadraticTwist E d) :=

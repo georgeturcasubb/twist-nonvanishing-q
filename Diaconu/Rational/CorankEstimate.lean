@@ -31,12 +31,15 @@ theorem tendsto_card_squarefree_corank_ge_two_div (corank : RationalEllipticCurv
   have hzero : Tendsto (fun X ↦ count 0 X / (2 * X)) atTop (𝓝 (1 / 2 : ℝ)) := hDist 0
   have hone : Tendsto (fun X ↦ count 1 X / (2 * X)) atTop (𝓝 (1 / 2 : ℝ)) := hDist 1
   -- Subtract both disjoint classes before passing to square-free parameters.
+  -- The factor 2 converts Smith's normalization by 2X to the desired count divided by X.
   have hlim := ((tendsto_const_nhds (x := (1 : ℝ))).sub hzero |>.sub hone).const_mul 2
   norm_num at hlim
   change Tendsto (fun X : ℝ ↦ ((sq X).card : ℝ) / X) atTop (𝓝 0)
   apply squeeze_zero' (g := fun X ↦ 2 * (1 - count 0 X / (2 * X) - count 1 X / (2 * X)))
   · filter_upwards [eventually_gt_atTop (0 : ℝ)] with X hX using by positivity
   · filter_upwards [eventually_gt_atTop (0 : ℝ)] with X hX
+    -- Forgetting the square-free condition keeps the signed integer d itself.
+    -- Thus each square-free twist of corank ≥ 2 contributes a distinct integer to the remainder.
     have hinj : (sq X).card ≤ (large X).card := by
       apply Finset.card_le_card_of_injOn (fun d : TwistParameter ↦ (⟨d.val, d.property.1⟩ : {z : ℤ // z ≠ 0}))
       · intro d hd
@@ -46,6 +49,7 @@ theorem tendsto_card_squarefree_corank_ge_two_div (corank : RationalEllipticCurv
       · intro d _ e _ h
         exact Subtype.ext (congrArg (fun z : {z : ℤ // z ≠ 0} ↦ z.val) h)
     let D := nonzeroIntegersUpTo X
+    -- Partition the full interval by corank. Removing 0 and then 1 leaves exactly corank ≥ 2.
     have hpart : (D.filter (fun d ↦ rank d = 0)).card +
         (D.filter (fun d ↦ rank d = 1)).card + (large X).card = D.card := by
       rw [← Finset.card_filter_add_card_filter_not (p := fun d ↦ rank d = 0) (s := D), add_assoc]
@@ -62,6 +66,8 @@ theorem tendsto_card_squarefree_corank_ge_two_div (corank : RationalEllipticCurv
       exact_mod_cast hpart
     have hbound := card_nonzeroIntegersUpTo_le hX.le
     change (D.card : ℝ) ≤ _ at hbound
+    -- Even for a nonintegral cutoff, the full interval contains at most 2X nonzero integers.
+    -- Subtracting the two known counts gives an upper bound for the square-free remainder.
     have hnum : ((sq X).card : ℝ) ≤ 2 * X - count 0 X - count 1 X := by
       linarith only [hpartR, hbound, Nat.cast_le (α := ℝ) |>.mpr hinj]
     calc

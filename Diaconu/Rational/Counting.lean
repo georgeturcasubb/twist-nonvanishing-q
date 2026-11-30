@@ -61,10 +61,13 @@ theorem tendsto_positiveCentralZeros_of_goldfeld {E : RationalEllipticCurve}
     intro d hd
     obtain ⟨hd, hsign, L, hL, hzero⟩ := Finset.mem_filter.mp hd
     exact Finset.mem_filter.mpr ⟨hd, not_hasAnalyticRank_of_central_zero hsign hL hzero⟩
+  -- Goldfeld measures exceptions relative to the whole square-free family. To divide
+  -- by X instead, multiply that proportion by the size of the family divided by X, at most 2.
   apply squeeze_zero' (g := fun X ↦ ((exc X).card : ℝ) / (twistsUpTo X).card * 2)
   · filter_upwards [eventually_gt_atTop (0 : ℝ)] with X hX using by positivity
   · filter_upwards [eventually_ge_atTop (1 : ℝ)] with X hX
     have hX' := zero_lt_one.trans_le hX
+    -- The parameter 1 belongs to every family with X ≥ 1, so its cardinality can be cancelled.
     have h1 : (⟨1, one_ne_zero, squarefree_one⟩ : TwistParameter) ∈ twistsUpTo X := by
       simpa only [mem_twistsUpTo, Int.cast_one, abs_one] using hX
     have hD : 0 < ((twistsUpTo X).card : ℝ) := Nat.cast_pos.mpr (Finset.card_pos.mpr ⟨_, h1⟩)
@@ -94,6 +97,8 @@ theorem simultaneousNonvanishing_of_centralZeros
   let P := positiveSignTwistsUpTo E₁ E₂
   let good := fun X ↦ (P X).filter (CentralProductNonzero E₁ E₂)
   let bad := fun X ↦ (P X).filter (fun d ↦ ¬ CentralProductNonzero E₁ E₂ d)
+  -- Periodicity and the sieve enter this argument through the lower bound in hpos.
+  -- It gives an eventually positive denominator even when the small cutoffs contain no twists.
   have hbound : ∀ᶠ X : ℝ in atTop, 0 < ((P X).card : ℝ) := by
     filter_upwards [hcount, eventually_gt_atTop (0 : ℝ)] with X hlow hX
     exact (mul_pos hc hX).trans_le hlow

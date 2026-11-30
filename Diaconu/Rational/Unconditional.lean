@@ -48,6 +48,7 @@ theorem tendsto_positiveCentralZeros_of_selmerInputs
     let d' : {z : ℤ // z ≠ 0} := ⟨d.val, d.property.1⟩
     let A := integerQuadraticTwist E d'
     change 2 ≤ corank A
+    -- Under the positive sign, a corank below two must be zero by (S1).
     by_contra! hsmall
     obtain ⟨k, hk⟩ := hParity A hpos
     have hr : corank A = 0 := by omega
@@ -57,8 +58,11 @@ theorem tendsto_positiveCentralZeros_of_selmerInputs
       · exact hCMConverse A (hasComplexMultiplication_integerQuadraticTwist E d' hCM) hr
       · exact hAbelianConverse A (hasAbelianTwoDivisionField_integerQuadraticTwist E d' hAb) hr
     obtain ⟨L', hL', hne⟩ := hnonzero
+    -- The hypothesized zero and the nonzero value from (S3) are given by two witnesses.
+    -- They continue the same Dirichlet series, so they agree at the center.
     have hSame : L' = L := hL'.unique hL
     exact hne (hSame ▸ hzero)
+  -- Equation (5.1) bounds the larger set by o(X), hence also the central zeros inside it.
   apply squeeze_zero' (g := fun X ↦ ((high X).card : ℝ) / X)
   · filter_upwards [eventually_gt_atTop (0 : ℝ)] with X hX using by positivity
   · filter_upwards [eventually_gt_atTop (0 : ℝ)] with X hX
@@ -86,9 +90,13 @@ theorem simultaneousNonvanishingOfCMOrAbelianTwoDivisionFieldOfSelmerInputs
       ((D.filter (CentralProductNonzero E₁ E₂)).card : ℝ) / D.card)
       atTop (𝓝 (1 : ℝ)) ∧
     Set.Infinite {d : TwistParameter | CentralProductNonzero E₁ E₂ d} := by
+  -- Start the §3 sieve at the common twist d₀. Its modulus M gives the coefficient
+  -- 1 / (8 M |d₀|) in the linear lower bound for the common positive-sign family.
   obtain ⟨d₀, h₀⟩ := hCommon
   obtain ⟨M, hM, hcount⟩ := exists_modulus_eventually_le_positiveSignTwistsUpTo hPer₁ hPer₂ h₀
   have hd : 0 < d₀.val.natAbs := Int.natAbs_pos.mpr d₀.property.1
+  -- Apply Proposition 5.1.1 separately, so the two curves can use different converses.
+  -- The counting lemma from §4.2 combines their exceptional sets.
   exact simultaneousNonvanishing_of_centralZeros E₁ E₂
     (tendsto_positiveCentralZeros_of_selmerInputs E₁ h₁ corank hParity hDist₁ hCMConverse hAbelianConverse)
     (tendsto_positiveCentralZeros_of_selmerInputs E₂ h₂ corank hParity hDist₂ hCMConverse hAbelianConverse)

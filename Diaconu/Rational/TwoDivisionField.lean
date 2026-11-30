@@ -23,6 +23,8 @@ open Polynomial
 private theorem toShortNF_twoTorsionPolynomial (W : WeierstrassCurve ℚ) :
     (W.toShortNF • W).twoTorsionPolynomial.toPoly =
       W.twoTorsionPolynomial.toPoly.comp (X + C W.toShortNF.r) := by
+  -- For a short-model x-coordinate x, the original coordinate is u²x + r.
+  -- The change to short form has u = 1, leaving only the rational translation.
   have hu : W.toShortNF.u = 1 := by
     simp [WeierstrassCurve.toShortNF, WeierstrassCurve.toCharNeTwoNF,
       WeierstrassCurve.VariableChange.mul_def]
@@ -38,6 +40,8 @@ private theorem integerQuadraticTwist_twoTorsionPolynomial (E : RationalElliptic
     (integerQuadraticTwist E d).val.twoTorsionPolynomial.toPoly =
       C ((d.val : ℚ) ^ 3) * ((E.val.toShortNF • E.val).twoTorsionPolynomial.toPoly.comp
         (C (d.val : ℚ)⁻¹ * X)) := by
+  -- If the short model is y² = x³ + Ax + B, its twist replaces (A, B) by (d²A, d³B).
+  -- The twisted two-torsion cubic is therefore d³ times the original cubic evaluated at x/d.
   let W := E.val.toShortNF • E.val
   let t : ℚ := d.val
   have ht : t ≠ 0 := by
@@ -67,6 +71,8 @@ theorem hasAbelianTwoDivisionField_integerQuadraticTwist (E : RationalEllipticCu
   change (((integerQuadraticTwist E d).val.twoTorsionPolynomial.toPoly).map i).Splits
   rw [integerQuadraticTwist_twoTorsionPolynomial, toShortNF_twoTorsionPolynomial]
   simp only [Polynomial.map_mul, Polynomial.map_comp, map_C, Polynomial.map_add, map_X]
+  -- Each linear factor of the original cubic stays split over L after translation
+  -- and rescaling of its variable. The overall factor d³ also lies in the base field.
   apply Splits.C_mul
   apply Splits.comp_of_natDegree_le_one
   · exact (SplittingField.splits _).comp_X_add_C _

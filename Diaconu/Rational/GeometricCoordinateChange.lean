@@ -33,6 +33,8 @@ theorem IsRegularGeometricMap.comp {W V U : Curve} {f : W.Point → V.Point}
     (hf : IsRegularGeometricMap W V f) : IsRegularGeometricMap W U (g ∘ f) := by
   intro P hP
   obtain ⟨d, H, hh, ⟨k, hk⟩, hF⟩ := hf P hP
+  -- H represents f near P. Wherever one H-coordinate is nonzero, its value R(Q)
+  -- represents f(Q), so we can use R(P) as the base point for a chart of g.
   let R (Q : Fin 3 → K) := fun i ↦ eval Q (H i)
   have hR (Q : Fin 3 → K) (hQ : W.Nonsingular Q) (h : ∃ i, eval Q (H i) ≠ 0) :
       V.Nonsingular (R Q) := by
@@ -40,6 +42,9 @@ theorem IsRegularGeometricMap.comp {W V U : Curve} {f : W.Point → V.Point}
     rw [← hF Q hQ h]
     exact (f (.mk (point := ⟦Q⟧) hQ)).nonsingular
   obtain ⟨e, J, hj, ⟨l, hl⟩, hG⟩ := hg (R P) (hR P hP ⟨k, hk⟩)
+  -- A constant chart J can have degree zero. Then J(H) alone could be nonzero
+  -- even where all of H vanishes. The common factor Hₖ cuts the domain down
+  -- to points where the first chart is valid, and Hₖ(P) is nonzero by choice.
   have ev (Q : Fin 3 → K) (i : Fin 3) :
       eval Q (H k * aeval H (J i)) = eval Q (H k) * eval (R Q) (J i) := by
     rw [map_mul]
@@ -53,6 +58,8 @@ theorem IsRegularGeometricMap.comp {W V U : Curve} {f : W.Point → V.Point}
     have heq : f (.mk (point := ⟦Q⟧) hQ) = .mk (point := ⟦R Q⟧) (hR Q hQ ⟨k, hkQ⟩) :=
       Point.ext (hF Q hQ ⟨k, hkQ⟩)
     rw [Function.comp_apply, heq, hG (R Q) _ ⟨i, hiQ⟩]
+    -- Multiplying every coordinate by the same nonzero Hₖ(Q) preserves the
+    -- projective point represented by the second chart.
     simp only [ev]
     exact (smul_eq (fun j ↦ eval (R Q) (J j)) hkQ.isUnit).symm
 

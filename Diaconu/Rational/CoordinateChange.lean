@@ -35,6 +35,8 @@ private theorem affineY_injective (x : F) : Function.Injective (C.affineY x) := 
 private theorem affineEquation (x y : F) :
     W.toAffine.Equation (C.affineX x) (C.affineY x y) ↔ (C • W).toAffine.Equation x y := by
   rw [Affine.equation_iff', Affine.equation_iff']
+  -- Substitution multiplies the Weierstrass polynomial by u⁶. Since u is a unit,
+  -- the two polynomials vanish at exactly the corresponding pairs of coordinates.
   have heq : (C.affineY x y) ^ 2 + W.a₁ * C.affineX x * C.affineY x y +
       W.a₃ * C.affineY x y - ((C.affineX x) ^ 3 + W.a₂ * (C.affineX x) ^ 2 +
       W.a₄ * C.affineX x + W.a₆) =
@@ -67,6 +69,8 @@ private theorem affine_addX (x₁ x₂ m : F) :
 private theorem affine_addY (x₁ x₂ y₁ m : F) :
     W.toAffine.addY (C.affineX x₁) (C.affineX x₂) (C.affineY x₁ y₁) ((C.u : F) * m + C.s) =
       C.affineY ((C • W).toAffine.addX x₁ x₂ m) ((C • W).toAffine.addY x₁ x₂ y₁ m) := by
+  -- The third intersection of the line with the cubic is −(P + Q). Negating
+  -- it gives the sum. The identity for negY says C commutes with this last step.
   simp only [Affine.addY, Affine.negAddY, C.affine_addX W]
   rw [← C.affine_negY W]
   congr 1
@@ -117,6 +121,8 @@ private theorem affine_slope {x₁ x₂ y₁ y₂ : F}
     field_simp
     ring
   · have hx' := fun h ↦ hx (C.affineX_injective h)
+    -- For a secant, the changes in y and x are u³Δy + u²sΔx and u²Δx,
+    -- respectively. Distinct x-coordinates allow division by either x-difference.
     rw [Affine.slope_of_X_ne hx', Affine.slope_of_X_ne hx]
     field_simp [sub_ne_zero.mpr hx, sub_ne_zero.mpr hx']
     simp only [affineX, affineY]
