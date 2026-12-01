@@ -618,11 +618,12 @@ The paper over function fields has a repository of its own,
 
 The Lean development was written with OpenAI's GPT, working as a Codex agent with the
 [LeanAutoformalizationSkills](https://github.com/scottnarmstrong/LeanAutoformalizationSkills)
-collection of Scott Armstrong, under the supervision of George Țurcaș. The statements of the two
-theorems were written first and compared with the manuscript before their proofs were started.
-Anthropic's Claude reviewed the statements and the finished proofs independently, recompiled
-every module from source outside the build cache, checked the axioms, and wrote this page. The
-record of these checks is in [`Review/README.md`](Review/README.md).
+collection of Scott Armstrong, under the supervision of [George Turcas](https://georgeturcasubb.github.io).
+The statements of the two theorems were written first and compared with the manuscript before
+their proofs were started.
+The authors, using Anthropic's Claude, reviewed the statements and the finished proofs
+independently, recompiled every module from source outside the build cache, checked the axioms,
+and wrote this page. The record of these checks is in [`Review/README.md`](Review/README.md).
 
 If something on this page is unclear, or a statement does not say what you expected it to say,
 we would like to know.
