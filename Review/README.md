@@ -1,49 +1,158 @@
-# Review material
+# Review of the rational-twists formalization
 
-The library in [`Diaconu/Rational/`](../Diaconu/Rational) proves Theorems 1.1.5 and 1.1.6 of the
-rational-twists manuscript relative to the results that the manuscript quotes. This folder holds
-what a reader needs in order to check that claim: the two theorems exactly as the manuscript
-prints them, which remain open, the two statements displayed in the main README, an axiom check,
-and notes that compare each Lean hypothesis and definition with the manuscript and with its
-source.
-
-Everything here is compiled by `lake build Review`. Nothing in the library depends on this
-folder.
-
-## What is in this folder
-
-| File | What it is |
-| --- | --- |
-| [`Pair.lean`](Pair.lean) | Theorem 1.1.5 with exactly the hypotheses printed in the manuscript. It is an open statement, declared with `theorem_wanted`: Lean checks that it is well formed and records it as a goal. Proving it requires the periodicity of root numbers. |
-| [`PairRelative.lean`](PairRelative.lean) | Theorem 1.1.5 as it is displayed in the main README, proved by the public theorem. |
-| [`PairCheck.lean`](PairCheck.lean) | The same theorem with the project's predicates written out: the continued L-functions, the plus sign in the functional equation, the signed periodicity, and the nonzero product. |
-| [`Unconditional.lean`](Unconditional.lean) | Theorem 1.1.6 with exactly the hypotheses printed in the manuscript. Open, as above. Proving it requires periodicity and the Selmer results (S1), (S2), (S3). |
-| [`UnconditionalRelative.lean`](UnconditionalRelative.lean) | Theorem 1.1.6 as it is displayed in the main README, proved by the public theorem. |
-| [`Axioms.lean`](Axioms.lean) | Asks Lean for the axioms behind 22 results, the two theorems included. The build fails unless each list is `propext`, `Classical.choice`, `Quot.sound`. |
-| [`Pair.md`](Pair.md) | Notes on Theorem 1.1.5: the statement clause by clause, the two cited inputs, and the map from the written proof to Lean, with manuscript line numbers. |
-| [`Unconditional.md`](Unconditional.md) | Notes on Theorem 1.1.6: the two geometric definitions, the cited inputs with their sources, and the proof map. |
+The public Lean proofs of Theorems 1.2.2 and 1.2.3 use explicit versions of results quoted
+in Adrian Diaconu's *Goldfeld's conjecture implies simultaneous non-vanishing*. Two
+separate declarations in this folder record the goals with only the printed hypotheses.
+They use `theorem_wanted`. The expanded hypotheses, exact conclusions and proof steps of the
+public theorems are compared with the final TeX in the two accompanying audits.
+[Theorem 1.2.2](Pair.md) · [Theorem 1.2.3](Unconditional.md)
 
 ## Pinned sources
 
-Line numbers in the notes refer to these files. The manuscript is kept locally in the Git-ignored
-`paper/` directory.
+The final manuscripts are in the local `paper/` directory, excluded from Git. These pins
+identify the editions used for the current review.
 
-- **`paper/rational-twists.tex`.** Lines 76–96 hold the notation and the red paragraph
-  `announced`. Lines 99–107 hold the two pair theorems. SHA-256
-  `b93cf189c4b940017a798c7f82c9a41cdcc3f356cc034812c9c5f59ba2e9a717`
-- **`paper/rational-twists.pdf`.** Page 2, §1.1.4. SHA-256
-  `5beb3792a1d1e60879946dfc2d8033ab54c7c7ff6e88ec178169575bb98fe109`
-- **[OpenAI, Theorem 1.2, October 7 edition](https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/preprints/Goldfelds-analytic-density-conjecture-and-the-2-converse-for-elliptic-curves-October-7-2026/build/sections/00-introduction.tex).**
-  Introduction, display under `thm:main-density`. The hash covers the whole introduction file.
-  SHA-256 `adf4b79dafca784ddc4f114e94a69def81aae36d1dfba0aa98cf9d4f21f1ca7e`
+| File | SHA-256 |
+| --- | --- |
+| `rational-twists-final.tex` | `e9db2259afd7331e7c7686461515f1ce1ddbaa96fa9953d170052e7e47fc0114` |
+| `rational-twists-final.pdf` | `450b7f06e4fab4c3b87fffce7ca4495a6f7fc447cc519acd1fb7149e635a214f` |
 
-The other sources are public and are cited by version:
-[Cowland Kellock–Dokchitser, Theorem 2.13(i)](https://arxiv.org/pdf/2303.07883v1#page=7),
-[Smith, Theorem 1.1 and equation (1.2)](https://arxiv.org/pdf/2503.17619v1#page=2),
-[Burungale–Tian, complex multiplication](https://arxiv.org/abs/2506.03465v2) and
-[Burungale–Tian, abelian two-division field, Theorem A](https://arxiv.org/abs/2611.11566v1).
+The supplied PDF displays Theorems 1.2.2 and 1.2.3 on page 3. Their TeX labels are
+`thm:goldfeld` and `thm:uncond`. Lines 95–104 and 169–175 give the counting and density
+conventions, lines 184–199 the twist and functional equation, lines 204–211 the periodicity
+and sign balance, and lines 216–229 the three Selmer inputs.
 
-## Record of checks
+The earlier local TeX had SHA-256
+`b93cf189c4b940017a798c7f82c9a41cdcc3f356cc034812c9c5f59ba2e9a717` and the earlier
+PDF had `5beb3792a1d1e60879946dfc2d8033ab54c7c7ff6e88ec178169575bb98fe109`. In that
+edition the pair results were Theorems 1.1.5 and 1.1.6. The earlier review also pinned the
+October 7 introduction of the OpenAI preprint, SHA-256
+`adf4b79dafca784ddc4f114e94a69def81aae36d1dfba0aa98cf9d4f21f1ca7e`. Its statement
+contains the two individual rank densities recalled in the final manuscript's Remark 1.2.4.
+[OpenAI, Theorem 1.2, October 7 edition](https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/preprints/Goldfelds-analytic-density-conjecture-and-the-2-converse-for-elliptic-curves-October-7-2026/build/sections/00-introduction.tex)
+
+## The checks in this folder
+
+| Files | What they check |
+| --- | --- |
+| [Pair](Pair.lean) and [Unconditional](Unconditional.lean) | The two open goals record exactly the hypotheses printed in the manuscript. |
+| [PairRelative](PairRelative.lean) and [UnconditionalRelative](UnconditionalRelative.lean) | Each applies the public proof at the type displayed in the main README. |
+| [PairCheck](PairCheck.lean) | Expands the signed period, the common positive-sign family and the continued central product, and applies Theorem 1.2.2 with the new rank-zero, modularity and sign-balance inputs. |
+| [Axioms](Axioms.lean) | Lean reports the kernel axioms used by the named results. The expected lists are enforced by message guards. |
+
+## Extensions and applications in the final manuscript
+
+**§5.1, lines 319–328.** The proof of the two theorems uses the union of the positive-sign
+central-zero sets. For the reverse implication in Remark 5.1.1, the diagonal pair recovers
+the rank-zero half-density. The finite-family generalization below allows repeated and
+isogenous curves. [Pair proof](../Diaconu/Rational/RankZero.lean) · [Converse](../Diaconu/Rational/DiagonalDensity.lean)
+
+**§§5.2–5.4, lines 331–389.** A fixed finite family shares one square-free seed. On each
+positive-sign coordinate independently one may use CM, abelian two-division field, or
+rank-zero density one half. On a negative-sign coordinate Proposition 5.4.1 instead
+requires rank-one density one half. The limit is relative to the parameters realizing
+the complete prescribed sign pattern. Prescribed places compare the quotient with
+a square in the actual real or p-adic field, including at the prime two and primes
+dividing the seed. Hensel's lemma and positive real square roots justify the enlarged
+progression. The empty set of places gives the unrestricted family.
+In Remark 5.4.2 (line 389), full parity in (S1) and the separate (S2) distributions
+give Selmer corank zero at every positive sign and one at every negative sign for
+almost every parameter in the realized class. This conclusion applies to arbitrary curves.
+[Family theorems](../Diaconu/Rational/FiniteFamily.lean) · [Local squares](../Diaconu/Rational/LocalTwists.lean) · [Progressions](../Diaconu/Rational/FamilyProgression.lean) · [Selmer coranks](../Diaconu/Rational/SelmerPatterns.lean)
+
+**§6.1, lines 396–415.** For every pair the simultaneous-positive twists have a density
+among all signed square-free parameters. Both signs of the integer are counted even when
+the compatible family is empty. The proof sums the densities excluded at successive prime
+squares, with the contribution at each prime bounded by its inverse square. With any of
+the three alternatives on each curve the non-vanishing fraction has the same limit.
+The diagonal density is one half and a pair with incompatible signs gives zero.
+For the product surface in §6.1.2, its central value is represented by the product of
+the two continued curve values. Whenever this is nonzero, Kolyvagin on the two
+factors gives finiteness of both the rational point group and the Tate–Shafarevich
+classes of the product. The latter are pairs of continuous Galois one-cocycles on
+geometric elliptic-curve points, locally coboundaries at the real place and every
+finite prime, modulo global coboundaries. Local coboundaries use points over the
+algebraic closure of the completion. [Density theorem](../Diaconu/Rational/PairDensity.lean) · [Square-free sieve](../Diaconu/Rational/SquarefreeDensity.lean) · [Special cases](../Diaconu/Rational/DiagonalDensity.lean) · [Product arithmetic](../Diaconu/Rational/ProductArithmetic.lean)
+
+**§6.2, lines 418–426.** The proof takes the curve and its twist by the quadratic
+subfield as the two factors. It assumes local distinction everywhere and a
+square-integrable component at one place. At a finite place where the quadratic
+algebra is a field and the quaternion algebra is split, the hypothesis also requires
+odd residue characteristic and supercuspidality. George confirmed that “inert” in
+line 425 is to be read as a field extension here, including a ramified quadratic
+extension. This follows the local condition in Anandavardhanan–Prasad, Lemma 10.5
+(p. 985), used in the proof of their Lemma 10.1. The specialized AP sign lemma gives
+a seed and a finite set of places. Proposition 5.3.1 actually supplies a common
+non-vanishing twist with the required local characters. The specialized Waldspurger
+input yields a nonzero full toric integral. A separate AP restriction input yields
+a constituent with nonzero integral over the adelic norm-one torus modulo its
+rational points. The proof uses each of these implications. The local and global
+function-space realizations, their compatibility, the elliptic
+Jacquet–Langlands transfer and the cited representation-theoretic results are
+external. The transfer hypothesis matches the spherical Hecke eigenvalue with the
+elliptic curve's coefficient at all but finitely many primes. The period predicates use the embedded quadratic algebra,
+quaternion algebra, adelic quotients and integrals.
+[Lean composition](../Diaconu/Rational/Toric.lean) · [Local hypotheses](../Diaconu/Rational/ToricLocal.lean) · [Integrals](../Diaconu/Rational/ToricPeriod.lean) · [Anandavardhanan–Prasad, published §10, pp. 983–986](https://www.math.iitb.ac.in/~dprasad/comp2013.pdf#page=26)
+
+**§6.3, lines 430–445.** The denominator indexes imaginary quadratic fields by their
+unique negative square-free radicands. At each prime dividing a conductor the radicand
+must be a local square. Dirichlet and the square-free sieve give infinitely many such
+radicands and a positive linear count. The sign computation takes as inputs the
+base-change sign product and equality of the local signs at split primes. The proof
+counts simultaneous non-vanishing in both orderings, by absolute radicand and by absolute
+discriminant. For curves of analytic rank one, the height formula and the nonzero derivative
+imply that the specified trace points have infinite order. The Lean trace is a sum of
+Galois conjugates in an actual elliptic-curve group. The caller supplies the Hilbert class
+field, the image of the conductor-one Heegner point under the chosen modular parametrization,
+its descended trace, and the Gross–Zagier height formula. The construction of the
+parametrization and its evaluation are external inputs.
+[Field family](../Diaconu/Rational/HeegnerFamily.lean) · [Density and local signs](../Diaconu/Rational/HeegnerDensity.lean) · [Traces](../Diaconu/Rational/HeegnerPoints.lean)
+
+**§6.4, lines 453–474.** The field is a nontrivial totally real number field given by a
+basis of products of independent square roots. The complete splitting condition uses
+an embedding in the rational p-adic field at each prime dividing twice the conductor.
+The caller supplies the root-number locality property for the conductor and Artin
+factorization for the number-field Hasse–Weil series. Lean shows that the factors all have
+the same sign. The even degree gives positive base-change sign for every twist, and
+a negative rational sign gives vanishing order at least the degree. Non-vanishing has
+relative density one at the positive rational signs and density one half in the full
+signed family. The sign balance, modularity and Selmer inputs are the one-curve
+inputs described above. [Number-field models and hypotheses](../Diaconu/Rational/MultiquadraticDefinitions.lean) · [Factor calculation](../Diaconu/Rational/MultiquadraticFactors.lean) · [Density theorem](../Diaconu/Rational/Multiquadratic.lean)
+
+**§6.5, lines 478–502.** The base curve is the actual equation `y² = x(x−1)(x+3)`.
+The counting family here consists of **positive** square-free integers. The square-free
+sieve and the Chinese remainder theorem give equal density to the 48 admissible classes
+modulo 72, of which 14 map to the five indicated classes modulo 24. This proves their
+fraction 7/24. The single class 7 modulo 24 has three admissible lifts and fraction
+1/16. In §6.5.1 the signs on that class, parity, the one-curve corank distribution
+and the abelian two-division converse give density one for simultaneous non-vanishing
+within that class in the usual size ordering. The comparison to the cited FLPT result
+uses a different iterated limit that fixes the number of prime factors first.
+Using the cited root-number table, the two central values are simultaneously
+nonzero for almost every parameter in those classes, and at least one vanishes for every
+other positive parameter. The geometric predicate uses a dissection of a nondegenerate
+equilateral triangle into congruent Euclidean triangles with disjoint interiors. The
+cited criterion relating dissections to infinite-order rational points applies above 3,
+and those initial parameters make no difference to the limits. The lower density of
+non-tiling numbers is at least 7/24 using Kolyvagin. Rank-one half-density for this curve
+and the rank-one Gross–Zagier–Kolyvagin implication give exact tiling density 17/24.
+[Curve and triangles](../Diaconu/Rational/TilingCurve.lean) · [Residue density](../Diaconu/Rational/TilingResidueDensity.lean) · [The progression in §6.5.1](../Diaconu/Rational/TilingSeven.lean) · [Corollary 6.5.2](../Diaconu/Rational/TilingNumbers.lean)
+
+## Verification of the final manuscript update
+
+The public library and all six review modules were rebuilt from source with an empty
+project build directory and the pinned dependency cache. The build produced no warnings.
+Lean's kernel replayed the compiled declarations in all 59 public modules. The stock
+all-modules replay crashed during import on this machine, so each module was verified in
+its own process with the `replayFromImports` routine from Lean 4.36.0's `LeanChecker` module.
+The [42 axiom guards](Axioms.lean) passed. An additional check using Lean's
+`collectAxioms` examined all 960 declarations visible from `import Diaconu`, including
+generated declarations. Their transitive dependencies use only `propext`,
+`Classical.choice` and `Quot.sound`, or a subset of those axioms.
+The two `theorem_wanted` declarations occur only in the review library.
+The README check matched both theorem displays, all 14 Lean excerpts and all 36 links.
+
+## Checks on the earlier manuscript
 
 **30 November 2026. Statement of Theorem 1.1.5.** The first Lean statement was a faithful
 translation of the displayed theorem, but its proof could not be completed: Lemma 3.1.1 uses the
@@ -58,7 +167,7 @@ transport of complex multiplication along the twist, the example y² = x³ − x
 (S1), (S2), (S3) were read step by step. A comments-only pass over eight proof files, commit
 `deb011a`, was confirmed to change no code.
 
-**1 December 2026. Final revision.** Starting from commit `9593389`:
+**1 December 2026. Review of the earlier manuscript.** Starting from commit `9593389`:
 
 - All 33 Lean modules were recompiled from source with Lean 4.36.0, outside Lake and its cache,
   with warnings treated as errors. The compiled Mathlib and its dependencies were taken from the
@@ -95,16 +204,14 @@ The same revision changed the following.
 After these changes all modules were recompiled in the same way, again without errors or
 warnings, and the axiom check passed.
 
-## Reproducing the checks
+## Reproducing the current checks
 
 ```sh
-lake exe cache get
 lake build
 lake build Review
 python3 scripts/check_readme.py
 ```
 
-`lake build` checks the public proofs. `lake build Review` compiles this folder: the axiom
-check, the two displayed statements, the expanded statement of Theorem 1.1.5, and the two open
-statements. The last command checks that the Lean quoted in the main README is the Lean in the
-sources.
+The first command builds the public library. The second checks the review declarations
+and axiom guards. The script checks the displayed Lean statements and definitions against
+the repository files.

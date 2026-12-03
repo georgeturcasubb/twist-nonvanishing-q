@@ -2,17 +2,7 @@ module
 
 import Diaconu
 
-/-!
-# Theorem 1.1.5 as it is displayed in the README
-
-The statement below is the one printed in the repository's `README.md`, comments included. It is
-proved by applying the public theorem `simultaneousNonvanishingOfGoldfeldOfPeriodicity` with no
-further argument. So if the public statement and the README ever differ, this file stops
-compiling and `lake build Review` fails.
-
-The inputs are the announced density theorem of §1.1.4 and the periodicity of root numbers of
-§2.2.1, for each of the two curves.
--/
+/-! # Theorem 1.2.2 as displayed in the README -/
 
 namespace Diaconu.Rational
 
@@ -22,10 +12,15 @@ open scoped Topology
 open Classical in
 example
     (E₁ E₂ : RationalEllipticCurve)
-    -- Assumed: the announced density theorem of §1.1.4, for each curve.
-    (h₁ : GoldfeldDensityFor E₁) (h₂ : GoldfeldDensityFor E₂)
+    -- Rank-zero density one half for each curve (Theorem 1.2.2).
+    (h₁ : AnalyticRankDensityFor E₁ 0) (h₂ : AnalyticRankDensityFor E₂ 0)
     -- Assumed: periodicity of root numbers, §2.2.1, for each curve.
     (hPer₁ : RootNumberPeriodicFor E₁) (hPer₂ : RootNumberPeriodicFor E₂)
+    -- Positive-sign density one half, §2.2.1 (CKD, Theorem 2.13(ii)).
+    (hSign₁ : PositiveRootNumberDensityFor E₁)
+    (hSign₂ : PositiveRootNumberDensityFor E₂)
+    -- The signed functional equation for each twist, §2.1.2 (modularity).
+    (hFE₁ : TwistFunctionalEquationsFor E₁) (hFE₂ : TwistFunctionalEquationsFor E₂)
     -- Hypothesis of the theorem: a common twist with both root numbers +1.
     (hCommon : ∃ d₀ : TwistParameter, BothRootNumbersPositive E₁ E₂ d₀) :
     -- Conclusion: in 𝒟⁺⁺(X) the proportion with nonzero product tends to 1,
@@ -35,6 +30,6 @@ example
       atTop (𝓝 (1 : ℝ)) ∧
     -- and the product is nonzero for infinitely many square-free d.
     Set.Infinite {d : TwistParameter | CentralProductNonzero E₁ E₂ d} :=
-  simultaneousNonvanishingOfGoldfeldOfPeriodicity E₁ E₂ h₁ h₂ hPer₁ hPer₂ hCommon
+  simultaneousNonvanishingOfRankZeroDensity E₁ E₂ h₁ h₂ hPer₁ hPer₂ hSign₁ hSign₂ hFE₁ hFE₂ hCommon
 
 end Diaconu.Rational

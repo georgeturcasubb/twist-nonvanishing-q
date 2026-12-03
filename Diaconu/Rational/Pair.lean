@@ -7,6 +7,9 @@ import Diaconu.Rational.PositiveDensity
 /-!
 # Theorem 1.1.5: simultaneous non-vanishing, given the announced density theorem
 
+Section numbers in this module refer to the earlier manuscript `rational-twists.tex`.
+The rank-zero-only argument of the final version is in `Diaconu.Rational.RankZero`.
+
 Theorem 1.1.5 (`thm:pair`, lines 99–103 of `rational-twists.tex`) starts
 with one twist `d₀` giving both signs positive. Periodicity and the square-free
 sieve give at least `X / (8 M |d₀|)` common positive-sign twists for all large
@@ -14,8 +17,7 @@ sieve give at least `X / (8 M |d₀|)` common positive-sign twists for all large
 simultaneous nonvanishing has relative density one in this growing family.
 
 The theorem below is proved relative to two results that the manuscript quotes and this
-library does not prove. Both are explicit hypotheses. The statement with the manuscript's
-hypotheses alone is kept as an open target in `Review/Pair.lean`.
+library does not prove. Both are explicit hypotheses. The current manuscript target is in `Review/Pair.lean`.
 -/
 
 public section

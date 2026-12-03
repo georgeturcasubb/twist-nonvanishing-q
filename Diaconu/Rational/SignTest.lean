@@ -7,7 +7,7 @@ import Mathlib.NumberTheory.LSeries.PrimesInAP
 /-!
 # A finite test for a common positive twist
 
-Section 1.1.7 of the rational-twists manuscript uses the periodicity of the two
+Section 1.2.6 of the rational-twists manuscript uses the periodicity of the two
 root numbers separately on positive and negative square-free integers. The
 finite set below supplies a square-free representative of each attainable class
 for each sign. Testing the signs on these representatives requires the local
@@ -103,7 +103,7 @@ theorem exists_mem_signedTwistRepresentatives (P : ℕ) (hP : 0 < P) (d : TwistP
     · change d.val ≡ (n.val : ℤ) [ZMOD (P : ℤ)]
       simpa only [Int.natCast_natAbs, abs_of_pos hd] using hcong
 
-/-- Section 1.1.7. Given a period for each curve, a common positive twist exists
+/-- Section 1.2.6. Given a period for each curve, a common positive twist exists
 exactly when one of the finitely many signed representatives passes both sign tests. -/
 theorem exists_bothRootNumbersPositive_iff_mem_representatives
     {E₁ E₂ : RationalEllipticCurve} {P₁ P₂ : ℕ} (hP₁ : 0 < P₁) (hP₂ : 0 < P₂)
@@ -145,7 +145,7 @@ theorem commonPositiveTwistTest_eq_true_iff
   · rintro ⟨d, hd, hpos₁, hpos₂⟩
     exact ⟨d, hd, (hplus₁ d hd).mpr hpos₁, (hplus₂ d hd).mpr hpos₂⟩
 
-/-- Section 1.1.7. For any twist parameter `d` where the two arithmetic signs
+/-- Section 1.2.6. For any twist parameter `d` where the two arithmetic signs
 have product −1, the product of the two continued central values is zero.
 If the signs are opposite at every twist, the product vanishes identically.
 The functions and functional equations here are the modularity input of §2.1.2. -/

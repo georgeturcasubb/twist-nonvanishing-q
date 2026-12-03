@@ -9,6 +9,9 @@ import Mathlib.Analysis.Analytic.Uniqueness
 /-!
 # Analytic rank and root numbers in quadratic twist families
 
+Section numbers in this module refer to the earlier manuscript `rational-twists.tex`.
+The rank-zero-only argument of the final version is in `Diaconu.Rational.RankZero`.
+
 A twist with positive sign and vanishing central value lies outside both
 rank classes counted by §1.1.4. The central zero rules out rank zero, and
 symmetry of the completed function about 1 rules out a simple zero.

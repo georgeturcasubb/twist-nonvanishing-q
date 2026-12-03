@@ -1,11 +1,11 @@
-# Notes on Theorem 1.1.6
+# Notes on Theorem 1.2.3
 
 Lean proves the relative statement. The manuscript statement remains an open
 `theorem_wanted` in the review tree. The pinned source is
-`paper/rational-twists.tex`, SHA-256
-`b93cf189c4b940017a798c7f82c9a41cdcc3f356cc034812c9c5f59ba2e9a717`,
-label `thm:unconditional`, lines 105–107. Its conclusion refers to lines
-99–103. [Manuscript statement](Unconditional.lean) · [Relative proof](../Diaconu/Rational/Unconditional.lean) · [Statement as displayed in the main README](UnconditionalRelative.lean)
+`paper/rational-twists-final.tex`, SHA-256
+`e9db2259afd7331e7c7686461515f1ce1ddbaa96fa9953d170052e7e47fc0114`,
+label `thm:uncond`, lines 112–114. Its conclusion refers to lines
+106–110. [Manuscript statement](Unconditional.lean) · [Relative proof](../Diaconu/Rational/Unconditional.lean) · [Statement as displayed in the main README](UnconditionalRelative.lean)
 
 ## Statement
 
@@ -29,6 +29,32 @@ square-free twist parameters.
   the full field ℚ(E[2]). This also covers a cyclic cubic field.
   [Mathlib's two-torsion characterization](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/AlgebraicGeometry/EllipticCurve/Affine/Point.lean#L732-L745)
 
+## Binders of the public proof
+
+The per-curve alternatives are independent. The corank function is shared by the parity,
+distribution and converse results.
+
+| Binder | Role | Meaning and final manuscript lines |
+| --- | --- | --- |
+| `E₁` | Curve | First rational elliptic curve, line 113. |
+| `E₂` | Curve | Second rational elliptic curve, line 113. |
+| `hCommon` | Source | One nonzero square-free parameter with both signs positive, line 113. |
+| `h₁` | Source | The first curve has CM or abelian two-division field, line 113. |
+| `h₂` | Source | Either alternative for the second curve, line 113. |
+| `hPer₁` | Cited | Signed periodicity for the first curve, lines 204–207. |
+| `hPer₂` | Cited | Signed periodicity for the second curve, lines 204–207. |
+| `corank` | Arithmetic parameter | The natural-valued function standing for the corank of the 2-power Selmer group on rational elliptic curves, lines 216–219. |
+| `hParity` | Cited | For every rational elliptic curve, positive root number implies even corank, lines 221–222. |
+| `hDist₁` | Cited | For the first curve, coranks zero and one each have density one half over all nonzero integer twist parameters with denominator twice the height, lines 223–225. |
+| `hDist₂` | Cited | The same two limits for the second curve, lines 223–225. |
+| `hCMConverse` | Cited | For every CM curve of corank zero there is an entire Hasse–Weil continuation nonzero at 1, line 226. |
+| `hAbelianConverse` | Cited | The corresponding implication for every curve with abelian two-division field, line 226. |
+
+The declaration has two curve binders, three source hypotheses, the shared function and
+seven cited inputs. The two distribution hypotheses each quantify over the coranks zero
+and one. The sieve, the transport to twisted curves and the positive-sign exceptional
+estimate are proved inside the argument.
+
 ## Cited inputs to the relative proof
 
 Write s₂(A) for the ℤ₂-corank of the 2-power Selmer group of A over ℚ.
@@ -42,8 +68,8 @@ as hypotheses. [Relative declaration](../Diaconu/Rational/Unconditional.lean)
 
 | Input | Exact use |
 | --- | --- |
-| Root-number periodicity (§2.2.1) | Supply `RootNumberPeriodicFor` for each curve, as for Theorem 1.1.5. Together with the common twist the checked sieve gives #𝒟⁺⁺(X) ≥ cX eventually for some c > 0. The period works separately on each sign and allows parameters divisible by bad primes. [Cowland Kellock–Dokchitser, Theorem 2.13(i)](https://arxiv.org/pdf/2303.07883v1#page=7) · [Lean lower bound](../Diaconu/Rational/PositiveDensity.lean) |
-| Selmer parity (§2.3.1, S1) | The root number of A is (−1) to the power s₂(A), for rational elliptic curves A. The binder `hParity` takes the direction used at line 273, `HasPositiveRootNumber A.val → Even (corank A)`. [Smith, equation (1.2), citing Monsky](https://arxiv.org/pdf/2503.17619v1#page=2) · [Dokchitser–Dokchitser, Theorem 4.19](https://annals.math.princeton.edu/wp-content/uploads/annals-v172-n1-p11-p.pdf#page=28) |
+| Root-number periodicity (§2.2.1) | Supply `RootNumberPeriodicFor` for each curve, as for Theorem 1.2.2. Together with the common twist the checked sieve gives #𝒟⁺⁺(X) ≥ cX eventually for some c > 0. The period works separately on each sign and allows parameters divisible by bad primes. [Cowland Kellock–Dokchitser, Theorem 2.13(i)](https://arxiv.org/pdf/2303.07883v1#page=7) · [Lean lower bound](../Diaconu/Rational/PositiveDensity.lean) |
+| Selmer parity (§2.3.1, S1) | The root number of A is (−1) to the power s₂(A), for rational elliptic curves A. The binder `hParity` takes the direction used at line 310, `HasPositiveRootNumber A.val → Even (corank A)`. [Smith, equation (1.2), citing Monsky](https://arxiv.org/pdf/2503.17619v1#page=2) · [Dokchitser–Dokchitser, Theorem 4.19](https://annals.math.princeton.edu/wp-content/uploads/annals-v172-n1-p11-p.pdf#page=28) |
 | Corank distribution (§2.3.1, S2) | For each base curve and each r = 0, 1, count **all** integers d with 0 < \|d\| ≤ H whose twist has s₂ = r. Divide by 2H. Each limit is 1/2. This is an unconditional Selmer result. [Smith, Theorem 1.1](https://arxiv.org/pdf/2503.17619v1#page=2) |
 | Rank-zero converse, CM branch (§2.3.1, S3) | For a CM curve A over ℚ, s₂(A) = 0 implies analytic rank zero, hence L(A, 1) ≠ 0. The source states this for every CM elliptic curve over ℚ and every prime p. It is used here at p = 2. [Burungale–Tian, Theorem 1.1](https://arxiv.org/pdf/2506.03465v2#page=1) |
 | Rank-zero converse, abelian branch (§2.3.1, S3) | For A over ℚ with ℚ(A[2]) abelian over ℚ, s₂(A) = 0 implies L(A, 1) ≠ 0. Apply Theorem A to the twist itself. [Burungale–Tian, Theorem A](https://arxiv.org/pdf/2611.11566v1#page=2) |
@@ -64,10 +90,10 @@ supplied arithmetic functional equation. [Sign comparison](../Diaconu/Rational/F
 | Manuscript | Checked step |
 | --- | --- |
 | §2.1.1, geometric CM | A change of Weierstrass coordinates gives an additive equivalence on points. In homogeneous coordinates it and its inverse are regular everywhere. Conjugation preserves regularity and commutes with integer multiplication. Applying this to the short-model change and twist dilation over the algebraic closure proves `hasComplexMultiplication_integerQuadraticTwist_iff`. [Affine point map](../Diaconu/Rational/CoordinateChange.lean) · [Composition of regular maps](../Diaconu/Rational/GeometricCoordinateChange.lean) · [CM transport](../Diaconu/Rational/ComplexMultiplication.lean) |
-| §2.1.1, two-division field | Passing to short form translates the roots over ℚ, and twisting scales them by a nonzero integer. The two cubics split over exactly the same extensions. `twoDivisionField_integerQuadraticTwist_eq` identifies the fields they generate inside a common algebraic closure, and `hasAbelianTwoDivisionField_integerQuadraticTwist_iff` gives both directions for abelianity. Proposition 5.1.1 uses only transport from the original curve to its twist. [Two-division fields](../Diaconu/Rational/TwoDivisionField.lean) |
-| §5.1, lines 268–271 | Smith's disjoint corank-zero and corank-one classes together have size 2X + o(X). All nonzero integer parameters number at most 2X. Forgetting square-freeness injects the twists of corank at least two into the remaining o(X) integers. [Integer twists](../Diaconu/Rational/IntegerTwist.lean) · [Corank estimate](../Diaconu/Rational/CorankEstimate.lean) |
-| Proposition 5.1.1, lines 273–275 | On a positive-sign twist of corank at most one, parity forces corank zero. The applicable converse gives a nonzero continued value at 1. Uniqueness of continuation rules out a central zero for that twist. [Single-curve estimate](../Diaconu/Rational/Unconditional.lean) |
-| §5.2 | Each common positive-sign twist with vanishing product belongs to the central-zero set of at least one curve. The sum of those counts is o(X), while the common family has at least cX members. This gives density one and infinitude by the same counting lemma as in §4.2. [Shared counting argument](../Diaconu/Rational/Counting.lean) · [Pair theorem](../Diaconu/Rational/Unconditional.lean) |
+| §2.1.1, two-division field | Passing to short form translates the roots over ℚ, and twisting scales them by a nonzero integer. The two cubics split over exactly the same extensions. `twoDivisionField_integerQuadraticTwist_eq` identifies the fields they generate inside a common algebraic closure, and `hasAbelianTwoDivisionField_integerQuadraticTwist_iff` gives both directions for abelianity. Proposition 4.2.1 uses only transport from the original curve to its twist. [Two-division fields](../Diaconu/Rational/TwoDivisionField.lean) |
+| Equation (4.1), lines 304–309 | Smith's disjoint corank-zero and corank-one classes together have size 2X + o(X). All nonzero integer parameters number at most 2X. Forgetting square-freeness injects the twists of corank at least two into the remaining o(X) integers. [Integer twists](../Diaconu/Rational/IntegerTwist.lean) · [Corank estimate](../Diaconu/Rational/CorankEstimate.lean) |
+| Proposition 4.2.1, lines 310–313 | On a positive-sign twist of corank at most one, parity forces corank zero. The applicable converse gives a nonzero continued value at 1. Uniqueness of continuation rules out a central zero for that twist. [Single-curve estimate](../Diaconu/Rational/Unconditional.lean) |
+| §5.1 | Each common positive-sign twist with vanishing product belongs to the central-zero set of at least one curve. The sum of those counts is o(X), while the common family has at least cX members. This gives density one and infinitude by the same counting lemma as in Theorem 1.2.2. [Shared counting argument](../Diaconu/Rational/Counting.lean) · [Pair theorem](../Diaconu/Rational/Unconditional.lean) |
 
 For y² = x³ − x, a projective automorphism over the algebraic closure sends
 (1, 0) to (−1, 0). Every integer multiple of (1, 0) is itself or the
@@ -78,7 +104,7 @@ integer multiplications. Its two-torsion cubic also splits over ℚ as
 The checked theorem quantifies over one natural-valued function on rational elliptic
 curves. Specializing to the arithmetic Selmer corank and discharging the cited
 inputs are the steps still required for the printed theorem. The relative proof
-is independent of the analytic density assertion in §1.1.4.
+is independent of the analytic density assertion in Remark 1.2.4.
 
 ## Reproducing the checks
 
@@ -90,5 +116,5 @@ which applies the exported theorem to the statement displayed in the main
 README, elaborates the open manuscript declaration in
 [`Unconditional.lean`](Unconditional.lean), and runs the axiom check in
 [`Axioms.lean`](Axioms.lean). That file confirms that the theorem, Proposition
-5.1.1, the two transport results of §2.1.1 and the two examples depend on
+4.2.1, the two transport results of §2.1.1 and the two examples depend on
 `propext`, `Classical.choice` and `Quot.sound` only.

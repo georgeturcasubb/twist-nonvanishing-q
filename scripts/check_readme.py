@@ -25,7 +25,7 @@ LIBRARY = ROOT / "Diaconu" / "Rational"
 
 # The displayed theorem statements, and the review files in which they are compiled.
 DISPLAYED = {
-    "simultaneousNonvanishingOfGoldfeldOfPeriodicity":
+    "simultaneousNonvanishingOfRankZeroDensity":
         "Review/PairRelative.lean",
     "simultaneousNonvanishingOfCMOrAbelianTwoDivisionFieldOfSelmerInputs":
         "Review/UnconditionalRelative.lean",

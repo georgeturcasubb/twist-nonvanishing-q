@@ -5,10 +5,10 @@ public import Mathlib.Analysis.SpecialFunctions.Gamma.Basic
 public import Mathlib.Data.Int.ModEq
 
 /-!
-# Root numbers, common positive twists and central values (§§1.1.2, 2.1.2, 2.2.1)
+# Root numbers, common positive twists and central values (§§1.2.1, 2.1.2, 2.2.1)
 
-Definitions needed to state Theorem 1.1.5 (`thm:pair`, rational-twists.tex, lines 99–103).
-The analytic normalization and functional equation are in lines 144–151.
+Definitions needed to state Theorem 1.2.2 (`thm:goldfeld`, rational-twists-final.tex, lines 106–110).
+The analytic normalization and functional equation are in lines 192–199.
 
 * `IsHasseWeilLFunction W L` says that `L` is the entire continuation of the Hasse–Weil series
   of `W`.
@@ -64,7 +64,7 @@ def RootNumberPeriodicFor (E : RationalEllipticCurve) : Prop :=
       (HasPositiveRootNumber (quadraticTwist E d) ↔ HasPositiveRootNumber (quadraticTwist E d'))
 
 /-- The same twist parameter gives both curves root number `+1`. The existence of one such
-parameter is the hypothesis on `d₀` in Theorems 1.1.5 and 1.1.6. -/
+parameter is the hypothesis on `d₀` in Theorems 1.2.2 and 1.2.3. -/
 def BothRootNumbersPositive (E₁ E₂ : RationalEllipticCurve) (d : TwistParameter) : Prop :=
   HasPositiveRootNumber (quadraticTwist E₁ d) ∧ HasPositiveRootNumber (quadraticTwist E₂ d)
 

@@ -6,7 +6,7 @@ public import Diaconu.Rational.TwistCount
 /-!
 # Counting simultaneous nonvanishing twists
 
-Section 4.2 of the rational-twists manuscript starts with exceptional sets
+Section 5.1 of the rational-twists manuscript starts with exceptional sets
 measured in the full family `𝒟(X)`. A vanishing product in `𝒟⁺⁺(X)` puts the
 twist in at least one of those sets. The bounds `#𝒟(X) ≤ 2X` and
 `#𝒟⁺⁺(X) ≥ cX` allow us to change the denominator to `#𝒟⁺⁺(X)`.
@@ -20,14 +20,14 @@ open Filter
 open scoped Topology
 
 open Classical in
-/-- The positive-sign central zeros up to `X`, as counted in Proposition 5.1.1. -/
+/-- The positive-sign central zeros up to `X`, as counted in Proposition 4.2.1. -/
 @[expose] noncomputable def positiveCentralZerosUpTo (E : RationalEllipticCurve) (X : ℝ) :
     Finset TwistParameter :=
   (twistsUpTo X).filter fun d ↦ HasPositiveRootNumber (quadraticTwist E d) ∧
     ∃ L : ℂ → ℂ, IsHasseWeilLFunction (quadraticTwist E d) L ∧ L 1 = 0
 
 open Classical in
-/-- The union bound in the proof of Theorem 1.1.5 (§4.2). A twist in `𝒟⁺⁺(X)` at which the
+/-- The union bound in the proof of Theorem 1.2.2 (§5.1). A twist in `𝒟⁺⁺(X)` at which the
 product of the two central values vanishes is a positive-sign central zero for `E₁` or for `E₂`. -/
 private theorem card_central_product_exceptions_le (E₁ E₂ : RationalEllipticCurve) (X : ℝ) :
     ((positiveSignTwistsUpTo E₁ E₂ X).filter fun d ↦ ¬ CentralProductNonzero E₁ E₂ d).card ≤
@@ -148,7 +148,7 @@ theorem simultaneousNonvanishing_of_centralZeros
   linarith only [hlarge', hratio', hlow, hupper]
 
 open Classical in
-/-- The form of §4.2 used for Theorem 1.1.5. -/
+/-- The earlier full-Goldfeld route with a given lower bound. -/
 theorem simultaneousNonvanishing_of_positive_count
     (E₁ E₂ : RationalEllipticCurve)
     (h₁ : GoldfeldDensityFor E₁) (h₂ : GoldfeldDensityFor E₂)

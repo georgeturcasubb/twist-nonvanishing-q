@@ -8,6 +8,9 @@ import Diaconu.Rational.PositiveDensity
 /-!
 # Central zeros and twists of analytic rank at least two
 
+Section numbers in this module refer to the earlier manuscript `rational-twists.tex`.
+The rank-zero-only argument of the final version is in `Diaconu.Rational.RankZero`.
+
 Lemma 2.1.3 uses finiteness of the central order to express the conclusion as
 a natural number `r ≥ 2`. Lemma 4.1.1 bounds the count of such twists by the
 size of the exceptional set in the full twist family.

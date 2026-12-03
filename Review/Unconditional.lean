@@ -2,7 +2,7 @@ module
 
 public import Diaconu.Rational.UnconditionalDefinitions
 
-/-! # Open manuscript statement of Theorem 1.1.6 -/
+/-! # Open manuscript statement of Theorem 1.2.3 -/
 
 public section
 
@@ -12,7 +12,7 @@ open Filter
 open scoped Topology
 
 open Classical in
-/-- Theorem 1.1.6. Each curve can satisfy either alternative independently. -/
+/-- Theorem 1.2.3. Each curve can satisfy either alternative independently. -/
 theorem_wanted simultaneousNonvanishingOfCMOrAbelianTwoDivisionField
     (E₁ E₂ : RationalEllipticCurve)
     (hCommon : ∃ d₀ : TwistParameter, BothRootNumbersPositive E₁ E₂ d₀)

@@ -217,7 +217,7 @@ theorem hasComplexMultiplication_integerQuadraticTwist_iff (E : RationalElliptic
   have he' := isRegular_projectiveCoordinateEquiv_symm (c * b) (E.val.baseChange K)
   exact ⟨geometricCM_of_regularEquiv e.symm he' he, geometricCM_of_regularEquiv e he he'⟩
 
-/-- CM passes from the base curve to its twist in the proof of manuscript Proposition 5.1.1. -/
+/-- CM passes from the base curve to its twist in the proof of manuscript Proposition 4.2.1. -/
 theorem hasComplexMultiplication_integerQuadraticTwist (E : RationalEllipticCurve)
     (d : {z : ℤ // z ≠ 0}) (h : HasComplexMultiplication E) :
     HasComplexMultiplication (integerQuadraticTwist E d) :=

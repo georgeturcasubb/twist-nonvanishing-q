@@ -42,14 +42,14 @@ private theorem eventually_sieve_error_le (M : ℕ) (hM : 0 < M) :
 
 open Classical in
 /-- The sieve gives the same explicit constant for any modulus whose multipliers
-inject into the common positive-sign family. -/
-private theorem eventually_le_positiveSignTwistsUpTo_of_progression
-    {E₁ E₂ : RationalEllipticCurve} {d₀ : TwistParameter} {M : ℕ} (hM : 0 < M)
+inject into the family at each cutoff. -/
+theorem eventually_le_card_of_progression
+    {family : ℝ → Finset TwistParameter} {d₀ : TwistParameter} {M : ℕ} (hM : 0 < M)
     (hinj : ∀ X : ℝ, ((Finset.Icc 1 ⌊X / (d₀.val.natAbs : ℝ)⌋₊).filter
       (fun m : ℕ ↦ Squarefree m ∧ m ≡ 1 [MOD M])).card ≤
-      (positiveSignTwistsUpTo E₁ E₂ X).card) :
+      (family X).card) :
     ∀ᶠ X : ℝ in atTop,
-      (1 / (8 * (M : ℝ) * d₀.val.natAbs)) * X ≤ (positiveSignTwistsUpTo E₁ E₂ X).card := by
+      (1 / (8 * (M : ℝ) * d₀.val.natAbs)) * X ≤ (family X).card := by
   have hd : (0 : ℝ) < d₀.val.natAbs := Nat.cast_pos.mpr (Int.natAbs_pos.mpr d₀.property.1)
   have hcutoff : Tendsto (fun X : ℝ ↦ X / (d₀.val.natAbs : ℝ)) atTop atTop :=
     tendsto_id.atTop_div_const hd
@@ -72,7 +72,7 @@ theorem eventually_le_positiveSignTwistsUpTo_of_conductor_periods
     ∀ᶠ X : ℝ in atTop,
       (1 / (8 * (M : ℝ) * d₀.val.natAbs)) * X ≤ (positiveSignTwistsUpTo E₁ E₂ X).card := by
   have hd : 0 < d₀.val.natAbs := Int.natAbs_pos.mpr d₀.property.1
-  apply eventually_le_positiveSignTwistsUpTo_of_progression (by positivity)
+  apply eventually_le_card_of_progression (by positivity)
   exact fun X ↦ progression_card_le_of_mul
     (exists_twistParameter_mul_of_conductor_periods hPer₁ hPer₂ h₀) X
 
@@ -84,6 +84,6 @@ theorem exists_modulus_eventually_le_positiveSignTwistsUpTo
     ∃ M : ℕ, 0 < M ∧ ∀ᶠ X : ℝ in atTop,
       (1 / (8 * (M : ℝ) * d₀.val.natAbs)) * X ≤ (positiveSignTwistsUpTo E₁ E₂ X).card := by
   obtain ⟨M, hM, hinj⟩ := exists_progression_card_le hPer₁ hPer₂ h₀
-  exact ⟨M, hM, eventually_le_positiveSignTwistsUpTo_of_progression hM hinj⟩
+  exact ⟨M, hM, eventually_le_card_of_progression hM hinj⟩
 
 end Diaconu.Rational
