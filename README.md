@@ -1,55 +1,38 @@
-# Simultaneous non-vanishing of quadratic twists over ℚ, formalized in Lean 4
+# Goldfeld’s conjecture implies simultaneous non-vanishing
 
-This repository is the Lean 4 companion of the manuscript
+**Paper author: Adrian Diaconu** · [Read the paper (PDF)](paper/paper.pdf)
 
-> A. Diaconu and ChatGPT, *Simultaneous non-vanishing of central values of quadratic twists over
-> the rationals* (2026).
-
-Take two elliptic curves E₁ and E₂ over ℚ and twist both by the same square-free integer d. When
-one of the two twists has root number −1, its central L-value vanishes. So the product of the two
-central values can only be non-zero at a twist where both root numbers are +1. The paper shows
-that as soon as one such twist exists, the product is non-zero at almost all of them:
+This Lean 4 companion follows the paper section by section.
+Take two elliptic curves over ℚ and twist both by the same nonzero square-free integer d. If
+some d₀ gives both twists root number +1, the paper gives conditions under which both central
+values are nonzero for almost every twist with those signs.
 
 ```math
-\lim_{X\to\infty}\;
-\frac{\#\bigl\{d\in 𝒟^{++}(X)\;:\;L(E_1^{(d)},1)\,L(E_2^{(d)},1)\neq 0\bigr\}}
-     {\#\,𝒟^{++}(X)}\;=\;1 .
+\lim_{X\to\infty}
+\frac{\#\{d\in 𝒟^{++}(X):L(E_1^{(d)},1)L(E_2^{(d)},1)\ne0\}}
+     {\#𝒟^{++}(X)}=1.
 ```
 
-Here 𝒟⁺⁺(X) is the set of square-free integers d, positive or negative, with |d| ≤ X, at which
-both twists have root number +1. In particular the product is non-zero for infinitely many d.
+Here 𝒟(X) contains the signed square-free integers with 0 < |d| ≤ X, including ±1.
+Its subset 𝒟⁺⁺(X) consists of the common positive-sign twists. The curves can coincide, and
+the seed d₀ may share primes with either conductor. Its central values may vanish.
 
-- **Theorem 1.1.5** proves this for any two curves, assuming the analytic density theorem that
-  OpenAI announced in October 2026.
-- **Theorem 1.1.6** proves it without that assumption when each curve has complex multiplication
-  or abelian two-division field.
+| Result | Hypotheses in the manuscript | Conclusion |
+| --- | --- | --- |
+| Theorem 1.2.2 | A common positive-sign seed, and rank-zero twist density 1/2 for each curve | Relative density one and infinitely many twists |
+| Theorem 1.2.3 | A common positive-sign seed, and each curve has complex multiplication or abelian two-division field | The same conclusion |
 
-Both theorems are proved here in Lean, **relative to the results that the paper quotes from the
-literature**. Root numbers and Selmer groups of elliptic curves, and the theorems about them,
-are a long way from being available in Mathlib. So each quoted result enters as an explicit
-hypothesis in the statement of the Lean theorem, where it can be read, and no axiom is added.
-Everything the paper proves itself is formalized: the progression of twists, the square-free
-sieve, the lemma on double zeros, the counting arguments of Sections 4 and 5, and the fact that
-twisting preserves complex multiplication and the two-division field.
-
-| | Theorem 1.1.5 | Theorem 1.1.6 |
-|---|---|---|
-| Hypotheses in the paper | one common twist with both root numbers +1 | the same, and each curve has complex multiplication or abelian two-division field |
-| Quoted results, assumed in Lean | the announced density theorem (§1.1.4) and the periodicity of root numbers (§2.2.1) | the periodicity of root numbers (§2.2.1) and the Selmer results (S1), (S2), (S3) of §2.3.1 |
-| Conclusion | density one inside 𝒟⁺⁺(X), and infinitely many d | the same |
-| Status in Lean | proved, given the quoted results | proved, given the quoted results |
-| File | [`Pair.lean`](Diaconu/Rational/Pair.lean) | [`Unconditional.lean`](Diaconu/Rational/Unconditional.lean) |
-
-Section and theorem numbers are those of the manuscript file `rational-twists.tex`. The
-manuscript is not part of this repository, so the statements are written out in full below.
+The Lean proofs are relative to the cited results listed below. Numbering follows the supplied
+`rational-twists-final.tex` and PDF. Their fingerprints and the comparison of the two main
+statements are recorded in [Review](Review/README.md).
 
 ## Finding your way
-
-Most readers come with one of these questions.
 
 - *What exactly is proved?* See [The two theorems](#the-two-theorems).
 - *What is assumed, and where does each assumption come from?* See
   [What is assumed](#what-is-assumed).
+- *What do the five applications prove?* See [Extensions and applications](#extensions-and-applications).
+- *Which additional results do they use?* See [Inputs of the extensions and applications](#inputs-of-the-extensions-and-applications).
 - *I do not read Lean. What do the statements say?* See
   [Reading the statements](#reading-the-statements).
 - *I have the paper open. Where is this lemma in Lean?* See
@@ -75,30 +58,32 @@ curves E₁, E₂ put
 
 Both signs of d are allowed, and d = 1, the trivial twist, is included.
 
-### Theorem 1.1.5
+### Theorem 1.2.2
 
-**In the paper.** Let E₁, E₂ be elliptic curves over ℚ, and assume the announced density theorem
-of §1.1.4 for E₁ and for E₂. Suppose there is a non-zero square-free integer d₀ with
-$`w(E_1^{(d_0)})=w(E_2^{(d_0)})=+1`$. Then
+**In the paper.** Suppose the rank-zero twists of each curve have density one half among all signed square-free parameters. If there is a square-free d₀ giving both twists root number +1, the proportion of twists with nonzero central product inside 𝒟⁺⁺(X) tends to one. In particular there are infinitely many such d. The curves may be equal or isogenous.
 
-```math
-\lim_{X\to\infty}\;
-\frac{\#\bigl\{d\in 𝒟^{++}(X)\;:\;L(E_1^{(d)},1)\,L(E_2^{(d)},1)\neq 0\bigr\}}
-     {\#\,𝒟^{++}(X)}\;=\;1 .
-```
+**In Lean.**
 
-In particular the product is non-zero for infinitely many square-free d. The curves E₁ and E₂ may
-be equal or isogenous.
-
-**In Lean.** The comments mark which hypotheses are quoted results.
+In Lemma 4.1.1, the functional equation puts the rank-zero twists inside the positive-sign
+twists. By hypothesis the first set has density 1/2. By Cowland Kellock–Dokchitser the second
+set also has density 1/2. Their difference accounts for only o(X) central zeros. The sieve in
+§3 gives a linear lower bound for the size of 𝒟⁺⁺(X). Removing both exceptional sets proves
+Theorem 1.2.2. Rank-one density enters later, for prescribed negative signs in §5.4.
+[Proof](Diaconu/Rational/RankZero.lean) · [Statement audit](Review/Pair.md)
 
 ```lean
-theorem simultaneousNonvanishingOfGoldfeldOfPeriodicity
+theorem simultaneousNonvanishingOfRankZeroDensity
     (E₁ E₂ : RationalEllipticCurve)
-    -- Assumed: the announced density theorem of §1.1.4, for each curve.
-    (h₁ : GoldfeldDensityFor E₁) (h₂ : GoldfeldDensityFor E₂)
+    -- Rank-zero density one half for each curve (Theorem 1.2.2).
+    (h₁ : AnalyticRankDensityFor E₁ 0) (h₂ : AnalyticRankDensityFor E₂ 0)
     -- Assumed: periodicity of root numbers, §2.2.1, for each curve.
     (hPer₁ : RootNumberPeriodicFor E₁) (hPer₂ : RootNumberPeriodicFor E₂)
+    -- Positive-sign density one half, §2.2.1 (CKD, Theorem 2.13(ii)).
+    (hSign₁ : PositiveRootNumberDensityFor E₁)
+    (hSign₂ : PositiveRootNumberDensityFor E₂)
+    -- The signed functional equation for each twist, §2.1.2 (modularity).
+    (hFE₁ : TwistFunctionalEquationsFor E₁)
+    (hFE₂ : TwistFunctionalEquationsFor E₂)
     -- Hypothesis of the theorem: a common twist with both root numbers +1.
     (hCommon : ∃ d₀ : TwistParameter, BothRootNumbersPositive E₁ E₂ d₀) :
     -- Conclusion: in 𝒟⁺⁺(X) the proportion with nonzero product tends to 1,
@@ -110,18 +95,17 @@ theorem simultaneousNonvanishingOfGoldfeldOfPeriodicity
     Set.Infinite {d : TwistParameter | CentralProductNonzero E₁ E₂ d}
 ```
 
-### Theorem 1.1.6
+### Theorem 1.2.3
 
-**In the paper.** Let E₁, E₂ be elliptic curves over ℚ for which a common twist with both root
-numbers +1 exists, as in Theorem 1.1.5. Suppose that each of E₁, E₂ has complex multiplication or
-has abelian two-division field ℚ(Eᵢ[2]). The two curves may satisfy different alternatives. Then
-the conclusion of Theorem 1.1.5 holds, and the announced density theorem is not needed.
-
-The paper calls this theorem unconditional because it does not rely on the announced density
-theorem. It still quotes results from the literature. Lean does not know them, so in the formal
-statement they are hypotheses.
+**In the paper.** Suppose each curve has complex multiplication or abelian two-division field, and a single square-free d₀ gives both root numbers +1. Then the same density-one and infinitude conclusions hold. Each curve can use its own geometric alternative.
 
 **In Lean.**
+
+Smith’s theorem gives o(X)
+twists of Selmer corank at least two. On the other positive-sign twists, parity forces
+corank zero and the applicable rank-zero converse gives a nonzero central value. This
+proves Proposition 4.2.1, which supplies the same exceptional-set estimate for §5.1.
+[Proof](Diaconu/Rational/Unconditional.lean) · [Statement audit](Review/Unconditional.md)
 
 ```lean
 theorem simultaneousNonvanishingOfCMOrAbelianTwoDivisionFieldOfSelmerInputs
@@ -150,7 +134,7 @@ theorem simultaneousNonvanishingOfCMOrAbelianTwoDivisionFieldOfSelmerInputs
     (hAbelianConverse : ∀ A : RationalEllipticCurve,
       HasAbelianTwoDivisionField A → corank A = 0 →
         ∃ L : ℂ → ℂ, IsHasseWeilLFunction A.val L ∧ L 1 ≠ 0) :
-    -- Conclusion, as in Theorem 1.1.5: in 𝒟⁺⁺(X) the proportion of twists
+    -- Conclusion, as in Theorem 1.2.2: in 𝒟⁺⁺(X) the proportion of twists
     -- with nonzero product tends to 1,
     Tendsto (fun X : ℝ ↦
       let D := positiveSignTwistsUpTo E₁ E₂ X
@@ -160,98 +144,334 @@ theorem simultaneousNonvanishingOfCMOrAbelianTwoDivisionFieldOfSelmerInputs
     Set.Infinite {d : TwistParameter | CentralProductNonzero E₁ E₂ d}
 ```
 
-The two statements above are compiled exactly as displayed, in
-[`Review/PairRelative.lean`](Review/PairRelative.lean) and
-[`Review/UnconditionalRelative.lean`](Review/UnconditionalRelative.lean), where each is proved by
-the public theorem. If a public theorem changes, `lake build Review` fails. If this page stops
-showing what those two files contain, `scripts/check_readme.py` fails.
+The displayed statements are compiled applications of the public theorems.
+[Pair display](Review/PairRelative.lean) · [Geometric display](Review/UnconditionalRelative.lean)
+
+Remark 1.2.4 follows from the announced full density statement [OA] by taking its rank-zero part for each curve. Lean also projects out its rank-one part for uses in §5.4. [Remark 1.2.4](Diaconu/Rational/RankZero.lean)
+
+## Extensions and applications
+
+In §§5–6 the paper allows each curve its own route to nonvanishing. A geometric curve uses parity, its own Selmer distribution and its applicable rank-zero converse. A curve treated by rank-zero density uses that density, sign balance and the functional equation. [One-curve hypotheses](Diaconu/Rational/FamilyInputs.lean) For each result below, the linked file gives the proof. The expandable statements reproduce the Lean source. For the family and tiling results the shared variables appear in the displays alongside the declarations that use them.
+
+### Finite families and local conditions (§§5.2–5.4)
+
+For a fixed finite family with a common positive-sign seed, almost every twist with those signs has all central values nonzero (Corollary 5.2.1). Proposition 5.3.1 still gives density one, and infinitely many twists, after prescribing the seed’s square class at finitely many places. A prime dividing the seed is allowed. [Finite families](Diaconu/Rational/FiniteFamily.lean) · [Local squares](Diaconu/Rational/LocalTwists.lean)
+
+For almost every twist in a realized pattern of positive and negative signs, Proposition 5.4.1 gives analytic ranks zero and one on the respective coordinates. The negative coordinates use rank-one density and sign balance. Remark 5.4.2 gives the corresponding Selmer-corank pattern for arbitrary curves using full parity and Smith’s distribution. [Prescribed ranks](Diaconu/Rational/FiniteFamily.lean) · [Selmer coranks](Diaconu/Rational/SelmerPatterns.lean)
+
+<details>
+<summary>Lean statements</summary>
+
+```lean
+variable {ι : Type*} [Fintype ι] (E : ι → RationalEllipticCurve)
+  (positive : ι → Bool) (S : Finset RationalPlace) (d₀ : TwistParameter)
+```
+
+```lean
+theorem finiteFamilyNonvanishing (hPer : ∀ i, RootNumberPeriodicFor (E i))
+    {corank} (h₀ : ∀ i, HasPositiveRootNumber (quadraticTwist (E i) d₀))
+    (hcurve : ∀ i, PositiveTwistAlternativeWith corank (E i)) :
+    Tendsto (fun X ↦
+      let D := (twistsUpTo X).filter fun d ↦ ∀ i, HasPositiveRootNumber (quadraticTwist (E i) d)
+      ((D.filter (AllCentralValuesNonzero E)).card : ℝ) / D.card) atTop (𝓝 1) ∧
+    Set.Infinite {d : TwistParameter | d.val ≠ 1 ∧ AllCentralValuesNonzero E d}
+```
+
+```lean
+theorem finiteFamilyNonvanishingAtPlaces (hPer : ∀ i, RootNumberPeriodicFor (E i))
+    {corank} (h₀ : ∀ i, HasPositiveRootNumber (quadraticTwist (E i) d₀))
+    (hcurve : ∀ i, PositiveTwistAlternativeWith corank (E i)) :
+    Tendsto (fun X ↦ let D := prescribedTwistsUpTo E (fun _ ↦ true) S d₀ X
+      ((D.filter (AllCentralValuesNonzero E)).card : ℝ) / D.card) atTop (𝓝 1) ∧
+    Set.Infinite {d : TwistParameter | d.val ≠ 1 ∧ AgreeAtPlaces S d d₀ ∧
+      (∀ i, HasPositiveRootNumber (quadraticTwist (E i) d)) ∧ AllCentralValuesNonzero E d}
+```
+
+```lean
+theorem prescribedRankDensity (hPer : ∀ i, RootNumberPeriodicFor (E i))
+    {corank} (h₀ : ∀ i, MatchesRootNumber (E i) (positive i) d₀)
+    (hcurve : ∀ i, if positive i then PositiveTwistAlternativeWith corank (E i)
+      else AnalyticRankDensityFor (E i) 1 ∧ PositiveRootNumberDensityFor (E i)) :
+    Tendsto (fun X ↦ let D := prescribedTwistsUpTo E positive S d₀ X
+      ((D.filter (fun d ↦ ∀ i, HasAnalyticRank (quadraticTwist (E i) d) (if positive i then 0 else 1))).card : ℝ)
+        / D.card) atTop (𝓝 1)
+```
+
+```lean
+theorem prescribedSelmerCorankDensity {ι : Type*} [Fintype ι] (E : ι → RationalEllipticCurve)
+    (positive : ι → Bool) (S : Finset RationalPlace) (d₀ : TwistParameter)
+    (hPer : ∀ i, RootNumberPeriodicFor (E i)) (h₀ : ∀ i, MatchesRootNumber (E i) (positive i) d₀)
+    (corank : RationalEllipticCurve → ℕ)
+    (parity : ∀ A : RationalEllipticCurve, HasPositiveRootNumber A.val ↔ Even (corank A))
+    (hDist : ∀ i, CorankDistributionFor corank (E i)) :
+    Tendsto (fun X ↦ let D := prescribedTwistsUpTo E positive S d₀ X
+      ((D.filter (fun d ↦ ∀ i, corank (integerQuadraticTwist (E i) ⟨d.val, d.property.1⟩) =
+        if positive i then 0 else 1)).card : ℝ) / D.card) atTop (𝓝 1)
+```
+
+</details>
+
+### Absolute density and the product surface (§6.1)
+
+The common positive signs have a density δ among all signed square-free twists, including when there is no common seed. Under the one-curve alternatives, simultaneous nonvanishing has the same density. It is one half on the diagonal and zero when the signs are incompatible. The proof uses signed periodicity, the square-free sieve and the functional equation. For each twist with nonzero product, Kolyvagin gives finiteness of both the rational points and the Tate–Shafarevich group on the two factors. [Corollary 6.1.1](Diaconu/Rational/PairDensity.lean) · [Special cases](Diaconu/Rational/DiagonalDensity.lean) · [Product arithmetic](Diaconu/Rational/ProductArithmetic.lean)
+
+<details>
+<summary>Lean statements</summary>
+
+```lean
+theorem exists_density_bothRootNumbersPositive (E₁ E₂ : RationalEllipticCurve)
+    (h₁ : RootNumberPeriodicFor E₁) (h₂ : RootNumberPeriodicFor E₂) :
+    ∃ δ : ℝ, Tendsto (fun X : ℝ ↦
+      ((positiveSignTwistsUpTo E₁ E₂ X).card : ℝ) / (twistsUpTo X).card) atTop (𝓝 δ)
+```
+
+```lean
+theorem exists_density_simultaneousNonvanishing (E₁ E₂ : RationalEllipticCurve)
+    {corank} (hg₁ : PositiveTwistAlternativeWith corank E₁) (hg₂ : PositiveTwistAlternativeWith corank E₂)
+    (hper₁ : RootNumberPeriodicFor E₁) (hper₂ : RootNumberPeriodicFor E₂)
+    (hf₁ : TwistFunctionalEquationsFor E₁) (hf₂ : TwistFunctionalEquationsFor E₂) :
+    ∃ δ : ℝ,
+      Tendsto (fun X : ℝ ↦ ((positiveSignTwistsUpTo E₁ E₂ X).card : ℝ) / (twistsUpTo X).card)
+        atTop (𝓝 δ) ∧
+      Tendsto (fun X : ℝ ↦ (((twistsUpTo X).filter (CentralProductNonzero E₁ E₂)).card : ℝ) /
+        (twistsUpTo X).card) atTop (𝓝 δ)
+```
+
+```lean
+theorem finite_product_arithmetic_of_centralProductNonzero
+    (kolyvagin : ∀ (A : RationalEllipticCurve) (L : ℂ → ℂ),
+      IsHasseWeilLFunction A.val L → L 1 ≠ 0 → Finite A.val.toAffine.Point ∧ Finite (TateShafarevichClasses A.val))
+    {E₁ E₂ : RationalEllipticCurve} {d : TwistParameter} (hd : CentralProductNonzero E₁ E₂ d) :
+    let V := quadraticTwist E₁ d
+    let W := quadraticTwist E₂ d
+    Finite (V.toAffine.Point × W.toAffine.Point) ∧ Finite (Quotient (productCoboundarySetoid V W))
+```
+
+</details>
+
+### Toric periods (§6.2)
+
+For the elliptic pair E and its twist by m, Proposition 5.3.1 supplies infinitely many simultaneous nonvanishing twists with any prescribed local characters of a common positive-sign seed. This is the elliptic instance of Anandavardhanan–Prasad’s Conjecture 1.3. It has a named Lean proof that can be used without choosing an automorphic representation. [Elliptic nonvanishing and its use in AP](Diaconu/Rational/Toric.lean)
+
+In AP’s application this supplies a cuspidal packet member with a nonzero norm-one torus period. The Lean implication assumes a representation and its elliptic transfer, AP’s sign and local-matching result, the Waldspurger implication, and AP’s packet restriction. The review explains how the classical smooth representation supplies the function spaces and why restriction gives the closed embedding used here. That comparison is external to Lean. [Review of the toric models](Review/README.md#toric-periods-and-the-classical-objects) · [Local hypotheses](Diaconu/Rational/ToricLocal.lean) · [AP, §10](https://www.math.iitb.ac.in/~dprasad/comp2013.pdf#page=26)
+
+<details>
+<summary>Lean statements</summary>
+
+```lean
+theorem apConjecture13ForEllipticPair (E : RationalEllipticCurve) (m : TwistParameter)
+    {corank} (hcurve : PairHypothesisWith corank E m)
+    (hPer : ∀ i, RootNumberPeriodicFor (ellipticPair E m i))
+    (d₀ : TwistParameter) (S : Finset RationalPlace)
+    (h₀ : ∀ i, HasPositiveRootNumber (quadraticTwist (ellipticPair E m i) d₀)) :
+    Set.Infinite {d : TwistParameter | AgreeAtPlaces S d d₀ ∧ AllCentralValuesNonzero (ellipticPair E m) d}
+```
+
+```lean
+theorem exists_cuspidal_packet_member_with_period (E : RationalEllipticCurve)
+    {m : TwistParameter} {b : ℚˣ} (P : PacketData m b)
+    (htransfer : HasEllipticTransfer E P.localLift)
+    (hlocal : ∀ v, LocallyDistinguished (P.localMember v))
+    (hplace : AdmissibleDiscretePlace P.localMember P.localMeasure)
+    (hsign : APSignAndLocalMatching E P) (hWald : WaldspurgerForTransfer E P)
+    (hpacket : APPacketRestriction P) {corank} (hcurve : PairHypothesisWith corank E m)
+    (hPer : ∀ i, RootNumberPeriodicFor (ellipticPair E m i)) :
+    ∃ V, PacketMember m b P.lifted V ∧ HasNormOnePeriod m b P.normOneMeasure V.space ∧
+      ∀ f ∈ V.space, ∃ g ∈ P.lifted.space, IsCuspidalAutomorphic m b P.additiveMeasure g ∧
+        f = fun x ↦ g (Unitary.toUnits x)
+```
+
+</details>
+
+### Heegner points (§6.3)
+
+Take curves of root number −1 and imaginary quadratic fields in which every bad prime of every curve splits. The family of fields is infinite. Almost all of them give nonzero twist central values for every curve, both by absolute radicand and by absolute discriminant. Lean takes as input the base-change sign identity on the splitting family. [Corollary 6.3.1(i)](Diaconu/Rational/HeegnerDensity.lean)
+
+If the curves have analytic rank one, the paper applies Gross–Zagier to the trace of a conductor-one Heegner point under a modular parametrization. The Lean theorem applies to any supplied point over the Hilbert class field, its descended trace and a height satisfying the specified Gross–Zagier identity. It checks the Galois trace and proves infinite order for almost all fields. Identifying that point as the image of the classical Heegner point is an external construction. [Corollary 6.3.1(ii)](Diaconu/Rational/HeegnerPoints.lean)
+
+<details>
+<summary>Lean statements</summary>
+
+```lean
+theorem heegnerTwistNonvanishing {ι : Type*} [Fintype ι] (E : ι → RationalEllipticCurve)
+    (hneg : ∀ i, ¬ HasPositiveRootNumber (E i).val) (signs : ∀ i, HeegnerSignFor (E i))
+    {corank} (hcurve : ∀ i, PositiveTwistAlternativeWith corank (E i)) :
+    let bad := familyBadReductionPrimes E
+    Set.Infinite {d : TwistParameter | IsHeegnerParameter bad d} ∧
+    ∀ ordering : QuadraticFieldOrdering,
+      Tendsto (fun X ↦ let D := heegnerFieldsUpTo bad ordering X
+        ((D.filter (AllCentralValuesNonzero E)).card : ℝ) / D.card) atTop (𝓝 1)
+```
+
+```lean
+theorem heegnerTracesInfiniteOrder {ι : Type*} [Fintype ι] (E : ι → RationalEllipticCurve)
+    (hneg : ∀ i, ¬ HasPositiveRootNumber (E i).val) (signs : ∀ i, HeegnerSignFor (E i))
+    {corank} (hcurve : ∀ i, PositiveTwistAlternativeWith corank (E i))
+    (hrank : ∀ i, HasAnalyticRank (E i).val 1)
+    (H : ∀ d : {t : TwistParameter // IsHeegnerParameter (familyBadReductionPrimes E) t},
+      HilbertClassFieldData (radicandField d.val))
+    (data : ∀ (d : {t : TwistParameter // IsHeegnerParameter (familyBadReductionPrimes E) t})
+      (i : ι), GrossZagierTrace (E i) d.val (H d))
+    (ordering : QuadraticFieldOrdering) :
+    let bad := familyBadReductionPrimes E
+    Tendsto (fun X ↦ let D := heegnerFieldsUpTo bad ordering X
+      ((D.filter (AllTracesOfInfiniteOrder data)).card : ℝ) / D.card) atTop (𝓝 1)
+```
+
+</details>
+
+### Multiquadratic base change (§6.4)
+
+Let F be nontrivial, totally real and multiquadratic, with 2 and every bad prime of E split completely. Every rational twist has positive root number over F. A negative rational sign forces order at least [F : ℚ]. Almost all twists with positive rational sign have nonzero central value over F, giving density one half among all signed square-free twists. The proof uses root-number locality, Artin factorization and the rational one-curve estimates. [Corollary 6.4.1](Diaconu/Rational/Multiquadratic.lean)
+
+<details>
+<summary>Lean statements</summary>
+
+```lean
+theorem rationalTwistsOverMultiquadratic (E : RationalEllipticCurve)
+    (F : Type*) [Field F] [NumberField F] [NumberField.IsTotallyReal F]
+    (B : MultiquadraticBasis F) (hdegree : 1 < Module.finrank ℚ F)
+    (hlocal : RootNumberLocalityFor E)
+    (hsplit : ∀ p : Nat.Primes, (p.val = 2 ∨ HasBadReductionAt E p) → SplitsInMultiquadraticField F p)
+    {corank} (hcurve : PositiveTwistAlternativeWith corank E) (hs : PositiveRootNumberDensityFor E)
+    (hFE : TwistFunctionalEquationsFor E)
+    (artin : MultiquadraticArtinFactorization E B) :
+    (∀ d, HasPositiveRootNumberOver ((quadraticTwist E d).baseChange F)) ∧
+    (∀ d, ¬ HasPositiveRootNumber (quadraticTwist E d) → ∀ L : ℂ → ℂ,
+      IsNumberFieldLFunction ((quadraticTwist E d).baseChange F) L →
+        (Module.finrank ℚ F : ℕ∞) ≤ analyticOrderAt L 1) ∧
+    Tendsto (fun X ↦ let D := (twistsUpTo X).filter (fun d ↦ HasPositiveRootNumber (quadraticTwist E d))
+      ((D.filter (BaseChangeCentralNonzero E F)).card : ℝ) / D.card) atTop (𝓝 1) ∧
+    Tendsto (fun X ↦ (((twistsUpTo X).filter (BaseChangeCentralNonzero E F)).card : ℝ) /
+      (twistsUpTo X).card) atTop (𝓝 (1 / 2 : ℝ))
+```
+
+</details>
+
+### Tilings of the equilateral triangle (§6.5)
+
+For the curve y² = x(x−1)(x+3), count **positive** square-free d in the ordinary size ordering. Almost every d congruent to 7 modulo 24 gives nonzero values on both twists by d and −d. This single class has density 1/16. Across the five classes 1, 2, 3, 7 and 14 modulo 24 the proportion with two nonzero values again tends to one, and at least one value vanishes for every d outside them. The 14 admissible lifts out of 48 modulo 72 give absolute density 7/24. [The class 7](Diaconu/Rational/TilingSeven.lean) · [The residue calculation](Diaconu/Rational/TilingResidueDensity.lean)
+
+A tiling number admits a dissection of an equilateral triangle into d times a square number of congruent triangles. The lower density of non-tiling numbers is at least 7/24. Assuming rank-one twist density for this curve, the density of tiling numbers is exactly 17/24. The second part uses Kolyvagin, and only the third part needs the rank-one density. These deductions use the quoted sign table, the tiling criterion and the rank theorems listed below. [Corollary 6.5.2](Diaconu/Rational/TilingNumbers.lean) · [The geometry](Diaconu/Rational/TilingCurve.lean)
+
+<details>
+<summary>Lean statements</summary>
+
+```lean
+theorem tilingCentralValueDensity_seven
+    (hsign : ∀ d : TwistParameter, 0 < d.val → d.val.natAbs % 24 = 7 →
+      HasPositiveRootNumber (quadraticTwist tilingCurve d) ∧
+      HasPositiveRootNumber (quadraticTwist tilingCurve (oppositeParameter d)))
+    (corank : RationalEllipticCurve → ℕ)
+    (hParity : ∀ A : RationalEllipticCurve, HasPositiveRootNumber A.val → Even (corank A))
+    (hDist : CorankDistributionFor corank tilingCurve)
+    (hAbelianConverse : ∀ A : RationalEllipticCurve, HasAbelianTwoDivisionField A →
+      corank A = 0 → ∃ L : ℂ → ℂ, IsHasseWeilLFunction A.val L ∧ L 1 ≠ 0) :
+    Tendsto (proportion (fun X ↦ (positiveParametersUpTo X).filter
+      (fun d ↦ d.val.natAbs % 24 = 7)) TilingCentralValuesNonzero) atTop (𝓝 1)
+```
+
+```lean
+local notation "curveAt" => quadraticTwist tilingCurve
+```
+
+```lean
+variable (table : ∀ d : TwistParameter, 0 < d.val → (tilingResidue d ↔
+  HasPositiveRootNumber (curveAt d) ∧ HasPositiveRootNumber (curveAt (oppositeParameter d))))
+```
+
+```lean
+variable (geometry : ∀ d : TwistParameter, 3 < d.val → (IsTilingNumber d ↔
+    HasPointOfInfiniteOrder (curveAt d) ∨ HasPointOfInfiniteOrder (curveAt (oppositeParameter d))))
+  (kolyvagin : ∀ A : RationalEllipticCurve, HasAnalyticRank A.val 0 → ¬HasPointOfInfiniteOrder A.val)
+```
+
+```lean
+variable (grossZagierKolyvagin : ∀ A : RationalEllipticCurve, HasAnalyticRank A.val 1 →
+  HasPointOfInfiniteOrder A.val)
+```
+
+```lean
+theorem tilingNumbers (hs : PositiveRootNumberDensityFor tilingCurve) (hFE : TwistFunctionalEquationsFor tilingCurve)
+    {corank} (selmer : SelmerInputsAt corank tilingCurve HasAbelianTwoDivisionField) :
+    Tendsto (proportion (fun X ↦ (positiveParametersUpTo X).filter tilingResidue)
+      TilingCentralValuesNonzero) atTop (𝓝 1) ∧
+    (∀ d : TwistParameter, 0 < d.val → ¬ tilingResidue d → ¬ TilingCentralValuesNonzero d) ∧
+    Tendsto (proportion positiveParametersUpTo TilingCentralValuesNonzero) atTop (𝓝 (7/24 : ℝ)) ∧
+    7/24 ≤ liminf (proportion positiveParametersUpTo (fun d ↦ ¬IsTilingNumber d)) atTop ∧
+    (AnalyticRankDensityFor tilingCurve 1 →
+      Tendsto (proportion positiveParametersUpTo IsTilingNumber) atTop (𝓝 (17/24 : ℝ)))
+```
+
+</details>
 
 ## What is assumed
 
-The paper quotes six results from the literature. The Lean theorems assume them, and none of
-them is proved in this repository.
+The main theorems have one common positive-sign seed. The rows below distinguish Adrian’s density premise from the results his proof cites. Source status refers to the editions cited in the pinned manuscript. [Sources](#sources)
 
-| Quoted result | Hypothesis in Lean | Thm 1.1.5 | Thm 1.1.6 | Source |
-|---|---|:-:|:-:|---|
-| Periodicity of root numbers (§2.2.1) | `RootNumberPeriodicFor` | yes | yes | [CKD], Theorem 2.13(i). Published. |
-| Announced analytic density theorem (§1.1.4) | `GoldfeldDensityFor` | yes | | [OA], Theorem 1.2. Announced, not refereed. |
-| Parity (S1) | `hParity` | | yes | [Mon]. Published. |
-| Distribution of Selmer coranks (S2) | `CorankDistributionFor` | | yes | [Smi], Theorem 1.1. Preprint. |
-| Rank-zero converse for complex multiplication (S3) | `hCMConverse` | | yes | [BT1]. Published. |
-| Rank-zero converse for abelian two-division field (S3) | `hAbelianConverse` | | yes | [BT2], Theorem A. Preprint. |
+| Input | Theorem 1.2.2 | Theorem 1.2.3 | Source and status |
+| --- | --- | --- | --- |
+| Rank-zero density one half for each curve | Hypothesis | | Goldfeld’s rank-zero conjecture, also stated in [OA], Theorem 1.2, announced preprint |
+| Signed periodicity of root numbers | Yes | Yes | [CKD], Theorem 2.13(i), published |
+| Positive-sign density one half over both signs of d | Yes | | [CKD], Theorem 2.13(ii), published |
+| Signed functional equation for every twist | Yes | Positive-sign witnesses already contain their completions | [BCDT], published |
+| Positive sign implies even Selmer corank (S1) | | Yes | [Mon], published |
+| Selmer coranks zero and one each have density one half (S2) | | Yes | [Smi], Theorem 1.1, preprint |
+| Corank-zero converse for complex multiplication (S3) | | CM argument | [BT1], published |
+| Corank-zero converse for abelian two-division field (S3) | | Abelian argument | [BT2], Theorem A, preprint |
 
-The references are listed under [Sources](#sources). Here is what each result says, and how it is
-written in Lean. Throughout, s₂(A) is the ℤ₂-corank of the 2-power Selmer group of an elliptic
-curve A over ℚ.
+Signed periodicity compares parameters of the same sign modulo a common positive period. The seed may share factors with either conductor. When the explicit periods from CKD are supplied, the sieve recovers the printed modulus and lower bound in §3. Smith counts **all nonzero integers** up to absolute value H and divides by 2H. Lean restricts the exceptional count to square-free parameters. The displayed Theorem 1.2.3 accepts both converse theorems. For a family using only CM, the finite-family theorem takes just the CM converse. The arithmetic Selmer corank is represented by a function on elliptic curves. The hypotheses constrain that same function in each application. [Period and sieve](Diaconu/Rational/PositiveDensity.lean) · [Corank estimate](Diaconu/Rational/CorankEstimate.lean)
 
-**Periodicity of root numbers (§2.2.1).** Let E be an elliptic curve over ℚ of conductor N. If d
-and d′ are square-free integers of the same sign that are congruent modulo 4N², then the twists
-of E by d and by d′ have the same root number. No coprimality between d and N is required.
-In Lean, `RootNumberPeriodicFor E` asks only that some period P ≥ 1 exists. It is assumed for E₁
-and for E₂, in both theorems. It is used once, in Lemma 3.1.1, to pass from the single twist d₀
-to a whole progression of twists with both root numbers +1.
+**Parity and the rank-zero converses.** Monsky’s parity theorem gives an even Selmer corank at positive root number. Smith’s theorem gives density one half for corank zero and for corank one among all nonzero integer parameters. Burungale–Tian give nonvanishing at corank zero when the curve has complex multiplication or its two-division field is abelian. The geometric argument applies the relevant converse to the twists of the chosen curve. [Selmer hypotheses for one curve](Diaconu/Rational/FamilyInputs.lean)
 
-**The announced analytic density theorem (§1.1.4).** For every elliptic curve E over ℚ and for
-j = 0 and j = 1,
+### Inputs of the extensions and applications
 
-```math
-\lim_{X\to\infty}\frac{\#\{d\in 𝒟(X):\ r_{\mathrm{an}}(E^{(d)})=j\}}{\#\,𝒟(X)}=\frac12 ,
-```
+| Where | Input and use | Source and status |
+| --- | --- | --- |
+| §§5.2–5.4 and §§6.1–6.4 | At each positive sign choose analytic rank-zero density with sign balance and modularity, or use parity, the distribution for that curve and the applicable geometric converse on its twists. | [OA] announced or an explicit density hypothesis, [CKD], [BCDT], [Mon], [BT1] published, [Smi], [BT2] preprints |
+| §5.4 and §6.5.2(iii) | Rank-one density and sign balance control exceptions with negative sign. | [OA] announced or an explicit density hypothesis, [CKD] published |
+| Remark 5.4.2 | Monsky’s parity theorem for modular curves, together with modularity over ℚ, identifies both signs with the parity of the Selmer corank. Smith bounds the twists of larger corank. | [Mon], [BCDT] published, [Smi] preprint |
+| §§6.1.1(ii), 6.4.1 and 6.5.2(i) | The signed functional equation also enters outside the analytic alternative. It forces a zero at a negative sign in §§6.1.1(ii) and 6.5.2(i). In §6.4.1 it supplies the rational factor equations, and sign balance gives their density. | [BCDT], [CKD], published |
+| §6.1.2 | Kolyvagin gives finite rational points and finite Tate–Shafarevich group for a curve whose central value is nonzero. | [Kol], published |
+| §6.2 | A supplied elliptic transfer matches the spherical Hecke eigenvalue to the curve’s coefficient at almost all primes. The local and global representations and invariant measures are data. | Jacquet–Langlands and modularity [BCDT], classical published results |
+| §6.2 | The sign lemma supplies a seed and local matching. Waldspurger gives a nonzero full toric period. Packet restriction gives a nonzero norm-one period on a constituent. | [AP], Lemma 10.1 and §10, [Wal1], [AP], Proposition 3.4, published |
+| §6.3.1(i) | The root numbers of the base curve and its twist multiply to −1 on the imaginary quadratic splitting family. The manuscript derives this identity from base-change factorization, the complex-place sign and equality of signs above split bad primes. | Local sign calculation in the manuscript using [CKD], Lemma 2.8, published |
+| §6.3.1(ii) | A Hilbert class field, a point, its trace and a quadratic height enter as data. Gross–Zagier relates its height to the derivative and the twist central value. | [GZ], [YZZ], [CST], Theorem 1.1, published |
+| §6.4 | Local square classes at infinity, 2 and the bad primes determine the rational sign. Artin factorization identifies the number-field L-function with the product of the rational factors. | [CKD], proof of Theorem 2.13(i), and [DEW], published |
+| §§6.5.1–6.5.2 | The tiling curve has full rational two-torsion. Smith’s distribution for this one curve controls both parameter signs. The §6.5.1 statement takes parity and the abelian converse for all curves and applies them only to these twists. The §6.5.2 statements require those inputs just on the twists. | [Mon] published, [Smi], [BT2] preprints |
+| §§6.5.1–6.5.2 | The root-number table specifies exactly when both signs are positive. The single class 7 uses only the corresponding restricted sign input. | [FLPT], Lemma A.4, preprint |
+| §6.5.2(ii),(iii) | Above 3, the geometric criterion and torsion computation identify a tiling with an infinite-order point on one of the two curves. | [Lac], Theorem 1.1, published, and [FLPT], Lemma A.3, preprint |
+| §6.5.2(ii),(iii) | Analytic rank zero rules out an infinite-order point and suffices for part (ii) together with the sign table, the tiling criterion and the single-curve Selmer inputs. Part (iii) also uses the existence of an infinite-order point at analytic rank one. | [Kol], [GZ], [Kol2], published |
 
-where $`r_{\mathrm{an}}`$ is the order of vanishing of the L-function at s = 1. This is
-Theorem 1.2 of the OpenAI manuscript of 7 October 2026. It is not refereed, and the paper prints
-it in red, as a statement it has not verified. In Lean, `GoldfeldDensityFor E` is this statement
-for one curve E. It is assumed for E₁ and for E₂ in Theorem 1.1.5 and is not used in
-Theorem 1.1.6. The proof needs only its consequence that twists of analytic rank at least two
-have density zero, as the paper remarks at the end of §4.2.
-
-**Parity (S1).** For every elliptic curve A over ℚ, the root number of A is $`(-1)^{s_2(A)}`$.
-This is a theorem of Monsky. In Lean, `hParity` is the one direction that the proof uses: if A
-has root number +1, then the corank of A is even.
-
-**Distribution of Selmer coranks (S2).** For every elliptic curve E over ℚ and for r = 0 and
-r = 1,
-
-```math
-\lim_{H\to\infty}\frac{\#\{d\in ℤ:\ 0<|d|\le H,\ s_2(E^{(d)})=r\}}{2H}=\frac12 .
-```
-
-Here d runs over all non-zero integers, not only the square-free ones. This is Theorem 1.1 of
-Smith. In Lean, `CorankDistributionFor corank E` is this statement for one curve E. It is assumed
-for E₁ and for E₂.
-
-**Rank-zero converse (S3).** Let A be an elliptic curve over ℚ with s₂(A) = 0. If A has complex
-multiplication, then L(A, 1) ≠ 0. If the two-division field ℚ(A[2]) is abelian over ℚ, then
-L(A, 1) ≠ 0. These are two theorems of Burungale and Tian. In Lean they are the two hypotheses
-`hCMConverse` and `hAbelianConverse`. They are assumed for every curve A, because the proof
-applies them to the twists.
-
-Three remarks on how these hypotheses are written.
-
-**The Selmer corank is a parameter.** Mathlib has no Selmer groups of elliptic curves. The Lean
-theorem therefore takes a function `corank` from elliptic curves over ℚ to the natural numbers,
-and (S1), (S2) and (S3) are hypotheses about that one function. The theorem holds for every
-function that satisfies them. Reading `corank A` as s₂(A) turns the hypotheses into the cited
-theorems and the conclusion into Theorem 1.1.6.
-
-**The period is only required to exist.** This is all the main theorems need. With the periods
-4N₁² and 4N₂² of [CKD], the library also recovers the modulus M = 4|d₀|N₁²N₂² and the constant
-1/(8M|d₀|) of the paper, in Lemma 3.1.1 and Corollary 3.3.1.
-
-**Modularity is not a hypothesis.** The paper uses the modularity theorem to know that every
-L-function in sight is entire and has a functional equation. In Lean each predicate asks for
-exactly the analytic object it speaks about, as explained in
-[Reading the statements](#reading-the-statements). For instance, "the twist has root number +1"
-includes the existence of the completed L-function. Modularity is part of what makes the
-hypotheses true for every curve. It is not needed to state or to prove the two theorems.
-
-The statements with exactly the hypotheses printed in the paper are recorded as open targets, in
-[`Review/Pair.lean`](Review/Pair.lean) and [`Review/Unconditional.lean`](Review/Unconditional.lean).
-Lean checks that they are well formed and nothing more. Proving them means formalizing the quoted
-results.
+Dirichlet’s theorem on primes in progressions and Hensel’s lemma are proved in Mathlib and used directly here. [Field family](Diaconu/Rational/HeegnerFamily.lean) · [Local squares](Diaconu/Rational/LocalTwists.lean)
 
 <details>
-<summary>The Lean definitions of the three named hypotheses</summary>
+<summary>The analytic inputs in Lean</summary>
+
+```lean
+def AnalyticRankDensityFor (E : RationalEllipticCurve) (r : ℕ) : Prop :=
+  Tendsto (fun X : ℝ ↦
+    let D := twistsUpTo X
+    ((D.filter fun d ↦ HasAnalyticRank (quadraticTwist E d) r).card : ℝ) / D.card)
+    atTop (𝓝 (1 / 2 : ℝ))
+```
+
+```lean
+def PositiveRootNumberDensityFor (E : RationalEllipticCurve) : Prop :=
+  Tendsto (fun X : ℝ ↦
+    let D := twistsUpTo X
+    ((D.filter fun d ↦ HasPositiveRootNumber (quadraticTwist E d)).card : ℝ) / D.card)
+    atTop (𝓝 (1 / 2 : ℝ))
+```
+
+```lean
+def TwistFunctionalEquationsFor (E : RationalEllipticCurve) : Prop :=
+  ∀ d : TwistParameter, ∃ (N : ℕ) (L Λ : ℂ → ℂ) (ε : ℂ),
+    0 < N ∧ IsHasseWeilLFunction (quadraticTwist E d) L ∧ Differentiable ℂ Λ ∧
+    (∀ s : ℂ, 2 < s.re →
+      Λ s = (N : ℂ) ^ (s / 2) * (2 * (Real.pi : ℂ)) ^ (-s) * Complex.Gamma s * L s) ∧
+    (ε = 1 ∨ ε = -1) ∧ ∀ s : ℂ, Λ (2 - s) = ε * Λ s
+```
 
 ```lean
 def RootNumberPeriodicFor (E : RationalEllipticCurve) : Prop :=
@@ -259,6 +479,11 @@ def RootNumberPeriodicFor (E : RationalEllipticCurve) : Prop :=
     d.val.sign = d'.val.sign → d.val ≡ d'.val [ZMOD (P : ℤ)] →
       (HasPositiveRootNumber (quadraticTwist E d) ↔ HasPositiveRootNumber (quadraticTwist E d'))
 ```
+
+</details>
+
+<details>
+<summary>The announced rank densities and Smith’s Selmer distribution in Lean</summary>
 
 ```lean
 def GoldfeldDensityFor (E : RationalEllipticCurve) : Prop := by
@@ -284,7 +509,7 @@ def CorankDistributionFor (corank : RationalEllipticCurve → ℕ) (E : Rational
 ## Reading the statements
 
 If you have never read Lean, the following is enough for the two theorems and for the tables
-below. All names live in the namespace `Diaconu.Rational`.
+below. The main names live in the namespace `Diaconu.Rational`.
 
 - `E : RationalEllipticCurve` is an elliptic curve over ℚ: a Weierstrass equation with rational
   coefficients and non-zero discriminant. `E.val` is the bare equation.
@@ -318,8 +543,12 @@ below. All names live in the namespace `Diaconu.Rational`.
 - `Tendsto f atTop (𝓝 a)` says that f(X) tends to a as X tends to infinity. `S.card` is the
   number of elements of a finite set, `S.filter p` is the subset where p holds, and
   `Set.Infinite S` says that S is infinite.
-- In Lean a quotient with denominator zero is zero. The ratio in the conclusion is therefore 0
-  for the finitely many small X at which 𝒟⁺⁺(X) may be empty. This does not affect the limit.
+- The ratio is zero at cutoffs X for which 𝒟⁺⁺(X) is empty, by Lean’s convention for division
+  by zero. The sieve proves its denominator is positive for all sufficiently large X.
+
+For the extensions, `RationalPlace` is the real place or a finite prime. Two parameters `AgreeAtPlaces` when their quotient is a square in every listed completion. `MatchesRootNumber` selects the requested sign and `prescribedTwistsUpTo` counts simultaneous matches up to the cutoff. `AllCentralValuesNonzero` requires a nonzero value for every member of the family. `PositiveTwistAlternativeWith` records the chosen one-curve argument and its inputs.
+
+For Heegner points, `IsHeegnerParameter` selects negative square-free radicands that split at the specified primes, and `heegnerFieldsUpTo` applies the requested height ordering. A `MultiquadraticBasis` is a basis formed by products of independent rational square roots. `HasPositiveRootNumberOver` asserts the positive signed equation for the completed L-function over the field. `IsTilingNumber` uses congruent Euclidean triangles and `HasPointOfInfiniteOrder` uses the rational point group of the given curve.
 
 <details>
 <summary>The Lean definitions behind this vocabulary</summary>
@@ -398,16 +627,16 @@ def HasAbelianTwoDivisionField (E : RationalEllipticCurve) : Prop :=
 Each name in the tables links to the file that contains it. All files are in
 [`Diaconu/Rational/`](Diaconu/Rational).
 
-### Sections 1 and 2: twists, L-functions and root numbers
+### Sections 1 and 2 · twists, L-functions and root numbers
 
 | In the paper | In Lean |
 |---|---|
 | §1.1.1: root number −1 forces L(A, 1) = 0 | [`centralValue_eq_zero_of_negative_sign`](Diaconu/Rational/FunctionalEquation.lean) |
-| Theorem 1.1.5 | [the first theorem displayed above](#theorem-115), in [`Pair.lean`](Diaconu/Rational/Pair.lean) |
-| Theorem 1.1.6 | [the second theorem displayed above](#theorem-116), in [`Unconditional.lean`](Diaconu/Rational/Unconditional.lean) |
-| §1.1.7: opposite root numbers force a zero product | [`centralProduct_eq_zero_of_opposite_signs`](Diaconu/Rational/SignTest.lean) |
-| §1.1.7: a common positive twist can be found by a finite computation | [`commonPositiveTwistTest_eq_true_iff`](Diaconu/Rational/SignTest.lean) |
-| §1.3: each class of ℚ× modulo squares contains exactly one square-free integer | [`existsUnique_twistParameter`](Diaconu/Rational/SquareClass.lean) |
+| Theorem 1.2.2 | [the first theorem displayed above](#theorem-122), in [`RankZero.lean`](Diaconu/Rational/RankZero.lean) |
+| Theorem 1.2.3 | [the second theorem displayed above](#theorem-123), in [`Unconditional.lean`](Diaconu/Rational/Unconditional.lean) |
+| §1.2.6: opposite root numbers force a zero product | [`centralProduct_eq_zero_of_opposite_signs`](Diaconu/Rational/SignTest.lean) |
+| §1.2.6: a common positive twist can be found by a finite computation | [`commonPositiveTwistTest_eq_true_iff`](Diaconu/Rational/SignTest.lean) |
+| §1.5: each class of ℚ× modulo squares contains exactly one square-free integer | [`existsUnique_twistParameter`](Diaconu/Rational/SquareClass.lean) |
 | §2.1.1: the twist depends only on the class of d modulo squares | [`rationalQuadraticTwist_sq_mul`](Diaconu/Rational/SquareClass.lean) |
 | §2.1.1: the twist becomes isomorphic to E over a field containing √d | [`quadraticTwist_baseChange`](Diaconu/Rational/Analytic.lean) |
 | §2.1.1: the twist has complex multiplication if and only if E does | [`hasComplexMultiplication_integerQuadraticTwist_iff`](Diaconu/Rational/ComplexMultiplication.lean) |
@@ -415,14 +644,14 @@ Each name in the tables links to the file that contains it. All files are in
 | §2.1.1: the two-division field of the twist is abelian if and only if that of E is | [`hasAbelianTwoDivisionField_integerQuadraticTwist_iff`](Diaconu/Rational/TwoDivisionField.lean) |
 | §2.1.2: the continuation of the L-series is unique | [`IsHasseWeilLFunction.unique`](Diaconu/Rational/Analytic.lean) |
 | §2.1.2: the sign of the functional equation is well defined | [`hasPositiveRootNumber_iff_of_functionalEquation`](Diaconu/Rational/FunctionalEquation.lean) |
-| Lemma 2.1.3 | [`exists_hasAnalyticRank_ge_two_of_central_zero`](Diaconu/Rational/Rank.lean) |
+| Positive-sign central zero in the earlier manuscript | [`exists_hasAnalyticRank_ge_two_of_central_zero`](Diaconu/Rational/Rank.lean) |
 
-None of these takes a quoted result as a hypothesis, except the two theorems. The two statements
-about root number −1 take the functional equation itself as a hypothesis, because without the
-modularity theorem Lean cannot produce it. The finite test of §1.1.7 takes a period for each
-curve and the values of the two root numbers on a finite set.
+The two main theorems use the arithmetic inputs listed above. The vanishing statements use the
+signed functional equation, supplied by modularity for an elliptic curve over ℚ. The finite
+test of §1.2.6 takes a period for each curve and the root numbers on a finite set. The twist
+identities, analytic uniqueness and sign comparison are proved in the linked modules.
 
-### Section 3: twists with two prescribed signs
+### Section 3 · twists with two prescribed signs
 
 | In the paper | In Lean |
 |---|---|
@@ -437,34 +666,20 @@ with an unspecified period, as [`exists_progression_card_le`](Diaconu/Rational/P
 Lemma 3.2.1 takes no hypothesis. Its estimate for the sum of 1/n² is
 [`sum_Icc_inv_sq_le`](Diaconu/Rational/SieveSum.lean).
 
-### Section 4: the proof of Theorem 1.1.5
+### Sections 4 and 5 · From one-curve exceptions to simultaneous results
 
-| In the paper | In Lean |
-|---|---|
-| Lemma 4.1.1 | [`tendsto_card_analyticRank_ge_two_div`](Diaconu/Rational/Rank.lean) |
-| §4.2, the counting argument | [`simultaneousNonvanishing_of_centralZeros`](Diaconu/Rational/Counting.lean) |
-| Remark 4.2.1 | [`simultaneousNonvanishingOfHighRankEstimateOfPeriodicity`](Diaconu/Rational/Rank.lean) |
+| In the paper | What the Lean proof does |
+| --- | --- |
+| Lemma 4.1.1 | Subtracts two half-density counts to bound the twists with positive sign and zero central value. [Rank-zero estimate](Diaconu/Rational/RankZero.lean) |
+| Equation (4.1) and Proposition 4.2.1 | Restricts Smith’s estimate to the signed square-free family, then uses parity and the applicable converse. [Corank count](Diaconu/Rational/CorankEstimate.lean) · [Geometric argument](Diaconu/Rational/Unconditional.lean) |
+| §5.1 and Remark 5.1.1 | Bounds the union of the two exceptional sets and divides by the linear lower bound from §3. Taking two copies of the same curve recovers rank-zero density. [Counting](Diaconu/Rational/Counting.lean) · [Diagonal converse](Diaconu/Rational/DiagonalDensity.lean) |
+| §§5.2–5.4 | Takes finite unions of exceptions and enlarges the progression at prescribed places. The same seed realizes every prescribed sign. [Family counting](Diaconu/Rational/FamilyCounting.lean) · [Progressions](Diaconu/Rational/FamilyProgression.lean) · [Statements and application map](#extensions-and-applications) |
 
-Lemma 4.1.1 assumes the density theorem for the curve E. The counting argument assumes nothing
-from the literature. Its inputs are that, for each curve, the central zeros with root number +1
-number o(X), and that 𝒟⁺⁺(X) has at least cX elements. Both main theorems end with it.
-Remark 4.2.1 is Theorem 1.1.5 with the density theorem replaced by the estimate of Lemma 4.1.1
-for the two curves.
-
-### Section 5: the proof of Theorem 1.1.6
-
-| In the paper | In Lean |
-|---|---|
-| Equation (5.1) | [`tendsto_card_squarefree_corank_ge_two_div`](Diaconu/Rational/CorankEstimate.lean) |
-| Proposition 5.1.1 | [`tendsto_positiveCentralZeros_of_selmerInputs`](Diaconu/Rational/Unconditional.lean) |
-| §5.2 | the proof of Theorem 1.1.6 itself, in [`Unconditional.lean`](Diaconu/Rational/Unconditional.lean) |
-
-Equation (5.1) assumes (S2) for the curve E. Proposition 5.1.1 assumes (S1), (S2) for E, and
-(S3).
+Section 6 applies these estimates in five different counting families. The [application guide](#extensions-and-applications) gives each denominator, theorem and source file.
 
 ### An example
 
-The curve y² = x³ − x satisfies both geometric hypotheses of Theorem 1.1.6, so neither is empty.
+The curve y² = x³ − x satisfies both geometric hypotheses of Theorem 1.2.3, so neither is empty.
 It has complex multiplication: (x, y) ↦ (−x, −iy) is an automorphism that moves the point (1, 0)
 to (−1, 0), which no multiplication by an integer does. Its two-division field is ℚ, because the
 points of order two have x-coordinates 0, 1 and −1. In Lean these are
@@ -473,74 +688,21 @@ points of order two have x-coordinates 0, 1 and −1. In Lean these are
 
 ## The proofs and the paper
 
-The formal proofs follow the written ones. A zero of the product in 𝒟⁺⁺(X) is a central zero
-with root number +1 for one of the two curves. Such zeros number o(X) for each curve, by the
-density theorem in Theorem 1.1.5 and by the Selmer results in Theorem 1.1.6. The progression
-d₀m, with m square-free and congruent to 1 modulo M, gives at least cX elements of 𝒟⁺⁺(X).
-Dividing the two estimates gives density one.
-
-Lean and the paper part ways in a few places, all on purpose.
-
-1. **Quoted results are hypotheses.** This is the subject of
-   [What is assumed](#what-is-assumed). In the paper, Theorem 1.1.5 is conditional on §1.1.4
-   only, and periodicity is quoted in the proof of Lemma 3.1.1. In Lean both are hypotheses.
-2. **L-functions are described by their properties.** Mathlib has the Dirichlet coefficients of
-   the Hasse–Weil L-function but no modularity theorem, hence no analytic continuation. The
-   library never assumes that continuations exist. Each statement asks for the one it needs, and
-   uniqueness of the continuation makes this harmless.
-3. **The root number is a predicate.** `HasPositiveRootNumber` uses a scale N in place of the
-   conductor. Comparing two completed functions at a real point x > 2 and at 2 − x shows that
-   the sign does not depend on the scale. This needs the L-function not to vanish identically,
-   which holds because its Dirichlet series tends to 1 as x tends to infinity
-   ([`LSeriesNonzero.lean`](Diaconu/Rational/LSeriesNonzero.lean)).
-4. **Lemma 2.1.3 is used in a weaker form.** The proof of Theorem 1.1.5 needs only that a central
-   zero with root number +1 has analytic rank neither 0 nor 1. This is
-   [`not_hasAnalyticRank_of_central_zero`](Diaconu/Rational/Analytic.lean). The printed statement, analytic rank
-   at least two, is proved as well.
-5. **The sieve sums over all integers.** In Lemma 3.2.1 the paper removes the multiples of p² for
-   the primes p ≤ √Y. Lean removes the multiples of n² for all integers 2 ≤ n ≤ √Y. This removes
-   more, and the bound is the same.
-6. **Twisting and complex multiplication.** The paper has one sentence: E and its twist are
-   isomorphic over the algebraic closure, so they have the same endomorphism ring. Mathlib has no
-   isogenies yet, so the library proves what that sentence uses. A change of Weierstrass
-   coordinates is an isomorphism of groups. It is a regular map in both directions, also at
-   infinity. Conjugating an endomorphism by it gives an endomorphism. This is the content of
-   [`CoordinateChange.lean`](Diaconu/Rational/CoordinateChange.lean),
-   [`GeometricCoordinateChange.lean`](Diaconu/Rational/GeometricCoordinateChange.lean) and
-   [`ComplexMultiplication.lean`](Diaconu/Rational/ComplexMultiplication.lean).
-7. **A little more than the paper.** The remark in §1.1.7 that the hypothesis on d₀ can be tested
-   by a finite computation is made precise. Given a period for each curve, the library constructs
-   a finite set of square-free integers on which it suffices to evaluate the two root numbers.
-   The local root numbers themselves are not computed.
-
-Not formalized: the results quoted from the literature, and the statement that the Lean
-predicates hold for the classical L-function of every curve, which is the modularity theorem.
+1. **The main implication.** Inside 𝒟⁺⁺(X), a zero of the product is a zero for one factor. Lemma 4.1.1 or Proposition 4.2.1 bounds the exceptions for that factor by o(X). The sieve gives the denominator a positive linear lower bound. The November proof, Theorem 1.1.5 in the previous manuscript, instead used both Goldfeld densities and periodicity. Its separate Lean proof still works without the additional sign-balance and modularity inputs of the revised analytic proof. [Counting](Diaconu/Rational/Counting.lean) · [November proof](Diaconu/Rational/Pair.lean)
+2. **L-functions and root numbers.** The coefficients are Mathlib’s arithmetic Hasse–Weil coefficients, including the bad Euler factors. The analytic continuation is unique. Comparing its two completed functions at x and 2−x shows that any positive conductor scale giving a signed equation yields the same sign. The Dirichlet series tends to 1 as x grows, ruling out an identically zero function. [Uniqueness](Diaconu/Rational/Analytic.lean) · [Sign comparison](Diaconu/Rational/FunctionalEquation.lean)
+3. **Geometry and the sieve.** The change of variables to the twist is regular even at infinity. Conjugation transports complex multiplication. The splitting field of the two-torsion polynomial is preserved. In Lemma 3.2.1, Lean bounds the union over all square divisors n² with n ≥ 2, which also bounds the union over primes. The finite test of §1.2.6 uses supplied sign values on finitely many representatives. [Coordinate changes](Diaconu/Rational/GeometricCoordinateChange.lean) · [Sieve](Diaconu/Rational/Sieve.lean) · [Finite test](Diaconu/Rational/SignTest.lean)
+4. **Product surface.** Rational points are pairs of rational points on the factors. A Tate–Shafarevich class is a continuous global cocycle that is locally a coboundary at each place, modulo global coboundaries. The product uses the componentwise equivalence relation. Its L-function is represented by the two factors. A general theory of abelian surfaces is outside this construction. [Product arithmetic](Diaconu/Rational/ProductArithmetic.lean)
+5. **Toric periods.** The elliptic nonvanishing theorem feeds three cited automorphic implications. AP’s Theorem 1.4 and Lemma 10.1 say “inert”. Their proof at the distinguished place invokes Lemma 10.5, formulated for a quadratic field extension. In the finite, split-quaternion case Lean applies the odd-residue-characteristic and supercuspidality conditions also when that quadratic field is ramified, following George’s ruling. In the classical elliptic application over ℚ the real place can serve as the distinguished place. The split real transfer is discrete series of weight two, and the division case has compact norm-one group. Lean proves that square-integrability at the real place suffices. Identifying the classical real representation remains an external step. [Weight two at infinity, Humphries, Example 5.2](https://doi.org/10.1017/S1474748024000227) · [Real unit quaternions](https://link.springer.com/chapter/10.1007/978-3-030-56694-4_2) · [Local condition](Diaconu/Rational/ToricLocal.lean) · [AP, statement](https://www.math.iitb.ac.in/~dprasad/comp2013.pdf#page=6) · [AP, local lemma and proof](https://www.math.iitb.ac.in/~dprasad/comp2013.pdf#page=28)
+6. **Heegner points.** Positive root numbers follow from the quoted sign product and the negative sign of the original curve. Nonvanishing of the derivative times the twist value makes the prescribed height nonzero. A torsion point has height zero. The modular parametrization and evaluation on a conductor-one Heegner point belong to the arithmetic interpretation of the supplied points. [Sign and density](Diaconu/Rational/HeegnerDensity.lean) · [Trace and height](Diaconu/Rational/HeegnerPoints.lean)
+7. **Multiquadratic fields.** Each rational character factor has the same rational root number. Multiplying the completed functional equations gives positive sign over F since the degree is even. For a negative rational sign, each factor vanishes to order at least one. [Factor calculation](Diaconu/Rational/MultiquadraticFactors.lean)
+8. **Tilings.** Smith’s distribution for E controls both d and −d. For part (iii) Lean discards the exceptional d for either sign of the parameter and uses only the “both +1” part of the sign table. The paper applies the prescribed-rank theorem separately in each residue class. The cited FLPT density for odd analytic Tate–Shafarevich orders fixes the number of prime factors before taking the second limit. The limit in §6.5.1 orders the whole class by size. [Single residue class](Diaconu/Rational/TilingSeven.lean) · [Tiling theorem](Diaconu/Rational/TilingNumbers.lean)
 
 ## What is trusted
 
-To accept the two theorems as they are displayed above, you need to believe three things.
-
-1. **Lean and Mathlib.** The proofs are checked by Lean's kernel. They depend on the three
-   standard axioms `propext`, `Classical.choice` and `Quot.sound` and on nothing else. There is no
-   `sorry`, no axiom of our own and no `native_decide`. The file
-   [`Review/Axioms.lean`](Review/Axioms.lean) asks Lean for the axioms behind 22 results,
-   the two theorems included, and the build fails if the answer changes.
-2. **The definitions.** The statements are only as good as the definitions they use. Those of
-   Mathlib are the Weierstrass curves, the coefficients `WeierstrassCurve.LFunction` of the
-   Hasse–Weil series, the L-series, the order of vanishing, the two-torsion polynomial and abelian
-   extensions. Those of this project are the ones listed in
-   [Reading the statements](#reading-the-statements). They are short, and they are the part of
-   the repository that most deserves a human reader.
-3. **The six hypotheses.** Each one should say what its source says.
-   [What is assumed](#what-is-assumed) gives the sources, and the notes in
-   [`Review/`](Review) compare each hypothesis with the text it comes from.
-
-You do not need to read the proofs to trust them. That is what the kernel is for. The two
-declarations marked `theorem_wanted` in [`Review/`](Review) are statements without proofs. Lean
-treats them as open goals, and nothing depends on them.
-
-What Lean has not checked is the mathematics of the quoted results, and that the function
-`corank` of Theorem 1.1.6 is the Selmer corank.
+1. **The kernel and Mathlib.** Lean checks the proofs against the pinned dependencies. The clean build checks 60 public modules and seven review modules. The review build guards the transitive axiom lists of 53 results. The public proofs use only `propext`, `Classical.choice` and `Quot.sound`, or a subset. [Axiom guards](Review/Axioms.lean) · [Verification record](Review/README.md)
+2. **The definitions.** The kernel checks a proposition about the definitions actually written. The [reading guide](#reading-the-statements) explains the elliptic curves, signed parameters, continuations and counted sets. The automorphic models in §6.2 are supplied as a way to state the cited implications. The classical interpretation uses the smooth cuspidal realization and the decomposition of its restriction to the norm-one group. [Comparison and sources](Review/README.md#toric-periods-and-the-classical-objects)
+3. **The main arithmetic hypotheses.** Theorems 1.2.2 and 1.2.3 are proved relative to the results in [What is assumed](#what-is-assumed). The two statements with only the manuscript hypotheses are recorded as `theorem_wanted`. Lean checks their types. The public library imports neither open goal. [Analytic goal](Review/Pair.lean) · [Geometric goal](Review/Unconditional.lean)
+4. **The additional results in §6.** The [application inputs](#inputs-of-the-extensions-and-applications) identify the sign laws, factorization, height and period formulas, rank implications and geometric criterion that enter as hypotheses. A kernel axiom check cannot establish that a quoted hypothesis agrees with its source. That comparison is recorded in the [source review](Review/README.md).
 
 ## Building and checking
 
@@ -554,8 +716,7 @@ python3 scripts/check_readme.py   # compare this page with the sources
 ```
 
 The toolchain is `leanprover/lean4:v4.36.0` (see [`lean-toolchain`](lean-toolchain)), and Mathlib
-is pinned to the release `v4.36.0` in [`lake-manifest.json`](lake-manifest.json). Once Mathlib is
-in place the project compiles in about a minute. The two `lake build` commands should finish
+is pinned to the release `v4.36.0` in [`lake-manifest.json`](lake-manifest.json). The two `lake build` commands should finish
 without errors or warnings, and the last command should end with `README.md: all Lean excerpts
 match the sources`.
 
@@ -566,34 +727,40 @@ lake env lean --stdin <<'LEAN'
 import Diaconu
 open Diaconu.Rational
 
-#check simultaneousNonvanishingOfGoldfeldOfPeriodicity
+#check simultaneousNonvanishingOfRankZeroDensity
 #check simultaneousNonvanishingOfCMOrAbelianTwoDivisionFieldOfSelmerInputs
-#print axioms simultaneousNonvanishingOfGoldfeldOfPeriodicity
+#print axioms simultaneousNonvanishingOfRankZeroDensity
 #print axioms simultaneousNonvanishingOfCMOrAbelianTwoDivisionFieldOfSelmerInputs
 LEAN
 ```
 
+Both `#print axioms` commands report `[propext, Classical.choice, Quot.sound]`.
+
 ## Layout
 
-| Path | What is there |
-|---|---|
-| [`Diaconu.lean`](Diaconu.lean) | the entry point of the library |
-| [`Goldfeld.lean`](Diaconu/Rational/Goldfeld.lean), [`PairDefinitions.lean`](Diaconu/Rational/PairDefinitions.lean) | curves, twists, 𝒟(X), the L-function, analytic rank, root number +1, 𝒟⁺⁺(X), and the hypotheses of §1.1.4 and §2.2.1 |
-| [`Pair.lean`](Diaconu/Rational/Pair.lean) | Theorem 1.1.5 |
-| [`UnconditionalDefinitions.lean`](Diaconu/Rational/UnconditionalDefinitions.lean), [`IntegerTwist.lean`](Diaconu/Rational/IntegerTwist.lean), [`CorankDistribution.lean`](Diaconu/Rational/CorankDistribution.lean) | complex multiplication, abelian two-division field, twists by all integers, and the hypothesis (S2) |
-| [`Unconditional.lean`](Diaconu/Rational/Unconditional.lean), [`CorankEstimate.lean`](Diaconu/Rational/CorankEstimate.lean) | Proposition 5.1.1, Theorem 1.1.6 and equation (5.1) |
-| [`Analytic.lean`](Diaconu/Rational/Analytic.lean), [`Rank.lean`](Diaconu/Rational/Rank.lean), [`FunctionalEquation.lean`](Diaconu/Rational/FunctionalEquation.lean), [`LSeriesNonzero.lean`](Diaconu/Rational/LSeriesNonzero.lean) | §2.1 and Lemma 4.1.1: uniqueness of the continuation, double zeros, the sign of the functional equation |
-| [`Progression.lean`](Diaconu/Rational/Progression.lean), [`Sieve.lean`](Diaconu/Rational/Sieve.lean), [`SieveSum.lean`](Diaconu/Rational/SieveSum.lean), [`PositiveDensity.lean`](Diaconu/Rational/PositiveDensity.lean) | Section 3: the progression of twists, the sieve, positive density |
-| [`Counting.lean`](Diaconu/Rational/Counting.lean), [`TwistCount.lean`](Diaconu/Rational/TwistCount.lean) | the counting argument of §4.2 and §5.2 |
-| [`CoordinateChange.lean`](Diaconu/Rational/CoordinateChange.lean), [`GeometricCoordinateChange.lean`](Diaconu/Rational/GeometricCoordinateChange.lean), [`ComplexMultiplication.lean`](Diaconu/Rational/ComplexMultiplication.lean), [`TwoDivisionField.lean`](Diaconu/Rational/TwoDivisionField.lean) | §2.1.1: twisting preserves complex multiplication and the two-division field |
-| [`SquareClass.lean`](Diaconu/Rational/SquareClass.lean), [`SignTest.lean`](Diaconu/Rational/SignTest.lean) | §1.3 and §1.1.7: square classes and the finite test for a common positive twist |
-| [`CongruentNumberCurve.lean`](Diaconu/Rational/CongruentNumberCurve.lean), [`CMExample.lean`](Diaconu/Rational/CMExample.lean) | the example y² = x³ − x |
-| [`Review/`](Review) | the statements as printed in the paper, which are open, the statements displayed on this page, the axiom check, and the notes comparing Lean with the paper and with the sources |
-| [`scripts/check_readme.py`](scripts/check_readme.py) | checks that the Lean quoted on this page is the Lean in the sources |
-| [`AGENTS.md`](AGENTS.md) | working instructions for the coding agents |
-| [`lakefile.toml`](lakefile.toml), [`lake-manifest.json`](lake-manifest.json), [`lean-toolchain`](lean-toolchain) | the pinned versions of Lean and Mathlib |
+[Curves, parameters and L-functions](Diaconu/Rational/Goldfeld.lean) are used throughout. The public entry point is [Diaconu.lean](Diaconu.lean). The source files are grouped here in the order a reader encounters them in the paper.
+
+| Part of the argument | Files |
+| --- | --- |
+| Basic objects and hypotheses | [Goldfeld](Diaconu/Rational/Goldfeld.lean) · [PairDefinitions](Diaconu/Rational/PairDefinitions.lean) · [RankZeroDefinitions](Diaconu/Rational/RankZeroDefinitions.lean) · [UnconditionalDefinitions](Diaconu/Rational/UnconditionalDefinitions.lean) · [IntegerTwist](Diaconu/Rational/IntegerTwist.lean) · [CorankDistribution](Diaconu/Rational/CorankDistribution.lean) · [FamilyInputs](Diaconu/Rational/FamilyInputs.lean) |
+| Analytic lemmas | [Analytic](Diaconu/Rational/Analytic.lean) · [FunctionalEquation](Diaconu/Rational/FunctionalEquation.lean) · [LSeriesNonzero](Diaconu/Rational/LSeriesNonzero.lean) · [Rank](Diaconu/Rational/Rank.lean) |
+| Twists and geometric invariants | [CoordinateChange](Diaconu/Rational/CoordinateChange.lean) · [GeometricCoordinateChange](Diaconu/Rational/GeometricCoordinateChange.lean) · [ComplexMultiplication](Diaconu/Rational/ComplexMultiplication.lean) · [TwoDivisionField](Diaconu/Rational/TwoDivisionField.lean) · [SquareClass](Diaconu/Rational/SquareClass.lean) · [SquareClassProduct](Diaconu/Rational/SquareClassProduct.lean) · [SignTest](Diaconu/Rational/SignTest.lean) |
+| The curve y² = x³ − x | [CongruentNumberCurve](Diaconu/Rational/CongruentNumberCurve.lean) · [CMExample](Diaconu/Rational/CMExample.lean) |
+| §3 · Progressions and the square-free sieve | [Progression](Diaconu/Rational/Progression.lean) · [Sieve](Diaconu/Rational/Sieve.lean) · [SieveSum](Diaconu/Rational/SieveSum.lean) · [PositiveDensity](Diaconu/Rational/PositiveDensity.lean) · [FamilyProgression](Diaconu/Rational/FamilyProgression.lean) |
+| §§4–5 · Counting and the two main theorems | [Counting](Diaconu/Rational/Counting.lean) · [TwistCount](Diaconu/Rational/TwistCount.lean) · [FamilyCounting](Diaconu/Rational/FamilyCounting.lean) · [DensityComparison](Diaconu/Rational/DensityComparison.lean) · [RankZero](Diaconu/Rational/RankZero.lean) · [Unconditional](Diaconu/Rational/Unconditional.lean) · [CorankEstimate](Diaconu/Rational/CorankEstimate.lean) · [Pair](Diaconu/Rational/Pair.lean) |
+| §5 · Finite families and local signs | [FiniteFamily](Diaconu/Rational/FiniteFamily.lean) · [LocalTwists](Diaconu/Rational/LocalTwists.lean) · [SelmerPatterns](Diaconu/Rational/SelmerPatterns.lean) · [DiagonalDensity](Diaconu/Rational/DiagonalDensity.lean) |
+| §6.1 · Densities and product arithmetic | [PeriodicCount](Diaconu/Rational/PeriodicCount.lean) · [SquarefreeDensity](Diaconu/Rational/SquarefreeDensity.lean) · [SignedDensity](Diaconu/Rational/SignedDensity.lean) · [PairDensity](Diaconu/Rational/PairDensity.lean) · [ProductArithmetic](Diaconu/Rational/ProductArithmetic.lean) |
+| §6.2 · Toric periods | [ToricPeriod](Diaconu/Rational/ToricPeriod.lean) · [ToricLocal](Diaconu/Rational/ToricLocal.lean) · [ToricCuspForm](Diaconu/Rational/ToricCuspForm.lean) · [ToricTransfer](Diaconu/Rational/ToricTransfer.lean) · [Toric](Diaconu/Rational/Toric.lean) |
+| §6.3 · Bad reduction, Heegner fields and traces | [BadReduction](Diaconu/Rational/BadReduction.lean) · [HeegnerFamily](Diaconu/Rational/HeegnerFamily.lean) · [HeegnerDensity](Diaconu/Rational/HeegnerDensity.lean) · [HeegnerPoints](Diaconu/Rational/HeegnerPoints.lean) |
+| §6.4 · Multiquadratic fields | [MultiquadraticDefinitions](Diaconu/Rational/MultiquadraticDefinitions.lean) · [MultiquadraticFactors](Diaconu/Rational/MultiquadraticFactors.lean) · [Multiquadratic](Diaconu/Rational/Multiquadratic.lean) |
+| §6.5 · Triangle tilings | [TilingCurve](Diaconu/Rational/TilingCurve.lean) · [TilingExceptions](Diaconu/Rational/TilingExceptions.lean) · [TilingResidueDensity](Diaconu/Rational/TilingResidueDensity.lean) · [TilingSeven](Diaconu/Rational/TilingSeven.lean) · [TilingNumbers](Diaconu/Rational/TilingNumbers.lean) |
+| Statements and checks | [Analytic goal](Review/Pair.lean) · [Geometric goal](Review/Unconditional.lean) · [Analytic theorem display](Review/PairRelative.lean) · [Geometric theorem display](Review/UnconditionalRelative.lean) · [Expanded pair check](Review/PairCheck.lean) · [Finite-family checks](Review/FamilyCheck.lean) · [Axiom checks](Review/Axioms.lean) |
+
+The [review folder](Review) contains the statement comparisons and independent checks. The [README checker](scripts/check_readme.py) compares quoted Lean with its sources. [AGENTS.md](AGENTS.md) records the project workflow and [lake-manifest.json](lake-manifest.json) pins the dependencies.
 
 ## Sources
+
+The editions below follow the bibliography in the pinned manuscript.
 
 - **[CKD]** L. Cowland Kellock and V. Dokchitser, *Root numbers and parity phenomena*, Bull. Lond.
   Math. Soc. 55 (2023), 2557–2597, [arXiv:2303.07883](https://arxiv.org/abs/2303.07883).
@@ -602,28 +769,41 @@ LEAN
   [openai/math](https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/preprints/Goldfelds-analytic-density-conjecture-and-the-2-converse-for-elliptic-curves-October-7-2026/build/sections/00-introduction.tex).
 - **[Mon]** P. Monsky, *Generalizing the Birch–Stephens theorem. I. Modular curves*, Math. Z. 221
   (1996), 415–420.
-- **[Smi]** A. Smith, *The Birch and Swinnerton-Dyer conjecture implies Goldfeld's conjecture*,
+- **[Smi]** A. Smith (preprint), *The Birch and Swinnerton-Dyer conjecture implies Goldfeld's conjecture*,
   [arXiv:2503.17619](https://arxiv.org/abs/2503.17619v1) (2025).
 - **[BT1]** A. Burungale and Y. Tian, *A rank zero p-converse to a theorem of Gross–Zagier,
-  Kolyvagin and Rubin*, Ann. of Math. (2) 203 (2026), 1–13,
-  [arXiv:2506.03465](https://arxiv.org/abs/2506.03465v2).
-- **[BT2]** A. Burungale and Y. Tian, *A rank-zero 2-converse to the Gross–Zagier and Kolyvagin
+  Kolyvagin and Rubin*, Ann. of Math. (2) 203 (2026), 1–13.
+  [Journal article](https://doi.org/10.4007/annals.2026.203.1.1) · [arXiv:2506.03465](https://arxiv.org/abs/2506.03465v2)
+- **[BT2]** Preprint. A. Burungale and Y. Tian, *A rank-zero 2-converse to the Gross–Zagier and Kolyvagin
   theorem for elliptic curves with abelian two-division field*,
   [arXiv:2611.11566](https://arxiv.org/abs/2611.11566v1) (2026).
+
+- **[AP]** U. K. Anandavardhanan and D. Prasad, *A local–global question in automorphic forms*, Compositio Math. 149 (2013), 959–995. [Paper](https://doi.org/10.1112/S0010437X12000772)
+- **[BCDT]** C. Breuil, B. Conrad, F. Diamond and R. Taylor, *On the modularity of elliptic curves over ℚ: wild 3-adic exercises*, J. Amer. Math. Soc. 14 (2001), 843–939.
+- **[CST]** L. Cai, J. Shu and Y. Tian, *Explicit Gross–Zagier and Waldspurger formulae*, Algebra Number Theory 8 (2014), 2523–2572. [Paper](https://doi.org/10.2140/ant.2014.8.2523)
+- **[DEW]** V. Dokchitser, R. Evans and H. Wiersema, *On a BSD-type formula for L-values of Artin twists of elliptic curves*, J. Reine Angew. Math. 773 (2021), 199–230. [Paper](https://doi.org/10.1515/crelle-2020-0036)
+- **[FLPT]** K. Feng, Q. Liu, J. Pan and Y. Tian, *Quadratic twists of tiling number elliptic curves*, preprint (2024). [arXiv:2405.11132](https://arxiv.org/abs/2405.11132)
+- **[GZ]** B. H. Gross and D. B. Zagier, *Heegner points and derivatives of L-series*, Invent. Math. 84 (1986), 225–320.
+- **[Kol]** V. A. Kolyvagin, *Finiteness of E(ℚ) and SH(E,ℚ) for a subclass of Weil curves*, Izv. Akad. Nauk SSSR Ser. Mat. 52 (1988), 522–540. English translation, Math. USSR-Izv. 32 (1989), 523–541.
+- **[Kol2]** V. A. Kolyvagin, *The Mordell–Weil and Shafarevich–Tate groups for Weil elliptic curves*, Math. USSR-Izv. 33 (1989), 473–499. [Paper](https://doi.org/10.1070/IM1989v033n03ABEH000853)
+- **[Lac]** M. Laczkovich, *Rational points of some elliptic curves related to the tilings of the equilateral triangle*, Discrete Comput. Geom. 64 (2020), 985–994. [Paper](https://doi.org/10.1007/s00454-019-00143-5)
+- **[Wal1]** J.-L. Waldspurger, *Sur les valeurs de certaines fonctions L automorphes en leur centre de symétrie*, Compositio Math. 54 (1985), 173–242.
+- **[YZZ]** X. Yuan, S.-W. Zhang and W. Zhang, *The Gross–Zagier formula on Shimura curves*, Ann. of Math. Stud. 184, Princeton University Press, 2013.
 
 The paper over function fields has a repository of its own,
 [twist-nonvanishing-ff](https://github.com/georgeturcasubb/twist-nonvanishing-ff).
 
 ## How this was made
 
+The December 2026 revision extends the companion through Corollary 6.5.2. Claude reviewed the initial pull request and rechecked the fixes. Three further reviews compared the toric-period models with their classical sources. [December review](Review/README.md#independent-review-of-the-final-manuscript-update-4-december-2026)
+
 The Lean development was written with OpenAI's GPT, working as a Codex agent with the
 [LeanAutoformalizationSkills](https://github.com/scottnarmstrong/LeanAutoformalizationSkills)
 collection of Scott Armstrong, under the supervision of [George Turcas](https://georgeturcasubb.github.io).
 The statements of the two theorems were written first and compared with the manuscript before
 their proofs were started.
-The authors, using Anthropic's Claude, reviewed the statements and the finished proofs
-independently, recompiled every module from source outside the build cache, checked the axioms,
-and wrote this page. The record of these checks is in [`Review/README.md`](Review/README.md).
+An independent review with Anthropic’s Claude checked the statements and finished proofs,
+recompiled every module from source outside the build cache, and verified the axioms. The record of these checks is in [`Review/README.md`](Review/README.md).
 
 If something on this page is unclear, or a statement does not say what you expected it to say,
 we would like to know.

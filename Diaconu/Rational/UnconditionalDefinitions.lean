@@ -8,12 +8,12 @@ public import Mathlib.FieldTheory.SplittingField.Construction
 public import Mathlib.RingTheory.MvPolynomial.Homogeneous
 
 /-!
-# The two geometric hypotheses of Theorem 1.1.6 over ℚ
+# The two geometric hypotheses of Theorem 1.2.3 over ℚ
 
-Geometric hypotheses of `thm:unconditional` in `paper/rational-twists.tex`, lines 105–107.
+Geometric hypotheses of `thm:uncond` in `paper/rational-twists-final.tex`, lines 112–114.
 The two geometric alternatives are described in §2.1.1.
 
-Each curve in Theorem 1.1.6 has complex multiplication or abelian two-division field. Mathlib
+Each curve in Theorem 1.2.3 has complex multiplication or abelian two-division field. Mathlib
 does not yet have either notion for elliptic curves over ℚ, so both are defined here, directly
 from the Weierstrass equation:
 

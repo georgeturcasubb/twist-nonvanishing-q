@@ -22,9 +22,16 @@ literature are hypotheses in the statements of the theorems. They are not axioms
 
 open Diaconu.Rational
 
-/-! ## The two main theorems, and the form of Theorem 1.1.5 in the remark after §4.2 -/
+/-! ## Main theorems and related pair results -/
 
--- Theorem 1.1.5, relative to §1.1.4 and §2.2.1
+/--
+info: 'Diaconu.Rational.simultaneousNonvanishingOfRankZeroDensity' depends on axioms:
+[propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs (whitespace := lax) in
+#print axioms simultaneousNonvanishingOfRankZeroDensity
+
+-- Earlier full-Goldfeld proof (retained for compatibility)
 /--
 info: 'Diaconu.Rational.simultaneousNonvanishingOfGoldfeldOfPeriodicity' depends on axioms:
 [propext, Classical.choice, Quot.sound]
@@ -32,7 +39,7 @@ info: 'Diaconu.Rational.simultaneousNonvanishingOfGoldfeldOfPeriodicity' depends
 #guard_msgs (whitespace := lax) in
 #print axioms simultaneousNonvanishingOfGoldfeldOfPeriodicity
 
--- Theorem 1.1.6, relative to §2.2.1 and (S1)–(S3)
+-- Theorem 1.2.3, relative to §2.2.1 and (S1)–(S3)
 /--
 info: 'Diaconu.Rational.simultaneousNonvanishingOfCMOrAbelianTwoDivisionFieldOfSelmerInputs' depends on axioms:
 [propext, Classical.choice, Quot.sound]
@@ -40,7 +47,7 @@ info: 'Diaconu.Rational.simultaneousNonvanishingOfCMOrAbelianTwoDivisionFieldOfS
 #guard_msgs (whitespace := lax) in
 #print axioms simultaneousNonvanishingOfCMOrAbelianTwoDivisionFieldOfSelmerInputs
 
--- Remark 4.2.1
+-- High-rank variant from the earlier manuscript
 /--
 info: 'Diaconu.Rational.simultaneousNonvanishingOfHighRankEstimateOfPeriodicity' depends on axioms:
 [propext, Classical.choice, Quot.sound]
@@ -50,7 +57,7 @@ info: 'Diaconu.Rational.simultaneousNonvanishingOfHighRankEstimateOfPeriodicity'
 
 /-! ## The numbered statements of the manuscript -/
 
--- Lemma 2.1.3
+-- Positive-sign central zero in the earlier manuscript
 /--
 info: 'Diaconu.Rational.exists_hasAnalyticRank_ge_two_of_central_zero' depends on axioms:
 [propext, Classical.choice, Quot.sound]
@@ -82,7 +89,7 @@ info: 'Diaconu.Rational.eventually_le_positiveSignTwistsUpTo_of_conductor_period
 #guard_msgs (whitespace := lax) in
 #print axioms eventually_le_positiveSignTwistsUpTo_of_conductor_periods
 
--- Lemma 4.1.1
+-- High-rank estimate from the earlier manuscript
 /--
 info: 'Diaconu.Rational.tendsto_card_analyticRank_ge_two_div' depends on axioms:
 [propext, Classical.choice, Quot.sound]
@@ -90,7 +97,7 @@ info: 'Diaconu.Rational.tendsto_card_analyticRank_ge_two_div' depends on axioms:
 #guard_msgs (whitespace := lax) in
 #print axioms tendsto_card_analyticRank_ge_two_div
 
--- Equation (5.1)
+-- Equation (4.1)
 /--
 info: 'Diaconu.Rational.tendsto_card_squarefree_corank_ge_two_div' depends on axioms:
 [propext, Classical.choice, Quot.sound]
@@ -98,7 +105,7 @@ info: 'Diaconu.Rational.tendsto_card_squarefree_corank_ge_two_div' depends on ax
 #guard_msgs (whitespace := lax) in
 #print axioms tendsto_card_squarefree_corank_ge_two_div
 
--- Proposition 5.1.1
+-- Proposition 4.2.1
 /--
 info: 'Diaconu.Rational.tendsto_positiveCentralZeros_of_selmerInputs' depends on axioms:
 [propext, Classical.choice, Quot.sound]
@@ -158,7 +165,7 @@ info: 'Diaconu.Rational.centralValue_eq_zero_of_negative_sign' depends on axioms
 #guard_msgs (whitespace := lax) in
 #print axioms centralValue_eq_zero_of_negative_sign
 
-/-! ## Square classes and the finite sign test (§§1.3 and 1.1.7) -/
+/-! ## Square classes and the finite sign test (§§1.5 and 1.2.6) -/
 
 -- one square-free integer in each square class
 /--
@@ -192,7 +199,7 @@ info: 'Diaconu.Rational.centralProduct_eq_zero_of_opposite_signs' depends on axi
 #guard_msgs (whitespace := lax) in
 #print axioms centralProduct_eq_zero_of_opposite_signs
 
-/-! ## The example `y² = x³ - x` satisfies both geometric hypotheses of Theorem 1.1.6 -/
+/-! ## The example `y² = x³ - x` satisfies both geometric hypotheses of Theorem 1.2.3 -/
 
 -- complex multiplication
 /--
@@ -209,3 +216,219 @@ info: 'Diaconu.Rational.hasAbelianTwoDivisionField_congruentNumberCurve' depends
 -/
 #guard_msgs (whitespace := lax) in
 #print axioms hasAbelianTwoDivisionField_congruentNumberCurve
+
+/-! ## Rank-zero density, finite families and local conditions -/
+
+/--
+info: 'Diaconu.Rational.tendsto_positiveCentralZeros_of_rankZeroDensity' depends on axioms:
+[propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs (whitespace := lax) in
+#print axioms tendsto_positiveCentralZeros_of_rankZeroDensity
+
+/--
+info: 'Diaconu.Rational.forall_pair_density_one_iff_rankZeroDensity' depends on axioms:
+[propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs (whitespace := lax) in
+#print axioms forall_pair_density_one_iff_rankZeroDensity
+
+/--
+info: 'Diaconu.Rational.finiteFamilyNonvanishingAtPlaces' depends on axioms:
+[propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs (whitespace := lax) in
+#print axioms finiteFamilyNonvanishingAtPlaces
+
+/--
+info: 'Diaconu.Rational.prescribedRankDensity' depends on axioms:
+[propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs (whitespace := lax) in
+#print axioms prescribedRankDensity
+
+/-! ## Applications of Section 6 -/
+
+/--
+info: 'Diaconu.Rational.exists_density_bothRootNumbersPositive' depends on axioms:
+[propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs (whitespace := lax) in
+#print axioms exists_density_bothRootNumbersPositive
+
+/--
+info: 'Diaconu.Rational.exists_density_simultaneousNonvanishing' depends on axioms:
+[propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs (whitespace := lax) in
+#print axioms exists_density_simultaneousNonvanishing
+
+/--
+info: 'Diaconu.Rational.Toric.exists_cuspidal_packet_member_with_period' depends on axioms:
+[propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs (whitespace := lax) in
+#print axioms Toric.exists_cuspidal_packet_member_with_period
+
+/--
+info: 'Diaconu.Rational.heegnerTwistNonvanishing' depends on axioms:
+[propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs (whitespace := lax) in
+#print axioms heegnerTwistNonvanishing
+
+/--
+info: 'Diaconu.Rational.heegnerTracesInfiniteOrder' depends on axioms:
+[propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs (whitespace := lax) in
+#print axioms heegnerTracesInfiniteOrder
+
+/--
+info: 'Diaconu.Rational.rationalTwistsOverMultiquadratic' depends on axioms:
+[propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs (whitespace := lax) in
+#print axioms rationalTwistsOverMultiquadratic
+
+/--
+info: 'Diaconu.Rational.tendsto_tilingResidue_density' depends on axioms:
+[propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs (whitespace := lax) in
+#print axioms tendsto_tilingResidue_density
+
+/--
+info: 'Diaconu.Rational.tendsto_tilingSeven_density' depends on axioms:
+[propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs (whitespace := lax) in
+#print axioms tendsto_tilingSeven_density
+
+/--
+info: 'Diaconu.Rational.tilingNumbers' depends on axioms:
+[propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs (whitespace := lax) in
+#print axioms tilingNumbers
+
+/--
+info: 'Diaconu.Rational.finite_product_arithmetic_of_centralProductNonzero' depends on axioms:
+[propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs (whitespace := lax) in
+#print axioms finite_product_arithmetic_of_centralProductNonzero
+
+/--
+info: 'Diaconu.Rational.prescribedSelmerCorankDensity' depends on axioms:
+[propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs (whitespace := lax) in
+#print axioms prescribedSelmerCorankDensity
+
+/--
+info: 'Diaconu.Rational.tilingCentralValueDensity_seven' depends on axioms:
+[propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs (whitespace := lax) in
+#print axioms tilingCentralValueDensity_seven
+
+/--
+info: 'Diaconu.Rational.tilingCentralValueDensity' depends on axioms:
+[propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs (whitespace := lax) in
+#print axioms tilingCentralValueDensity
+
+/--
+info: 'Diaconu.Rational.nonTilingLowerDensity' depends on axioms:
+[propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs (whitespace := lax) in
+#print axioms nonTilingLowerDensity
+
+/--
+info: 'Diaconu.Rational.tilingNumberDensity' depends on axioms:
+[propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs (whitespace := lax) in
+#print axioms tilingNumberDensity
+
+/-! ## Statements checked during the independent review of the revised manuscript -/
+
+/--
+info: 'Diaconu.Rational.Toric.apConjecture13ForEllipticPair' depends on axioms:
+[propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs (whitespace := lax) in
+#print axioms Toric.apConjecture13ForEllipticPair
+
+/--
+info: 'Diaconu.Rational.finiteFamilyNonvanishing' depends on axioms:
+[propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs (whitespace := lax) in
+#print axioms finiteFamilyNonvanishing
+
+/--
+info: 'Diaconu.Rational.exists_heegnerParameter' depends on axioms:
+[propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs (whitespace := lax) in
+#print axioms exists_heegnerParameter
+
+/--
+info: 'Diaconu.Rational.positiveRootNumber_of_heegnerParameter' depends on axioms:
+[propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs (whitespace := lax) in
+#print axioms positiveRootNumber_of_heegnerParameter
+
+/--
+info: 'Diaconu.Rational.multiquadratic_factor_consequences' depends on axioms:
+[propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs (whitespace := lax) in
+#print axioms multiquadratic_factor_consequences
+
+/--
+info: 'Diaconu.Rational.rootNumber_twistParameterMul_iff' depends on axioms:
+[propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs (whitespace := lax) in
+#print axioms rootNumber_twistParameterMul_iff
+
+/--
+info: 'Diaconu.Rational.tendsto_diagonal_positiveSign_density' depends on axioms:
+[propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs (whitespace := lax) in
+#print axioms tendsto_diagonal_positiveSign_density
+
+/--
+info: 'Diaconu.Rational.tendsto_centralProduct_density_zero_of_no_common_twist' depends on axioms:
+[propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs (whitespace := lax) in
+#print axioms tendsto_centralProduct_density_zero_of_no_common_twist
+
+/--
+info: 'Diaconu.Rational.finite_badReduction' depends on axioms:
+[propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs (whitespace := lax) in
+#print axioms finite_badReduction
+
+/--
+info: 'Diaconu.Rational.Toric.admissibleDiscretePlace_of_real' depends on axioms:
+[propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs (whitespace := lax) in
+#print axioms Toric.admissibleDiscretePlace_of_real
+
+/--
+info: 'Diaconu.Rational.simultaneousNonvanishingOfGoldfeldAnalyticDensity' depends on axioms:
+[propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs (whitespace := lax) in
+#print axioms simultaneousNonvanishingOfGoldfeldAnalyticDensity

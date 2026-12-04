@@ -7,23 +7,22 @@ public import Mathlib.Analysis.Analytic.Order
 public import Mathlib.Data.Int.Interval
 
 /-!
-# The basic objects, and the announced density statement (§§1.1.2–1.1.4)
+# The basic objects, and the announced density statement
 
 This file fixes the vocabulary used everywhere else in the library:
 
 * `RationalEllipticCurve` is an elliptic curve over ℚ, given by a Weierstrass equation;
 * `TwistParameter` is a nonzero square-free integer `d` of either sign (`1` and `-1` included);
-* `twistsUpTo X` is the finite family `𝒟(X)` of square-free `d` with `0 < |d| ≤ X` (§1.1.2);
+* `twistsUpTo X` is the finite family `𝒟(X)` of square-free `d` with `0 < |d| ≤ X` (§1.2.1);
 * `quadraticTwist E d` is the quadratic twist `E^{(d)}`;
 * `HasAnalyticRank W j` says that the Hasse–Weil `L`-function of `W` vanishes to order exactly
   `j` at the central point `s = 1`.
 
 It then states, as the proposition `GoldfeldDensityFor E`, the density theorem announced by
-OpenAI and quoted in §1.1.4 of the rational-twists manuscript.
+OpenAI and quoted in Remark 1.2.4 of the rational-twists manuscript.
 
-Nothing is proved or assumed in this file. `GoldfeldDensityFor E₁` and `GoldfeldDensityFor E₂`
-are hypotheses of Theorem 1.1.5 (see `Diaconu/Rational/Pair.lean`). The manuscript prints the
-statement of §1.1.4 in red, as a result it has not verified.
+The earlier pair theorem uses both ranks. Final Theorem 1.2.2 uses just the
+rank-zero density, defined in `Diaconu.Rational.RankZeroDefinitions`.
 -/
 
 @[expose] public section
@@ -39,7 +38,7 @@ complex multiplication. -/
 abbrev RationalEllipticCurve := {W : WeierstrassCurve ℚ // W.IsElliptic}
 
 /-- A twist parameter: a nonzero square-free integer, positive or negative. Both units `1` and
-`-1` are allowed, as in §1.3 of the manuscript, and `1` gives the trivial twist. -/
+`-1` are allowed, as in §1.5 of the manuscript, and `1` gives the trivial twist. -/
 abbrev TwistParameter := {d : ℤ // d ≠ 0 ∧ Squarefree d}
 
 /-- The manuscript's finite family `𝒟(X)`: the twist parameters `d` with `|d| ≤ X`, of both
@@ -74,7 +73,7 @@ def HasAnalyticRank (W : WeierstrassCurve ℚ) (j : ℕ) : Prop :=
     (∀ s : ℂ, 2 < s.re → LSeriesHasSum (fun n ↦ (W.LFunction n : ℂ)) s (L s)) ∧
     analyticOrderAt L (1 : ℂ) = j
 
-/-- **Hypothesis of Theorem 1.1.5 (§1.1.4), for one curve.** For `j = 0` and for `j = 1`, the
+/-- **The full density assumption of Remark 1.2.4, for one curve.** For `j = 0` and for `j = 1`, the
 proportion of `d ∈ 𝒟(X)` for which `E^{(d)}` has analytic rank `j` tends to `1/2` as `X → ∞`.
 Positive and negative `d` are counted together, ordered by `|d|`.
 
@@ -88,9 +87,8 @@ def GoldfeldDensityFor (E : RationalEllipticCurve) : Prop := by
       ((D.filter fun d ↦ HasAnalyticRank (quadraticTwist E d) j.val).card : ℝ) / D.card)
       atTop (𝓝 (1 / 2 : ℝ))
 
-/-- The density assertion of OpenAI, Theorem 1.2 (7 October 2026), as quoted in §1.1.4: the
-statement `GoldfeldDensityFor E` for every elliptic curve `E` over ℚ. Theorem 1.1.5 needs only
-the two instances at its chosen curves, so this global form is recorded but not used. -/
+/-- The density assertion of OpenAI, Theorem 1.2 (7 October 2026), as quoted in Remark 1.2.4: the
+statement `GoldfeldDensityFor E` for every elliptic curve `E` over ℚ. Theorem 1.2.2 uses the rank-zero part at its two chosen curves. -/
 def GoldfeldAnalyticDensity : Prop :=
   ∀ E : RationalEllipticCurve, GoldfeldDensityFor E
 

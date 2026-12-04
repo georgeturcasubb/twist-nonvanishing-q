@@ -1,12 +1,10 @@
 module
 
-public import Diaconu.Rational.Pair
+public import Diaconu.Rational.RankZero
 
-/-!
-# Open manuscript statement of Theorem 1.1.5
+/-! # Open manuscript statement of Theorem 1.2.2
 
-The public proof takes root-number periodicity (§2.2.1) as an explicit input for each curve.
-Proving that input for every rational elliptic curve would give the statement below.
+The public proof uses the functional equation (§2.1.2), periodicity and sign balance (§2.2.1).
 -/
 
 public section
@@ -17,10 +15,10 @@ open Filter
 open scoped Topology
 
 open Classical in
-/-- Theorem 1.1.5, conditional on §1.1.4 for each curve. -/
-theorem_wanted simultaneousNonvanishingOfGoldfeld
+/-- Theorem 1.2.2, assuming rank-zero density one half for each curve. -/
+theorem_wanted simultaneousNonvanishingOfRankZero
     (E₁ E₂ : RationalEllipticCurve)
-    (h₁ : GoldfeldDensityFor E₁) (h₂ : GoldfeldDensityFor E₂)
+    (h₁ : AnalyticRankDensityFor E₁ 0) (h₂ : AnalyticRankDensityFor E₂ 0)
     (hCommon : ∃ d₀ : TwistParameter, BothRootNumbersPositive E₁ E₂ d₀) :
     Tendsto (fun X : ℝ ↦
       let D := positiveSignTwistsUpTo E₁ E₂ X

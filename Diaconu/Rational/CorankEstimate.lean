@@ -6,7 +6,7 @@ import Diaconu.Rational.TwistCount
 /-!
 # Large Selmer coranks among square-free twists
 
-For the argument of §5.1, the rank-zero and rank-one classes exhaust Smith's
+For the argument of §4.2, the rank-zero and rank-one classes exhaust Smith's
 integer family up to an error of size `o(X)`. Forgetting the square-free
 condition embeds the twists of larger corank into this same error set.
 -/
@@ -18,7 +18,7 @@ namespace Diaconu.Rational
 open Filter
 open scoped Topology Classical
 
-/-- Equation (5.1) of the manuscript. The corank distribution is assumed on all nonzero
+/-- Equation (4.1) of the manuscript. The corank distribution is assumed on all nonzero
 integer parameters. The resulting upper bound is for the signed square-free subfamily. -/
 theorem tendsto_card_squarefree_corank_ge_two_div (corank : RationalEllipticCurve → ℕ)
     (E : RationalEllipticCurve) (hDist : CorankDistributionFor corank E) :

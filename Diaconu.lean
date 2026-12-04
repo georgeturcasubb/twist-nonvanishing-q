@@ -10,28 +10,29 @@ public import Diaconu.Rational.SquareClass
 public import Diaconu.Rational.PositiveDensity
 public import Diaconu.Rational.Sieve
 public import Diaconu.Rational.SignTest
+public import Diaconu.Rational.RankZero
+public import Diaconu.Rational.FiniteFamily
+public import Diaconu.Rational.PairDensity
+public import Diaconu.Rational.DiagonalDensity
+public import Diaconu.Rational.HeegnerPoints
+public import Diaconu.Rational.Multiquadratic
+public import Diaconu.Rational.TilingNumbers
+public import Diaconu.Rational.TilingResidueDensity
+public import Diaconu.Rational.Toric
+public import Diaconu.Rational.ProductArithmetic
+public import Diaconu.Rational.SelmerPatterns
+public import Diaconu.Rational.TilingSeven
 
 /-!
-# Twist nonvanishing over ℚ
+# Goldfeld's conjecture implies simultaneous non-vanishing
 
-Lean companion to A. Diaconu and ChatGPT, *Simultaneous non-vanishing of central values of
-quadratic twists over the rationals*. Building this file compiles the whole library, and
-importing it makes the main results available.
+Lean companion to Adrian Diaconu's manuscript over ℚ. Theorem 1.2.2 is
+`simultaneousNonvanishingOfRankZeroDensity`. Its conditional input is the
+rank-zero density for each curve. Theorem 1.2.3 is
+`simultaneousNonvanishingOfCMOrAbelianTwoDivisionFieldOfSelmerInputs`.
+The standing results used in each proof are explicit in its statement.
 
-Theorems 1.1.5 and 1.1.6 give density one and infinitely many simultaneous
-nonvanishing twists. Both use the periodicity of root numbers. Their
-single-curve inputs are the Goldfeld densities and the cited Selmer results,
-respectively. The congruent-number curve realizes both geometric conditions.
-
-The two main declarations, both in the namespace `Diaconu.Rational`:
-
-* `simultaneousNonvanishingOfGoldfeldOfPeriodicity` is Theorem 1.1.5, relative to the announced
-  density theorem (§1.1.4) and the periodicity of root numbers (§2.2.1). It is in
-  `Diaconu/Rational/Pair.lean`.
-* `simultaneousNonvanishingOfCMOrAbelianTwoDivisionFieldOfSelmerInputs` is Theorem 1.1.6,
-  relative to periodicity (§2.2.1) and the Selmer inputs (S1)–(S3) of §2.3.1. It is in
-  `Diaconu/Rational/Unconditional.lean`.
-
-The cited inputs are explicit hypotheses of these theorems. The library adds no axiom. The
-repository's `README.md` explains how to read the statements and lists the assumptions.
+`finiteFamilyNonvanishingAtPlaces` and `prescribedRankDensity` extend the
+results to finite families, local square classes and mixed root numbers.
+The README describes the applications and their literature inputs.
 -/

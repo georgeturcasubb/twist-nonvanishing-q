@@ -8,7 +8,7 @@ import Mathlib.RingTheory.Localization.NumDen
 /-!
 # Rational square classes and quadratic twists
 
-The manuscript counts signed square-free integers. Its convention in §1.3 identifies each
+The manuscript counts signed square-free integers. Its convention in §1.5 identifies each
 such parameter with the class of a nonzero rational modulo rational squares. Section 2.1.1
 uses the corresponding change of variables to identify the twists over ℚ.
 -/

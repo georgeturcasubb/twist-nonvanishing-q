@@ -3,9 +3,9 @@ module
 import Diaconu
 
 /-!
-# Theorem 1.1.6 as it is displayed in the README
+# Theorem 1.2.3 as it is displayed in the README
 
-Exact-type application of the approved relative statement of Theorem 1.1.6.
+Exact-type application of the approved relative statement of Theorem 1.2.3.
 The §5 implication uses the per-curve periods of §2.2.1 and the parity,
 distribution and rank-zero converse inputs of §2.3.1.
 
@@ -46,7 +46,7 @@ example
     (hAbelianConverse : ∀ A : RationalEllipticCurve,
       HasAbelianTwoDivisionField A → corank A = 0 →
         ∃ L : ℂ → ℂ, IsHasseWeilLFunction A.val L ∧ L 1 ≠ 0) :
-    -- Conclusion, as in Theorem 1.1.5: in 𝒟⁺⁺(X) the proportion of twists
+    -- Conclusion, as in Theorem 1.2.2: in 𝒟⁺⁺(X) the proportion of twists
     -- with nonzero product tends to 1,
     Tendsto (fun X : ℝ ↦
       let D := positiveSignTwistsUpTo E₁ E₂ X
