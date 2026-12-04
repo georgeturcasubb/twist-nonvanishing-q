@@ -22,9 +22,9 @@ the seed d₀ may share primes with either conductor. Its central values may van
 | Theorem 1.2.2 | A common positive-sign seed, and rank-zero twist density 1/2 for each curve | Relative density one and infinitely many twists |
 | Theorem 1.2.3 | A common positive-sign seed, and each curve has complex multiplication or abelian two-division field | The same conclusion |
 
-The Lean proofs are relative to the cited results listed below. Numbering follows the supplied
-`rational-twists-final.tex` and PDF. Their fingerprints and the comparison of the two main
-statements are recorded in [Review](Review/README.md).
+The theorem and section numbers below follow the paper. The Lean proofs use the cited results
+listed under [What is assumed](#what-is-assumed). The [review notes](Review/README.md)
+compare the two main Lean statements with the paper.
 
 ## Finding your way
 
@@ -644,7 +644,7 @@ Each name in the tables links to the file that contains it. All files are in
 | §2.1.1: the two-division field of the twist is abelian if and only if that of E is | [`hasAbelianTwoDivisionField_integerQuadraticTwist_iff`](Diaconu/Rational/TwoDivisionField.lean) |
 | §2.1.2: the continuation of the L-series is unique | [`IsHasseWeilLFunction.unique`](Diaconu/Rational/Analytic.lean) |
 | §2.1.2: the sign of the functional equation is well defined | [`hasPositiveRootNumber_iff_of_functionalEquation`](Diaconu/Rational/FunctionalEquation.lean) |
-| Positive-sign central zero in the earlier manuscript | [`exists_hasAnalyticRank_ge_two_of_central_zero`](Diaconu/Rational/Rank.lean) |
+| §2.1.2: a twist of analytic rank zero has root number +1 | [`hasPositiveRootNumber_of_analyticRank_zero`](Diaconu/Rational/RankZero.lean) |
 
 The two main theorems use the arithmetic inputs listed above. The vanishing statements use the
 signed functional equation, supplied by modularity for an elliptic curve over ℚ. The finite
@@ -688,7 +688,7 @@ points of order two have x-coordinates 0, 1 and −1. In Lean these are
 
 ## The proofs and the paper
 
-1. **The main implication.** Inside 𝒟⁺⁺(X), a zero of the product is a zero for one factor. Lemma 4.1.1 or Proposition 4.2.1 bounds the exceptions for that factor by o(X). The sieve gives the denominator a positive linear lower bound. The November proof, Theorem 1.1.5 in the previous manuscript, instead used both Goldfeld densities and periodicity. Its separate Lean proof still works without the additional sign-balance and modularity inputs of the revised analytic proof. [Counting](Diaconu/Rational/Counting.lean) · [November proof](Diaconu/Rational/Pair.lean)
+1. **The main implication (§5.1).** A twist in 𝒟⁺⁺(X) has zero central product only if it is exceptional for at least one of the two curves. Lemma 4.1.1 gives o(X) exceptions for each curve under the rank-zero density hypothesis of Theorem 1.2.2. Proposition 4.2.1 gives the same bound under the geometric hypotheses of Theorem 1.2.3. The union still has size o(X), while Corollary 3.3.1 gives at least cX twists in 𝒟⁺⁺(X) for some c > 0 and all sufficiently large X. The exceptional proportion therefore tends to zero, and the number of twists with nonzero product grows without bound. [Counting argument](Diaconu/Rational/Counting.lean) · [Theorem 1.2.2](Diaconu/Rational/RankZero.lean) · [Theorem 1.2.3](Diaconu/Rational/Unconditional.lean)
 2. **L-functions and root numbers.** The coefficients are Mathlib’s arithmetic Hasse–Weil coefficients, including the bad Euler factors. The analytic continuation is unique. Comparing its two completed functions at x and 2−x shows that any positive conductor scale giving a signed equation yields the same sign. The Dirichlet series tends to 1 as x grows, ruling out an identically zero function. [Uniqueness](Diaconu/Rational/Analytic.lean) · [Sign comparison](Diaconu/Rational/FunctionalEquation.lean)
 3. **Geometry and the sieve.** The change of variables to the twist is regular even at infinity. Conjugation transports complex multiplication. The splitting field of the two-torsion polynomial is preserved. In Lemma 3.2.1, Lean bounds the union over all square divisors n² with n ≥ 2, which also bounds the union over primes. The finite test of §1.2.6 uses supplied sign values on finitely many representatives. [Coordinate changes](Diaconu/Rational/GeometricCoordinateChange.lean) · [Sieve](Diaconu/Rational/Sieve.lean) · [Finite test](Diaconu/Rational/SignTest.lean)
 4. **Product surface.** Rational points are pairs of rational points on the factors. A Tate–Shafarevich class is a continuous global cocycle that is locally a coboundary at each place, modulo global coboundaries. The product uses the componentwise equivalence relation. Its L-function is represented by the two factors. A general theory of abelian surfaces is outside this construction. [Product arithmetic](Diaconu/Rational/ProductArithmetic.lean)
@@ -747,7 +747,7 @@ Both `#print axioms` commands report `[propext, Classical.choice, Quot.sound]`.
 | Twists and geometric invariants | [CoordinateChange](Diaconu/Rational/CoordinateChange.lean) · [GeometricCoordinateChange](Diaconu/Rational/GeometricCoordinateChange.lean) · [ComplexMultiplication](Diaconu/Rational/ComplexMultiplication.lean) · [TwoDivisionField](Diaconu/Rational/TwoDivisionField.lean) · [SquareClass](Diaconu/Rational/SquareClass.lean) · [SquareClassProduct](Diaconu/Rational/SquareClassProduct.lean) · [SignTest](Diaconu/Rational/SignTest.lean) |
 | The curve y² = x³ − x | [CongruentNumberCurve](Diaconu/Rational/CongruentNumberCurve.lean) · [CMExample](Diaconu/Rational/CMExample.lean) |
 | §3 · Progressions and the square-free sieve | [Progression](Diaconu/Rational/Progression.lean) · [Sieve](Diaconu/Rational/Sieve.lean) · [SieveSum](Diaconu/Rational/SieveSum.lean) · [PositiveDensity](Diaconu/Rational/PositiveDensity.lean) · [FamilyProgression](Diaconu/Rational/FamilyProgression.lean) |
-| §§4–5 · Counting and the two main theorems | [Counting](Diaconu/Rational/Counting.lean) · [TwistCount](Diaconu/Rational/TwistCount.lean) · [FamilyCounting](Diaconu/Rational/FamilyCounting.lean) · [DensityComparison](Diaconu/Rational/DensityComparison.lean) · [RankZero](Diaconu/Rational/RankZero.lean) · [Unconditional](Diaconu/Rational/Unconditional.lean) · [CorankEstimate](Diaconu/Rational/CorankEstimate.lean) · [Pair](Diaconu/Rational/Pair.lean) |
+| §§4–5 · Counting and the two main theorems | [Counting](Diaconu/Rational/Counting.lean) · [TwistCount](Diaconu/Rational/TwistCount.lean) · [FamilyCounting](Diaconu/Rational/FamilyCounting.lean) · [DensityComparison](Diaconu/Rational/DensityComparison.lean) · [RankZero](Diaconu/Rational/RankZero.lean) · [Unconditional](Diaconu/Rational/Unconditional.lean) · [CorankEstimate](Diaconu/Rational/CorankEstimate.lean) · [Pair (using both Goldfeld densities)](Diaconu/Rational/Pair.lean) |
 | §5 · Finite families and local signs | [FiniteFamily](Diaconu/Rational/FiniteFamily.lean) · [LocalTwists](Diaconu/Rational/LocalTwists.lean) · [SelmerPatterns](Diaconu/Rational/SelmerPatterns.lean) · [DiagonalDensity](Diaconu/Rational/DiagonalDensity.lean) |
 | §6.1 · Densities and product arithmetic | [PeriodicCount](Diaconu/Rational/PeriodicCount.lean) · [SquarefreeDensity](Diaconu/Rational/SquarefreeDensity.lean) · [SignedDensity](Diaconu/Rational/SignedDensity.lean) · [PairDensity](Diaconu/Rational/PairDensity.lean) · [ProductArithmetic](Diaconu/Rational/ProductArithmetic.lean) |
 | §6.2 · Toric periods | [ToricPeriod](Diaconu/Rational/ToricPeriod.lean) · [ToricLocal](Diaconu/Rational/ToricLocal.lean) · [ToricCuspForm](Diaconu/Rational/ToricCuspForm.lean) · [ToricTransfer](Diaconu/Rational/ToricTransfer.lean) · [Toric](Diaconu/Rational/Toric.lean) |
