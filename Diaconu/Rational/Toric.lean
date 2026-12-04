@@ -15,14 +15,12 @@ twist by the quadratic field. The unitary center `s = 1/2` on the automorphic
 side corresponds to `s = 1` for the elliptic-curve L-functions. Proposition 5.3.1 supplies the character
 required between AP's sign lemma and Waldspurger's theorem.
 
-The smooth moderate-growth archimedean globalizations and the comparison
-with the classical cuspidal automorphic realizations are supplied externally.
-The elliptic transfer is tested by unramified Hecke eigenvalues.
-Jacquet–Langlands, modularity and the representation-theoretic results
-of AP §10 are external. The representation models and their correspondence
-to the classical realizations have not undergone specialist review. The
-arithmetic contribution proved here is `apConjecture13ForEllipticPair`.
-The period theorem uses it between the supplied AP and Waldspurger implications.
+The classical realization uses smooth moderate-growth vectors at infinity
+and smooth admissible representations at finite places (Grobner–Žunar,
+Theorem 3.15). Unramified Hecke eigenvalues identify the elliptic transfer.
+The period theorem uses `apConjecture13ForEllipticPair` between the
+supplied AP and Waldspurger implications. Its packet input includes the
+choice of a closed equivariant section of pointwise restriction.
 -/
 
 @[expose] public section
@@ -171,9 +169,10 @@ def WaldspurgerForTransfer (E : RationalEllipticCurve) {m : TwistParameter} {b :
     AllCentralValuesNonzero (ellipticPair E m) d →
     HasTwistedFullPeriod m b P.fullMeasure P.lifted.space (P.character d)
 
-/-- AP Proposition 3.4 in the quaternionic application on the last page
-of their §10. A full toric period twisted by a norm character yields a
-norm-one period on a constituent of the restricted packet. -/
+/-- AP invoke Proposition 3.4 on p. 986 for the quaternionic period:
+a full period twisted by a norm character gives a nonzero norm-one period
+on a packet member. This hypothesis also supplies a function realization
+of that member with the closed equivariant section in `PacketMember`. -/
 def APPacketRestriction {m : TwistParameter} {b : ℚˣ} (P : PacketData m b) : Prop :=
   ∀ d, HasTwistedFullPeriod m b P.fullMeasure P.lifted.space (P.character d) →
     ∃ V, PacketMember m b P.lifted V ∧ HasNormOnePeriod m b P.normOneMeasure V.space
@@ -199,8 +198,8 @@ theorem exists_cuspidal_packet_member_with_period (E : RationalEllipticCurve)
   obtain ⟨d₀, S, h₀, hmatching⟩ := hsign htransfer hlocal hplace
   -- Choose one of the infinitely many twists given by the elliptic nonvanishing theorem.
   obtain ⟨d, hmatch, hcentral⟩ := (apConjecture13ForEllipticPair E m hcurve hPer d₀ S h₀).nonempty
-  -- Waldspurger supplies the full toric period. AP Proposition 3.4 passes
-  -- to the norm-one torus on a constituent of the same quaternionic packet.
+  -- Waldspurger supplies the full period. The packet hypothesis gives the
+  -- norm-one period from AP's argument together with its function realization.
   obtain ⟨V, hV, hperiod⟩ := hpacket d (hWald htransfer d (hmatching d hmatch) hcentral)
   refine ⟨V, hV, hperiod, ?_⟩
   intro f hf

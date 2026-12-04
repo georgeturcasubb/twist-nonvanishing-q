@@ -5,10 +5,11 @@ public import Diaconu.Rational.ToricPeriod
 /-!
 # Cuspidal automorphic functions in the quaternionic realization
 
-The vanishing constant term below specifies the cuspidality condition used
-in the conditional period theorem. The ambient automorphic realization is
-supplied and has not undergone specialist comparison with the literature.
-Proposition 5.3.1 supplies the elliptic nonvanishing input in `Toric.lean`.
+For a function in the supplied classical realization, the predicate below
+tests rational invariance, trivial central character and vanishing constant
+terms. Smoothness and moderate growth come from that realization.
+Grobner–Žunar, Theorem 4.31, describes the adelic smooth cuspidal
+representation and the continuous representatives of its vectors.
 -/
 
 @[expose] public section

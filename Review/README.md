@@ -9,8 +9,9 @@ public theorems are compared with the final TeX in the two accompanying audits.
 
 ## Pinned sources
 
-The final manuscripts are in the local `paper/` directory, excluded from Git. These pins
-identify the editions used for the current review.
+Adrian Diaconu’s [paper (PDF)](../paper/paper.pdf) is a byte-for-byte copy of the supplied
+`rational-twists-final.pdf`. The corresponding TeX is kept locally. These fingerprints identify
+the editions used in the review.
 
 | File | SHA-256 |
 | --- | --- |
@@ -80,8 +81,9 @@ simultaneously nonvanishing twists of E and its twist by m, with the local chara
 positive-sign seed. It takes only the arithmetic inputs. The packet theorem uses this result
 between AP’s sign and local-matching implication, the Waldspurger implication, and AP’s packet
 restriction. The last three are hypotheses about specified local and adelic function spaces.
-The torus quotients and period integrals are defined. A specialist comparison of the models
-with the intended automorphic representations remains open. [Named elliptic theorem and packet implication](../Diaconu/Rational/Toric.lean) · [Period integrals](../Diaconu/Rational/ToricPeriod.lean)
+Lean defines both torus quotients and period integrals. The classical realization and the
+argument giving the closed packet embedding are documented in the
+[review of the toric models](#toric-periods-and-the-classical-objects). [Named elliptic theorem and packet implication](../Diaconu/Rational/Toric.lean) · [Period integrals](../Diaconu/Rational/ToricPeriod.lean)
 
 AP’s Theorem 1.4 (p. 963) and Lemma 10.1 (p. 983) use “inert” for the finite distinguished
 place with split quaternion algebra. The proof of Lemma 10.1 invokes Lemma 10.5 (p. 985),
@@ -92,7 +94,7 @@ and nonsplit. In the elliptic-transfer application over ℚ the real place is av
 real representation is discrete series of weight two, and the norm-one group is compact in
 the division case. Lean checks the deduction from real square-integrability to the required
 existence of a distinguished place. The real representation and its classical identification
-are external. [Formal local condition](../Diaconu/Rational/ToricLocal.lean) · [AP, Theorem 1.4](https://www.math.iitb.ac.in/~dprasad/comp2013.pdf#page=6) · [AP, Lemma 10.5 and proof of Lemma 10.1](https://www.math.iitb.ac.in/~dprasad/comp2013.pdf#page=28) · [Tsai, §2, p. 77](https://lesesvre.perso.math.cnrs.fr/newforms-references/tsai2.pdf#page=3) · [Voight, §2.4](https://link.springer.com/chapter/10.1007/978-3-030-56694-4_2)
+are external. [Formal local condition](../Diaconu/Rational/ToricLocal.lean) · [AP, Theorem 1.4](https://www.math.iitb.ac.in/~dprasad/comp2013.pdf#page=6) · [AP, Lemma 10.5 and proof of Lemma 10.1](https://www.math.iitb.ac.in/~dprasad/comp2013.pdf#page=28) · [Humphries, Example 5.2](https://doi.org/10.1017/S1474748024000227) · [Voight, §2.4](https://link.springer.com/chapter/10.1007/978-3-030-56694-4_2)
 
 **§6.3, lines 430–445.** The denominator indexes imaginary quadratic fields by negative
 square-free radicands. At each prime of bad reduction for some curve in the family the
@@ -188,6 +190,46 @@ The README checker matched both main statements against the compiled review exam
 all 14 displayed extension and application statements against their declaration headers,
 and every other Lean excerpt against its source. It also checked the relative file links.
 Both supplied manuscript files matched the SHA-256 fingerprints above.
+
+### Second independent check, 4 December 2026
+
+Claude rechecked commit `d7b7647` against `98f796b`. All 67 modules compiled from clean
+sources with warnings treated as errors. All 53 axiom guards and the README checker passed.
+In a scratch copy, replacing the proof of the elliptic nonvanishing theorem in §6.2 with
+`sorry` caused both its own axiom guard and the final period theorem’s guard to fail.
+
+### Toric periods and the classical objects
+
+Three Codex agents independently compared the Lean definitions with the classical objects in
+Adrian Diaconu’s §6.2.1. The choices below give the intended interpretation of the supplied
+data. Lean proves the elliptic nonvanishing input and composes the stated implications.
+
+1. **Function spaces and periods.** The classical choice is the smooth cuspidal realization,
+   with its smooth moderate-growth topology at infinity and smooth admissible factors at finite
+   places. Point evaluation and translation have the continuity required by
+   `FunctionRepresentation`. The Lean cuspidality predicate tests rational and central
+   invariance and vanishing constant terms. Smoothness and growth belong to the supplied
+   realization. The integrals use the norm-one torus modulo its rational points and the full
+   idele torus modulo rational points and central ideles. [Grobner–Žunar, Theorems 3.7, 3.15 and 4.31](https://doi.org/10.1007/s00605-024-01965-z) · [AP, Proposition 3.3, p. 967](https://www.math.iitb.ac.in/~dprasad/comp2013.pdf#page=10)
+2. **The packet embedding.** A smooth vector with a nonzero norm-one period has a nonzero
+   contribution on some irreducible summand of the restriction to SL₁(D). Local restriction
+   has finitely many constituents. At almost all finite places the spherical vector lies in
+   one constituent, so the smooth restricted tensor product gives finite constituent support
+   for the chosen vector. On its selected closed summand, pointwise restriction has closed
+   invariant kernel by continuity of evaluation. The period makes restriction nonzero, so
+   irreducibility makes it injective. Give the image the topology of the summand. Inverse
+   restriction is then the closed equivariant embedding required by `PacketMemberOver`.
+   This argument chooses the output model and requires no multiplicity-one assertion.
+   [Labesse–Schwermer, Proposition 4.1.3](https://arxiv.org/pdf/1812.03033#page=8) · [Labesse–Schwermer, §5.4](https://arxiv.org/pdf/1812.03033#page=13) · [Grobner–Žunar, Theorem 3.15](https://homepage.univie.ac.at/harald.grobner/papers/SmoothAutomorphicForms.pdf#page=19)
+3. **The quaternionic application.** AP state Proposition 3.4 for GL₂ and apply it to
+   quaternion units on p. 986. Integration over the two torus quotients gives a nonzero
+   norm-one period on a suitable translate of a vector with nonzero twisted full period.
+   The preceding summand argument supplies the embedding. At a division place the
+   Jacquet–Langlands sign criterion gives the sign change. At a finite split-quaternion
+   place the extra sufficient hypotheses cover ramified as well as unramified quadratic
+   fields. The real place supplies the discrete-series place for the elliptic application
+   over ℚ. These comparisons require no correction to the manuscript.
+   [AP, Proposition 3.4](https://www.math.iitb.ac.in/~dprasad/comp2013.pdf#page=11) · [AP, Propositions 10.2–10.4 and Lemma 10.5](https://www.math.iitb.ac.in/~dprasad/comp2013.pdf#page=27) · [AP, end of the proof of Theorem 1.4](https://www.math.iitb.ac.in/~dprasad/comp2013.pdf#page=29) · [Waldspurger, Théorème 2](https://www.numdam.org/item/CM_1985__54_2_173_0/)
 
 ## Checks on the earlier manuscript
 

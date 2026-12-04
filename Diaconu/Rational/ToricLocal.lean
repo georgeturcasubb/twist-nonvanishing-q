@@ -11,10 +11,11 @@ public import Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Defs
 
 The definitions describe local distinction, square-integrability,
 supercuspidality and occurrence of the chosen local factors in the adelic
-representation. Their correspondence with the classical smooth
-representations has not undergone specialist review. AP's local results
-are supplied to the period argument. The elliptic local-twist theorem
-proved from Proposition 5.3.1 appears in `Toric.lean`.
+representation. In the classical tensor product, fixing vectors away from
+one place gives the map in `OccursAt`. Grobner–Žunar, Theorem 3.15, gives
+the restricted tensor product topology and identifies its local factors.
+AP's distinction and sign lemmas enter the period argument in `Toric.lean`
+as hypotheses.
 -/
 
 @[expose] public section

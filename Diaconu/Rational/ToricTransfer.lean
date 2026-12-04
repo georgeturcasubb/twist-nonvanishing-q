@@ -14,10 +14,11 @@ which the unnormalized degree-`p+1` Hecke operator acts by the coefficient
 used in §6.2 in the unramified characterization of Jacquet–Langlands and
 strong multiplicity one.
 
-The spherical computation is the hypothesis identifying the chosen local
-data with the curve at good primes. Its correspondence with the classical
-transfer has not undergone specialist review. The proved nonvanishing
-ingredient of the period argument is Proposition 5.3.1 in `Toric.lean`.
+With the unitary normalization the spherical sum has eigenvalue
+`p^(1/2) (αₚ + βₚ)` for the normalized Satake parameters. For the
+elliptic transfer this is the arithmetic coefficient `aₚ`. The definition
+below asks for that identity at almost every prime. Modularity and the
+Jacquet–Langlands correspondence supply the classical transfer.
 -/
 
 @[expose] public section

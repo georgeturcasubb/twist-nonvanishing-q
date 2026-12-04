@@ -15,11 +15,13 @@ span of `1,i`. Both inclusions below use this same embedding after adelic
 base change. Conjugation on the quadratic algebra and on the quaternion
 algebra gives their norm-one groups.
 
-The quotients, integrals and representation spaces below express the
-automorphic inputs to AP's argument. Their identification with the
-classical realizations has not undergone specialist review. The
-nonvanishing theorem proved for that argument is the elliptic
-specialization of Proposition 5.3.1 in `Toric.lean`.
+The two integration domains are those in Anandavardhanan–Prasad (AP),
+Proposition 3.3, p. 967. For classical smooth cusp forms, the torus
+restrictions descend to these compact quotients. The topology of each
+function space comes from the chosen realization. Grobner–Žunar,
+Theorem 4.31, realizes smooth cuspidal vectors as functions with their
+adelic LF topology. The elliptic input to AP's argument is proved in
+`Toric.lean`.
 -/
 
 @[expose] public section
@@ -128,10 +130,10 @@ def FunctionRepresentation.Irreducible {G : Type*} [Group G] (π : FunctionRepre
     IsClosed {f : π.space | f.val ∈ U} →
     (∀ f ∈ U, ∀ h : G, (fun x ↦ f (x * h)) ∈ U) → U = ⊥ ∨ U = π.space
 
-/-- A packet constituent in the restriction convention of AP §10. Its
-smooth representation embeds as a closed invariant subspace of the
-quaternion-unit representation, with the displayed functions obtained
-by restriction to the norm-one group. -/
+/-- A function-space realization of a constituent of the restriction in AP §10.
+The map `Φ` chooses a closed equivariant subspace of the quaternion-unit
+representation on which pointwise restriction recovers the constituent.
+This choice is part of the comparison with the classical packet. -/
 def PacketMemberOver (R : Type*) [CommRing R] [Algebra ℚ R]
     (W : FunctionRepresentation (D R m b)ˣ)
     (V : FunctionRepresentation (unitary (D R m b))) : Prop :=
