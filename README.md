@@ -795,8 +795,6 @@ The paper over function fields has a repository of its own,
 
 ## How this was made
 
-The December 2026 revision extends the companion through Corollary 6.5.2. Claude reviewed the initial pull request and rechecked the fixes. Three further reviews compared the toric-period models with their classical sources. [December review](Review/README.md#independent-review-of-the-final-manuscript-update-4-december-2026)
-
 The Lean development was written with OpenAI's GPT, working as a Codex agent with the
 [LeanAutoformalizationSkills](https://github.com/scottnarmstrong/LeanAutoformalizationSkills)
 collection of Scott Armstrong, under the supervision of [George Turcas](https://georgeturcasubb.github.io).
