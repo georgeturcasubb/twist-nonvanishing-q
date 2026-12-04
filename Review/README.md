@@ -38,6 +38,7 @@ contains the two individual rank densities recalled in the final manuscript's Re
 | [Pair](Pair.lean) and [Unconditional](Unconditional.lean) | The two open goals record exactly the hypotheses printed in the manuscript. |
 | [PairRelative](PairRelative.lean) and [UnconditionalRelative](UnconditionalRelative.lean) | Each applies the public proof at the type displayed in the main README. |
 | [PairCheck](PairCheck.lean) | Expands the signed period, the common positive-sign family and the continued central product, and applies Theorem 1.2.2 with the new rank-zero, modularity and sign-balance inputs. |
+| [FamilyCheck](FamilyCheck.lean) | Checks a purely analytic instance of Corollary 5.2.1 and obtains the one-curve exceptional estimates using only the CM or only the abelian converse for the twists of that curve. |
 | [Axioms](Axioms.lean) | Lean reports the kernel axioms used by the named results. The expected lists are enforced by message guards. |
 
 ## Extensions and applications in the final manuscript
@@ -49,7 +50,7 @@ isogenous curves. [Pair proof](../Diaconu/Rational/RankZero.lean) · [Converse](
 
 **§§5.2–5.4, lines 331–389.** A fixed finite family shares one square-free seed. On each
 positive-sign coordinate independently one may use CM, abelian two-division field, or
-rank-zero density one half. On a negative-sign coordinate Proposition 5.4.1 instead
+rank-zero density one half. A geometric branch takes parity for the twists of that curve, its own Smith distribution, and only its applicable converse. The analytic branch takes the density, sign balance and functional equation. On a negative-sign coordinate Proposition 5.4.1 instead
 requires rank-one density one half. The limit is relative to the parameters realizing
 the complete prescribed sign pattern. Prescribed places compare the quotient with
 a square in the actual real or p-adic field, including at the prime two and primes
@@ -74,50 +75,52 @@ geometric elliptic-curve points, locally coboundaries at the real place and ever
 finite prime, modulo global coboundaries. Local coboundaries use points over the
 algebraic closure of the completion. [Density theorem](../Diaconu/Rational/PairDensity.lean) · [Square-free sieve](../Diaconu/Rational/SquarefreeDensity.lean) · [Special cases](../Diaconu/Rational/DiagonalDensity.lean) · [Product arithmetic](../Diaconu/Rational/ProductArithmetic.lean)
 
-**§6.2, lines 418–426.** The proof takes the curve and its twist by the quadratic
-subfield as the two factors. It assumes local distinction everywhere and a
-square-integrable component at one place. At a finite place where the quadratic
-algebra is a field and the quaternion algebra is split, the hypothesis also requires
-odd residue characteristic and supercuspidality. George confirmed that “inert” in
-line 425 is to be read as a field extension here, including a ramified quadratic
-extension. This follows the local condition in Anandavardhanan–Prasad, Lemma 10.5
-(p. 985), used in the proof of their Lemma 10.1. The specialized AP sign lemma gives
-a seed and a finite set of places. Proposition 5.3.1 actually supplies a common
-non-vanishing twist with the required local characters. The specialized Waldspurger
-input yields a nonzero full toric integral. A separate AP restriction input yields
-a constituent with nonzero integral over the adelic norm-one torus modulo its
-rational points. The proof uses each of these implications. The local and global
-function-space realizations, their compatibility, the elliptic
-Jacquet–Langlands transfer and the cited representation-theoretic results are
-external. The transfer hypothesis matches the spherical Hecke eigenvalue with the
-elliptic curve's coefficient at all but finitely many primes. The period predicates use the embedded quadratic algebra,
-quaternion algebra, adelic quotients and integrals.
-[Lean composition](../Diaconu/Rational/Toric.lean) · [Local hypotheses](../Diaconu/Rational/ToricLocal.lean) · [Integrals](../Diaconu/Rational/ToricPeriod.lean) · [Anandavardhanan–Prasad, published §10, pp. 983–986](https://www.math.iitb.ac.in/~dprasad/comp2013.pdf#page=26)
+**§6.2, lines 418–426.** `Toric.apConjecture13ForEllipticPair` supplies infinitely many
+simultaneously nonvanishing twists of E and its twist by m, with the local characters of a common
+positive-sign seed. It takes only the arithmetic inputs. The packet theorem uses this result
+between AP’s sign and local-matching implication, the Waldspurger implication, and AP’s packet
+restriction. The last three are hypotheses about specified local and adelic function spaces.
+The torus quotients and period integrals are defined. A specialist comparison of the models
+with the intended automorphic representations remains open. [Named elliptic theorem and packet implication](../Diaconu/Rational/Toric.lean) · [Period integrals](../Diaconu/Rational/ToricPeriod.lean)
 
-**§6.3, lines 430–445.** The denominator indexes imaginary quadratic fields by their
-unique negative square-free radicands. At each prime dividing a conductor the radicand
-must be a local square. Dirichlet and the square-free sieve give infinitely many such
-radicands and a positive linear count. The sign computation takes as inputs the
-base-change sign product and equality of the local signs at split primes. The proof
-counts simultaneous non-vanishing in both orderings, by absolute radicand and by absolute
-discriminant. For curves of analytic rank one, the height formula and the nonzero derivative
-imply that the specified trace points have infinite order. The Lean trace is a sum of
-Galois conjugates in an actual elliptic-curve group. The caller supplies the Hilbert class
-field, the image of the conductor-one Heegner point under the chosen modular parametrization,
-its descended trace, and the Gross–Zagier height formula. The construction of the
-parametrization and its evaluation are external inputs.
-[Field family](../Diaconu/Rational/HeegnerFamily.lean) · [Density and local signs](../Diaconu/Rational/HeegnerDensity.lean) · [Traces](../Diaconu/Rational/HeegnerPoints.lean)
+AP’s Theorem 1.4 (p. 963) and Lemma 10.1 (p. 983) use “inert” for the finite distinguished
+place with split quaternion algebra. The proof of Lemma 10.1 invokes Lemma 10.5 (p. 985),
+which assumes odd residue characteristic and supercuspidality whenever the quadratic algebra
+is a field. Following George’s 3 December ruling, the formal local condition includes ramified
+quadratic fields. It is stronger at a specified finite place if “inert” means unramified
+and nonsplit. In the elliptic-transfer application over ℚ the real place is available. The split
+real representation is discrete series of weight two, and the norm-one group is compact in
+the division case. Lean checks the deduction from real square-integrability to the required
+existence of a distinguished place. The real representation and its classical identification
+are external. [Formal local condition](../Diaconu/Rational/ToricLocal.lean) · [AP, Theorem 1.4](https://www.math.iitb.ac.in/~dprasad/comp2013.pdf#page=6) · [AP, Lemma 10.5 and proof of Lemma 10.1](https://www.math.iitb.ac.in/~dprasad/comp2013.pdf#page=28) · [Tsai, §2, p. 77](https://lesesvre.perso.math.cnrs.fr/newforms-references/tsai2.pdf#page=3) · [Voight, §2.4](https://link.springer.com/chapter/10.1007/978-3-030-56694-4_2)
+
+**§6.3, lines 430–445.** The denominator indexes imaginary quadratic fields by negative
+square-free radicands. At each prime of bad reduction for some curve in the family the
+radicand must be a local square. Bad reduction is defined on the p-adic minimal model,
+and finiteness of the set of such primes is proved from the original coefficients and
+discriminant. These are precisely the primes dividing the conductor. The argument
+uses their support without requiring the conductor exponents. Dirichlet and the square-free
+sieve give infinitely many admissible radicands and a positive linear count. For each curve,
+the explicit cited sign identity gives root-number product −1 on its own splitting family.
+The common family is contained in each of these, so a curve originally of negative sign
+has a positive twist sign there. The density proof works in absolute radicand and absolute
+discriminant order. [Bad reduction](../Diaconu/Rational/BadReduction.lean) · [Field family](../Diaconu/Rational/HeegnerFamily.lean) · [Sign and density](../Diaconu/Rational/HeegnerDensity.lean)
+
+For part (ii), the caller supplies the Hilbert class field, a point over it, its trace and a
+quadratic height satisfying the Gross–Zagier identity. Lean checks the trace as a sum of Galois
+conjugates and proves that a nonzero height forces infinite order. This theorem applies to any
+such data. Identifying the given point with the image of a conductor-one Heegner point under
+a modular parametrization is external. [Trace and height identity](../Diaconu/Rational/HeegnerPoints.lean)
 
 **§6.4, lines 453–474.** The field is a nontrivial totally real number field given by a
 basis of products of independent square roots. The complete splitting condition uses
-an embedding in the rational p-adic field at each prime dividing twice the conductor.
-The caller supplies the root-number locality property for the conductor and Artin
+an embedding in the rational p-adic field at 2 and at every actual bad prime of the curve.
+The caller supplies the root-number locality property at those places and Artin
 factorization for the number-field Hasse–Weil series. Lean shows that the factors all have
 the same sign. The even degree gives positive base-change sign for every twist, and
 a negative rational sign gives vanishing order at least the degree. Non-vanishing has
 relative density one at the positive rational signs and density one half in the full
-signed family. The sign balance, modularity and Selmer inputs are the one-curve
-inputs described above. [Number-field models and hypotheses](../Diaconu/Rational/MultiquadraticDefinitions.lean) · [Factor calculation](../Diaconu/Rational/MultiquadraticFactors.lean) · [Density theorem](../Diaconu/Rational/Multiquadratic.lean)
+signed family. Sign balance and modularity enter the factor and density arguments. The analytic route has no Selmer premise. [Number-field models and hypotheses](../Diaconu/Rational/MultiquadraticDefinitions.lean) · [Factor calculation](../Diaconu/Rational/MultiquadraticFactors.lean) · [Density theorem](../Diaconu/Rational/Multiquadratic.lean)
 
 **§6.5, lines 478–502.** The base curve is the actual equation `y² = x(x−1)(x+3)`.
 The counting family here consists of **positive** square-free integers. The square-free
@@ -138,19 +141,53 @@ non-tiling numbers is at least 7/24 using Kolyvagin. Rank-one half-density for t
 and the rank-one Gross–Zagier–Kolyvagin implication give exact tiling density 17/24.
 [Curve and triangles](../Diaconu/Rational/TilingCurve.lean) · [Residue density](../Diaconu/Rational/TilingResidueDensity.lean) · [The progression in §6.5.1](../Diaconu/Rational/TilingSeven.lean) · [Corollary 6.5.2](../Diaconu/Rational/TilingNumbers.lean)
 
-## Verification of the final manuscript update
+## Independent review of the final-manuscript update, 4 December 2026
 
-The public library and all six review modules were rebuilt from source with an empty
-project build directory and the pinned dependency cache. The build produced no warnings.
-Lean's kernel replayed the compiled declarations in all 59 public modules. The stock
-all-modules replay crashed during import on this machine, so each module was verified in
-its own process with the `replayFromImports` routine from Lean 4.36.0's `LeanChecker` module.
-The [42 axiom guards](Axioms.lean) passed. An additional check using Lean's
-`collectAxioms` examined all 960 declarations visible from `import Diaconu`, including
-generated declarations. Their transitive dependencies use only `propext`,
-`Classical.choice` and `Quot.sound`, or a subset of those axioms.
-The two `theorem_wanted` declarations occur only in the review library.
-The README check matched both theorem displays, all 14 Lean excerpts and all 36 links.
+Claude reviewed the initial PR revision `98f796b` independently on Linux. All 59 public
+and six review modules compiled from clean project sources with warnings treated as errors.
+All 42 original axiom guards passed. We reproduced the mutation test on that exact commit. Replacing the proofs of
+`sum_Icc_inv_sq_le` and `padic_isSquare_of_modEq_one` with unfinished proofs made 23 guards
+report `sorryAx`, including both main theorems and a headline result from each application.
+A comparison with `ae9cf39` found three generalized helpers in two earlier proof modules,
+covering period realization, counting on a progression and the density lower bound. All six
+existing public theorem signatures in those modules were preserved. The manuscript fingerprints matched the supplied TeX and PDF.
+
+We reran the supplied PARI scripts on 4 December. They reproduce the computations below.
+They check finite samples of the hypotheses quoted in the manuscript.
+
+| Computation | Result |
+| --- | --- |
+| Tiling signs for all 915 positive square-free d ≤ 1500 | The simultaneous-positive classes were exactly 1, 2, 3, 7 and 14 modulo 24. The curve has conductor 24. |
+| Root-number locality for four curves | All 856 signed square-free parameters of absolute value at most 700 on each curve agreed within each local square class. |
+| Heegner sign on six curves | All 2,189 admissible curve–radicand pairs gave sign product −1. |
+| Opposite-sign examples in §1.2.6 | The two displayed curves had opposite signs on all 486 parameters tested. The involution check passed on 366 parameters for each of four curves. |
+| Seed in §5.3.3 | The twist of y² = x³ − x by 41 gave root number +1 and numerical analytic rank 2. |
+
+The statement review identified redundant Selmer hypotheses, unconnected conductor parameters,
+a local-sign package equivalent to the sign identity, and descriptions of Heegner points and
+toric periods that overstated the formal constructions. The revised declarations and their
+literature inputs are described in the section-by-section audit above. A second comparison
+checked each of the analytic, CM and abelian alternatives separately, and checked the use of
+the actual primes of bad reduction in both number-field applications.
+
+## Verification of the reviewed revision
+
+We built the final sources with Lean 4.36.0 using an empty project build directory and the
+pinned Mathlib dependency cache. All 60 public and seven review modules compiled with
+warnings treated as errors. We then replayed every public module in the Lean kernel in a
+separate process. The ordinary `lake build` and `lake build Review` also passed.
+
+All 53 guarded axiom checks passed. A transitive census after `import Diaconu` inspected
+984 project declarations in the full import environment (693 visible from a Lean
+`module` import), including generated declarations. Each used only `propext`,
+`Classical.choice` and `Quot.sound`, or a subset. A comment-stripped scan of the 67
+sources found no `sorry`, `admit`, `axiom`, `native_decide`, `set_option` or `unsafe`.
+The two manuscript-only statements in the review library remain open targets.
+
+The README checker matched both main statements against the compiled review examples,
+all 14 displayed extension and application statements against their declaration headers,
+and every other Lean excerpt against its source. It also checked the relative file links.
+Both supplied manuscript files matched the SHA-256 fingerprints above.
 
 ## Checks on the earlier manuscript
 

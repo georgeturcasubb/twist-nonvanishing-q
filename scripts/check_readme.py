@@ -9,8 +9,8 @@ Three things are checked.
    `example`s in `Review/PairRelative.lean` and `Review/UnconditionalRelative.lean`. Those two
    files are compiled by `lake build Review`, and each `example` is proved by the public theorem
    of the same name. So the README shows the statements that Lean has checked.
-2. Every other Lean block in the README is a run of consecutive lines of a file in
-   `Diaconu/Rational/`.
+2. Further theorem displays give the exact source statement through its proof assignment.
+   Other Lean excerpts are consecutive source lines in `Diaconu/Rational/`.
 3. Every relative link in the README points to an existing file, and a link whose text is a
    Lean name points to a file that declares that name.
 
@@ -55,22 +55,38 @@ def occurs_in(block, lines):
     return any(lines[i:i + n] == block for i in range(len(lines) - n + 1))
 
 
+def matches_source_statement(block, lines):
+    """Match the whole theorem header, including the last line up to the proof assignment."""
+    for i, line in enumerate(lines):
+        if line != block[0] or len(block) < 2:
+            continue
+        last = i + len(block) - 1
+        if last >= len(lines) or lines[i:last] != block[:-1]:
+            continue
+        if lines[last].removesuffix(" by") == block[-1] + " :=":
+            return True
+    return False
+
+
 def main():
     readme = (ROOT / "README.md").read_text(encoding="utf-8")
     sources = {p: p.read_text(encoding="utf-8").split("\n") for p in sorted(LIBRARY.glob("*.lean"))}
     errors = []
-    theorems = excerpts = links = 0
+    theorems = applications = excerpts = links = 0
 
     for block in lean_blocks(readme):
-        head = re.match(r"theorem (\S+)$", block[0])
-        if head:
+        head = re.match(r"theorem ([\w.']+)", block[0])
+        if head and head.group(1) in DISPLAYED:
             name = head.group(1)
-            if name not in DISPLAYED:
-                errors.append(f"theorem `{name}` is displayed but has no review file")
-            elif block[1:] != example_statement(ROOT / DISPLAYED[name]):
+            if block[1:] != example_statement(ROOT / DISPLAYED[name]):
                 errors.append(f"the displayed statement of `{name}` differs from {DISPLAYED[name]}")
             else:
                 theorems += 1
+        elif head:
+            if any(matches_source_statement(block, lines) for lines in sources.values()):
+                applications += 1
+            else:
+                errors.append(f"the statement of `{head.group(1)}` differs from its source")
         elif any(occurs_in(block, lines) for lines in sources.values()):
             excerpts += 1
         else:
@@ -99,7 +115,8 @@ def main():
         for error in errors:
             print("  - " + error)
         return 1
-    print(f"checked {theorems} displayed theorems, {excerpts} excerpts and {links} links")
+    print(f"checked {theorems} main theorems, {applications} application and extension statements, "
+          f"{excerpts} other Lean excerpts and {links} links")
     print("README.md: all Lean excerpts match the sources")
     return 0
 

@@ -20,7 +20,8 @@ example
     (hSign₁ : PositiveRootNumberDensityFor E₁)
     (hSign₂ : PositiveRootNumberDensityFor E₂)
     -- The signed functional equation for each twist, §2.1.2 (modularity).
-    (hFE₁ : TwistFunctionalEquationsFor E₁) (hFE₂ : TwistFunctionalEquationsFor E₂)
+    (hFE₁ : TwistFunctionalEquationsFor E₁)
+    (hFE₂ : TwistFunctionalEquationsFor E₂)
     -- Hypothesis of the theorem: a common twist with both root numbers +1.
     (hCommon : ∃ d₀ : TwistParameter, BothRootNumbersPositive E₁ E₂ d₀) :
     -- Conclusion: in 𝒟⁺⁺(X) the proportion with nonzero product tends to 1,
