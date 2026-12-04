@@ -4,7 +4,14 @@ public import Diaconu.Rational.MultiquadraticDefinitions
 import Diaconu.Rational.RankZero
 import Diaconu.Rational.FunctionalEquation
 
-/-! # The factors of the base-change L-function in Corollary 6.4.1 -/
+/-!
+# The factors of the base-change L-function in Corollary 6.4.1
+
+Lines 463–469 use the splitting hypotheses and CKD locality to equate
+the rational root numbers. Their product is positive because the field
+degree is even. Artin factorization identifies the product of the rational
+factors with the continuation of the base change.
+-/
 
 public section
 
@@ -25,6 +32,7 @@ theorem IsNumberFieldLFunction.unique {W : WeierstrassCurve F} {L L' : ℂ → �
   filter_upwards [hopen.mem_nhds (show (3 : ℂ) ∈ {s : ℂ | 2 < s.re} by norm_num)] with s hs
   exact HasSum.unique (h.2 s hs) (h'.2 s hs)
 
+/-- The order at the central point of a product of entire factors is the sum of their orders. -/
 private theorem analyticOrderAt_finsetProd {ι : Type*} (I : Finset ι) (L : ι → ℂ → ℂ)
     (hL : ∀ i, Differentiable ℂ (L i)) :
     analyticOrderAt (fun s ↦ ∏ i ∈ I, L i s) 1 = ∑ i ∈ I, analyticOrderAt (L i) 1 := by
@@ -36,6 +44,7 @@ private theorem analyticOrderAt_finsetProd {ι : Type*} (I : Finset ι) (L : ι 
     rw [analyticOrderAt_mul ((hL i).analyticAt 1)
       ((Differentiable.fun_finsetProd (fun j (_ : j ∈ I) ↦ hL j)).analyticAt 1), ih]
 
+/-- Multiplication of the arithmetic scale factors under completion. -/
 private theorem prod_scales {ι : Type*} (I : Finset ι) (N : ι → ℕ) (s : ℂ) :
     (∏ i ∈ I, (N i : ℂ) ^ s) = ((∏ i ∈ I, N i : ℕ) : ℂ) ^ s := by
   induction I using Finset.induction_on with
@@ -44,8 +53,8 @@ private theorem prod_scales {ι : Type*} (I : Finset ι) (N : ι → ℕ) (s : �
       Complex.natCast_mul_natCast_cpow, ih]
 
 variable [NumberField.IsTotallyReal F] {E : RationalEllipticCurve}
-  (B : MultiquadraticBasis F) {N : ℕ} (hlocal : RootNumberLocalityFor E N)
-  (hsplit : ∀ p : Nat.Primes, p.val ∣ 2 * N → SplitsInMultiquadraticField F p)
+  (B : MultiquadraticBasis F) (hlocal : RootNumberLocalityFor E)
+  (hsplit : ∀ p : Nat.Primes, (p.val = 2 ∨ HasBadReductionAt E p) → SplitsInMultiquadraticField F p)
 
 include hlocal hsplit
 
@@ -54,6 +63,7 @@ the same sign as the original rational twist. -/
 theorem rootNumber_twistParameterMul_iff (I : Finset (Fin B.n)) (d : TwistParameter) :
     HasPositiveRootNumber (quadraticTwist E (twistParameterMul (B.parameter I) d)) ↔
       HasPositiveRootNumber (quadraticTwist E d) := by
+  -- Total reality and complete splitting supply the embeddings at all the required places.
   let v : NumberField.InfinitePlace F := Classical.choice inferInstance
   apply hlocal
   · exact B.ratio_isSquare (NumberField.InfinitePlace.embedding_of_isReal
@@ -77,6 +87,7 @@ theorem multiquadratic_factor_consequences (hdegree : 1 < Module.finrank ℚ F)
   let J := Finset (Fin B.n)
   let e (i : J) := twistParameterMul (B.parameter i) d
   choose scale L Λ ε hN hL hΛ hformula hε hEq using fun i : J ↦ hFE (e i)
+  -- The regular representation has 2ⁿ characters. Nontriviality makes this number even.
   have hc : Fintype.card J = Module.finrank ℚ F := by
     simp only [J, Fintype.card_finset, Fintype.card_fin, B.degree_eq]
   have evenDegree : Even (Fintype.card J) := by
@@ -84,6 +95,7 @@ theorem multiquadratic_factor_consequences (hdegree : 1 < Module.finrank ℚ F)
     refine ⟨by decide, ?_⟩
     intro hn
     simp only [B.degree_eq, hn, pow_zero, lt_self_iff_false] at hdegree
+  -- All completed rational factors transform with the same sign as the original twist.
   let rationalSign : ℂ := if HasPositiveRootNumber (quadraticTwist E d) then 1 else -1
   have hequal (i : J) : ε i = rationalSign := by
     have hpos := (rootNumber_twistParameterMul_iff B hlocal hsplit i d).symm.trans
@@ -96,6 +108,7 @@ theorem multiquadratic_factor_consequences (hdegree : 1 < Module.finrank ℚ F)
   refine ⟨⟨∏ i, scale i, LF, fun s ↦ ∏ i, Λ i s, prod_pos (fun i _ ↦ hN i), hLF,
     Differentiable.fun_finsetProd (fun i _ ↦ hΛ i), ?_, ?_⟩, ?_, ?_⟩
   · intro s hs
+    -- Multiply the scale and gamma factors to obtain the completion for the base change.
     calc
       _ = ∏ i, ((scale i : ℂ) ^ (s / 2) *
           ((2 * (Real.pi : ℂ)) ^ (-s) * Complex.Gamma s)) * L i s :=
@@ -111,6 +124,7 @@ theorem multiquadratic_factor_consequences (hdegree : 1 < Module.finrank ℚ F)
       · exact evenDegree.neg_one_pow
     rw [hpow, one_mul]
   · intro hminus L' hL'
+    -- Each negative-sign factor vanishes, contributing at least one to the order of the product.
     rw [hL'.unique hLF]
     have hone (i : J) : 1 ≤ analyticOrderAt (L i) 1 := by
       have hz := centralValue_eq_zero_of_negative_sign (hN i) (hL i) (hΛ i) (hformula i)
@@ -119,6 +133,7 @@ theorem multiquadratic_factor_consequences (hdegree : 1 < Module.finrank ℚ F)
     change _ ≤ analyticOrderAt (fun s ↦ ∏ i, L i s) 1
     rw [analyticOrderAt_finsetProd _ _ (fun i ↦ (hL i).1), ← hc]
     simpa only [sum_const, card_univ, nsmul_one] using sum_le_sum (fun i (_ : i ∈ univ) ↦ hone i)
+  -- A product has nonzero central value precisely when every factor has order zero.
   · constructor
     · rintro ⟨L', hL', hn⟩ i
       rw [hL'.unique hLF] at hn

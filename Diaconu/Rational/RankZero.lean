@@ -8,7 +8,7 @@ import Diaconu.Rational.PositiveDensity
 /-!
 # Simultaneous non-vanishing from the rank-zero density
 
-Lemma 4.1.1 subtracts the number of rank-zero twists from the number of
+Lemma 4.1.1 (lines 284–296) subtracts the number of rank-zero twists from the number of
 positive-sign twists. Both have density one half among all signed square-free
 parameters. Theorem 1.2.2 applies the resulting estimate to the two curves.
 -/
@@ -56,6 +56,8 @@ theorem positiveCentralZerosUpTo_eq_filter (E : RationalEllipticCurve) (X : ℝ)
   intro _
   apply and_congr_right
   intro hp
+  -- The positive functional equation supplies one continuation. Uniqueness
+  -- identifies its central value with that of any witness in the zero count.
   obtain ⟨_, L, _, _, hL, _⟩ := hp
   rw [hasAnalyticRank_zero_iff hL, not_not]
   constructor
@@ -76,6 +78,7 @@ theorem tendsto_signExceptions_of_half_densities
     Tendsto (fun X ↦ (((twistsUpTo X).filter (fun d ↦ sign d ∧ ¬ rank d)).card : ℝ) / X)
       atTop (𝓝 0) := by
   let exc := fun X ↦ (twistsUpTo X).filter (fun d ↦ sign d ∧ ¬ rank d)
+  -- Nesting makes the difference of the two counts a count of actual exceptions.
   have hcount (X : ℝ) : ((twistsUpTo X).filter rank).card + (exc X).card =
       ((twistsUpTo X).filter sign).card := by
     have hrank : (((twistsUpTo X).filter sign).filter rank) = (twistsUpTo X).filter rank := by
@@ -91,6 +94,8 @@ theorem tendsto_signExceptions_of_half_densities
     apply hdiff.congr
     intro X
     rw [← sub_div, ← hcount, Nat.cast_add, add_sub_cancel_left]
+  -- There are at most 2X nonzero signed parameters, so relative density zero
+  -- implies the absolute exceptional estimate needed in the pair argument.
   apply squeeze_zero' (g := fun X ↦ ((exc X).card : ℝ) / (twistsUpTo X).card * 2)
   · filter_upwards [eventually_gt_atTop (0 : ℝ)] with X hX using by positivity
   · filter_upwards [eventually_ge_atTop (1 : ℝ)] with X hX
@@ -143,6 +148,8 @@ theorem tendsto_negativeRankExceptions_of_rankOneDensity {E : RationalEllipticCu
       exact_mod_cast Finset.card_filter_add_card_filter_not (s := twistsUpTo X) pos
     rw [← div_self hD, ← sub_div, ← hpart, add_sub_cancel_left]
 
+  -- A positive-sign continuation vanishing at the center cannot have a simple zero.
+  -- If it is nonzero, its analytic order is already zero.
   have hsub (d : TwistParameter) (h1 : HasAnalyticRank (quadraticTwist E d) 1) : ¬ pos d := by
     intro hp
     obtain ⟨_, L, _, _, hL, _⟩ := (show HasPositiveRootNumber _ from hp)
@@ -178,5 +185,31 @@ theorem simultaneousNonvanishingOfRankZeroDensity
     (tendsto_positiveCentralZeros_of_rankZeroDensity h₁ hSign₁ hFE₁)
     (tendsto_positiveCentralZeros_of_rankZeroDensity h₂ hSign₂ hFE₂)
     ⟨1 / (8 * (M : ℝ) * d₀.val.natAbs), by positivity, hcount⟩
+
+/-- Remark 1.2.4 uses the rank-zero instance of the announced one-curve densities. -/
+theorem GoldfeldDensityFor.rankZero {E : RationalEllipticCurve} (h : GoldfeldDensityFor E) :
+    AnalyticRankDensityFor E 0 := h 0
+
+/-- The rank-one instance in Remark 1.2.4 supplies the negative-sign branch
+of Proposition 5.4.1. -/
+theorem GoldfeldDensityFor.rankOne {E : RationalEllipticCurve} (h : GoldfeldDensityFor E) :
+    AnalyticRankDensityFor E 1 := h 1
+
+open Classical in
+/-- Remark 1.2.4 (lines 116–122). Granting the announced densities for all
+curves supplies the rank-zero hypotheses of Theorem 1.2.2 for any pair. -/
+theorem simultaneousNonvanishingOfGoldfeldAnalyticDensity (h : GoldfeldAnalyticDensity)
+    (E₁ E₂ : RationalEllipticCurve)
+    (hPer₁ : RootNumberPeriodicFor E₁) (hPer₂ : RootNumberPeriodicFor E₂)
+    (hSign₁ : PositiveRootNumberDensityFor E₁) (hSign₂ : PositiveRootNumberDensityFor E₂)
+    (hFE₁ : TwistFunctionalEquationsFor E₁) (hFE₂ : TwistFunctionalEquationsFor E₂)
+    (hCommon : ∃ d₀ : TwistParameter, BothRootNumbersPositive E₁ E₂ d₀) :
+    Tendsto (fun X : ℝ ↦
+      let D := positiveSignTwistsUpTo E₁ E₂ X
+      ((D.filter (CentralProductNonzero E₁ E₂)).card : ℝ) / D.card)
+      atTop (𝓝 (1 : ℝ)) ∧
+    Set.Infinite {d : TwistParameter | CentralProductNonzero E₁ E₂ d} :=
+  simultaneousNonvanishingOfRankZeroDensity E₁ E₂ (h E₁).rankZero (h E₂).rankZero
+    hPer₁ hPer₂ hSign₁ hSign₂ hFE₁ hFE₂ hCommon
 
 end Diaconu.Rational

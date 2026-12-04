@@ -6,7 +6,16 @@ public import Mathlib.Analysis.InnerProductSpace.Defs
 public import Mathlib.NumberTheory.Padics.HeightOneSpectrum
 public import Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Defs
 
-/-! # Local representation-theoretic hypotheses in §6.2 -/
+/-!
+# Local representation-theoretic hypotheses in §6.2
+
+The definitions describe local distinction, square-integrability,
+supercuspidality and occurrence of the chosen local factors in the adelic
+representation. Their correspondence with the classical smooth
+representations has not undergone specialist review. AP's local results
+are supplied to the period argument. The elliptic local-twist theorem
+proved from Proposition 5.3.1 appears in `Toric.lean`.
+-/
 
 @[expose] public section
 
@@ -23,6 +32,7 @@ def Completion : RationalPlace → Type
     letI : Fact p.val.Prime := ⟨p.property⟩
     ℚ_[p.val]
 
+/-- Use the field operations of the real or p-adic completion. -/
 instance (v : RationalPlace) : Field (Completion v) := by
   cases v with
   | real => exact (inferInstance : Field ℝ)
@@ -30,6 +40,7 @@ instance (v : RationalPlace) : Field (Completion v) := by
     let _ : Fact p.val.Prime := ⟨p.property⟩
     exact (inferInstance : Field ℚ_[p.val])
 
+/-- Each completion of ℚ has characteristic zero. -/
 instance (v : RationalPlace) : CharZero (Completion v) := by
   cases v with
   | real => exact (inferInstance : CharZero ℝ)
@@ -37,6 +48,7 @@ instance (v : RationalPlace) : CharZero (Completion v) := by
     let _ : Fact p.val.Prime := ⟨p.property⟩
     exact (inferInstance : CharZero ℚ_[p.val])
 
+/-- Give each completion its real or p-adic topology. -/
 instance (v : RationalPlace) : TopologicalSpace (Completion v) := by
   cases v with
   | real => exact (inferInstance : TopologicalSpace ℝ)
@@ -44,16 +56,19 @@ instance (v : RationalPlace) : TopologicalSpace (Completion v) := by
     let _ : Fact p.val.Prime := ⟨p.property⟩
     exact (inferInstance : TopologicalSpace ℚ_[p.val])
 
+/-- The norm-one group of the quaternion algebra over the completion at `v`. -/
 abbrev LocalGroup (m : TwistParameter) (b : ℚˣ) (v : RationalPlace) :=
   unitary (D (Completion v) m b)
 
+/-- A norm-one quaternion inherits its topology from its four coefficients. -/
 instance (m : TwistParameter) (b : ℚˣ) (v : RationalPlace) : TopologicalSpace (LocalGroup m b v) :=
   TopologicalSpace.induced (fun x : LocalGroup m b v ↦ (x.val.re, x.val.imI, x.val.imJ, x.val.imK)) inferInstance
 
+/-- Borel sets on the local norm-one group, for the Haar measure on matrix coefficients. -/
 instance (m : TwistParameter) (b : ℚˣ) (v : RationalPlace) : MeasurableSpace (LocalGroup m b v) :=
   borel _
 
-/-- The subspace of vectors fixed by an open compact subgroup. -/
+/-- The subspace fixed by a subgroup. For admissibility the subgroup is open and compact. -/
 def FunctionRepresentation.fixedSpace {G : Type*} [Group G] (π : FunctionRepresentation G)
     (H : Subgroup G) : Submodule ℂ (G → ℂ) where
   carrier := {f | f ∈ π.space ∧ ∀ h ∈ H, ∀ g, f (g * h) = f g}
@@ -167,6 +182,18 @@ def AdmissibleDiscretePlace {m : TwistParameter} {b : ℚˣ}
     ∀ p : Nat.Primes, v₀ = .finite p → ¬ IsSquare (m.val : Completion v₀) →
       Nonempty (D (Completion v₀) m b ≃ₐ[Completion v₀] Matrix (Fin 2) (Fin 2) (Completion v₀)) →
       Odd p.val ∧ SupercuspidalComponent (π v₀)
+
+/-- A square-integrable component at the real place witnesses AP's discrete-place
+condition. In the classical elliptic transfer this is provided by the weight-two
+discrete series in the split case and by compactness of the norm-one group in
+the Hamiltonian case. The real representation is supplied in the Lean model. -/
+theorem admissibleDiscretePlace_of_real {m : TwistParameter} {b : ℚˣ}
+    {π : ∀ v, FunctionRepresentation (LocalGroup m b v)}
+    {μ : ∀ v, Measure (LocalGroup m b v)}
+    (hreal : SquareIntegrableComponent (π .real) (μ .real)) :
+    AdmissibleDiscretePlace π μ := by
+  -- Real and finite places are different constructors, so the extra finite-place clause is vacuous.
+  exact ⟨.real, hreal, fun _ h ↦ nomatch h⟩
 
 /-- The quadratic idelic character of `d`, characterized by its kernel
 `ℚ× Nm(𝔸_{ℚ(√d)}×)`. -/

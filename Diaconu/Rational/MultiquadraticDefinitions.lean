@@ -1,6 +1,7 @@
 module
 
 public import Diaconu.Rational.SquareClassProduct
+public import Diaconu.Rational.BadReduction
 public import Diaconu.Rational.LocalTwists
 public import Diaconu.Rational.RankZeroDefinitions
 public import Mathlib.NumberTheory.NumberField.InfinitePlace.TotallyRealComplex
@@ -10,7 +11,9 @@ public import Mathlib.NumberTheory.NumberField.InfinitePlace.TotallyRealComplex
 
 A presentation lists independent rational square roots whose square-free
 monomials form a basis of the number field. Each subset of the generators
-indexes the corresponding product of quadratic characters.
+indexes the corresponding product of quadratic characters (lines 463–467).
+The field presentation, root-number locality from CKD and Artin factorization
+are inputs. The local square-class comparison follows from the basis.
 -/
 
 @[expose] public section
@@ -45,6 +48,7 @@ theorem degree_eq : Module.finrank ℚ F = 2 ^ B.n := by
 theorem parameter_isSquare (I : Finset (Fin B.n)) : IsSquare ((B.parameter I).val : F) := by
   obtain ⟨a, ha, heq⟩ : ∃ a : ℤ, a ≠ 0 ∧ a ^ 2 * (B.parameter I).val =
       ∏ i ∈ I, (B.radicand i).val := squarefreeRepresentative_spec _ _
+  -- The basis monomial squares to the product of the radicands; remove its integral square factor.
   have hx : (B.basis I) ^ 2 = (a : F) ^ 2 * ((B.parameter I).val : F) := by
     rw [B.basis_apply, ← Finset.prod_pow]
     simp_rw [B.root_sq]
@@ -63,11 +67,13 @@ theorem ratio_isSquare {K : Type*} [Field K] [CharZero K] (φ : F →+* K)
   let e := twistParameterMul t d
   obtain ⟨a, ha, heq⟩ : ∃ a : ℤ, a ≠ 0 ∧ a ^ 2 * e.val = t.val * d.val :=
     squarefreeRepresentative_spec _ _
+  -- Map a square root of t from the number field into the completion.
   obtain ⟨b, hb⟩ := B.parameter_isSquare I
   have ht : (t.val : K) = φ b * φ b := by simpa only [map_intCast, map_mul] using congrArg φ hb
   have ha' : (a : K) ≠ 0 := by exact_mod_cast ha
   have hd' : (d.val : K) ≠ 0 := by exact_mod_cast d.property.1
   have heq' : (a : K) ^ 2 * (e.val : K) = (t.val : K) * (d.val : K) := by exact_mod_cast heq
+  -- Dividing this root by a recovers a square root of the ratio of twist parameters.
   rw [ht] at heq'
   refine ⟨φ b / (a : K), ?_⟩
   change (e.val : K) / d.val = _
@@ -82,12 +88,13 @@ def SplitsInMultiquadraticField (F : Type*) [Field F] (p : Nat.Primes) : Prop :=
   letI : Fact p.val.Prime := ⟨p.property⟩
   Nonempty (F →+* ℚ_[p.val])
 
-/-- The local description from Remark 5.3.2 (CKD). For the conductor `N`,
-the root number is determined by the square class at infinity and at the
-primes dividing `2N`. -/
-def RootNumberLocalityFor (E : RationalEllipticCurve) (N : ℕ) : Prop :=
+/-- Cowland Kellock–Dokchitser, proof of Theorem 2.13(i), as used in Remark
+5.3.2 and line 469. The root number depends only on the square classes at
+infinity, at two and at primes of bad reduction of this particular curve.
+These finite primes are exactly those dividing twice its conductor. -/
+def RootNumberLocalityFor (E : RationalEllipticCurve) : Prop :=
   ∀ d e : TwistParameter, IsSquare ((d.val : ℝ) / e.val) →
-    (∀ p : Nat.Primes, p.val ∣ 2 * N →
+    (∀ p : Nat.Primes, (p.val = 2 ∨ HasBadReductionAt E p) →
       (RationalPlace.finite p).IsSquareAt ((d.val : ℚ) / e.val)) →
     (HasPositiveRootNumber (quadraticTwist E d) ↔ HasPositiveRootNumber (quadraticTwist E e))
 

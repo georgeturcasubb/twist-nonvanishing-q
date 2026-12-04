@@ -7,9 +7,9 @@ import Mathlib.Algebra.Ring.Int.Units
 /-!
 # Non-vanishing for almost all imaginary quadratic auxiliary fields
 
-Corollary 6.3.1(i), relative to the arithmetic inputs. The local sign formula
-is given on the pair of places above each split prime. Equal local signs cancel,
-so a base curve with negative sign has positive twist sign throughout the family.
+Corollary 6.3.1(i), relative to the arithmetic inputs. The cited sign identity
+for a curve whose bad primes split implies positive twist sign throughout
+the family when the original curve has negative sign.
 -/
 
 @[expose] public section
@@ -24,26 +24,29 @@ the two possibilities. Modularity supplies a signed equation. -/
 noncomputable def rootSignUnit (W : WeierstrassCurve ℚ) : ℤˣ :=
   if HasPositiveRootNumber W then 1 else -1
 
-/-- Inputs of the local sign computation at line 440 of the manuscript.
-The factorization of the base-change L-function gives the product on the
-left. The unique complex place contributes minus one and good finite places
-contribute one. The remaining places come in split pairs with equal signs
-(Cowland Kellock–Dokchitser, Lemma 2.8). -/
-structure QuadraticBaseChangeSignData (E : RationalEllipticCurve) (bad : Finset Nat.Primes) where
-  localSign : TwistParameter → Nat.Primes → Bool → ℤˣ
-  product_eq : ∀ d, IsHeegnerParameter bad d →
-    rootSignUnit E.val * rootSignUnit (quadraticTwist E d) =
-      -(∏ p ∈ bad, localSign d p false * localSign d p true)
-  split_eq : ∀ d, IsHeegnerParameter bad d → ∀ p ∈ bad, localSign d p false = localSign d p true
+/-- The arithmetic sign input in line 440 of Corollary 6.3.1(i). The bad primes
+of this curve split, so the two signs above each of them agree (Cowland
+Kellock–Dokchitser, Lemma 2.8). Good finite places contribute one and the
+complex place contributes minus one. The base-change factorization therefore
+gives the following identity for the two rational signs. -/
+def HeegnerSignFor (E : RationalEllipticCurve) : Prop :=
+  ∀ d : TwistParameter, IsHeegnerParameter (badReductionPrimes E) d →
+    rootSignUnit E.val * rootSignUnit (quadraticTwist E d) = -1
 
-theorem positiveRootNumber_of_heegnerParameter {E : RationalEllipticCurve} {bad : Finset Nat.Primes}
-    (hneg : ¬ HasPositiveRootNumber E.val) (data : QuadraticBaseChangeSignData E bad)
-    {d : TwistParameter} (hd : IsHeegnerParameter bad d) :
+/-- On the splitting family of a negative-sign curve, its quadratic twist has positive sign. -/
+theorem positiveRootNumber_of_heegnerParameter {E : RationalEllipticCurve}
+    (hneg : ¬ HasPositiveRootNumber E.val) (signs : HeegnerSignFor E)
+    {d : TwistParameter} (hd : IsHeegnerParameter (badReductionPrimes E) d) :
     HasPositiveRootNumber (quadraticTwist E d) := by
-  have heq := data.product_eq d hd
-  rw [Finset.prod_eq_one (fun p hp ↦ by rw [data.split_eq d hd p hp, Int.units_mul_self])] at heq
+  have heq := signs d hd
   by_contra ht
   simp [rootSignUnit, hneg, ht] at heq
+
+/-- A field that splits all bad primes of a family satisfies each curve's splitting condition. -/
+theorem IsHeegnerParameter.of_family {ι : Type*} [Fintype ι] {E : ι → RationalEllipticCurve}
+    {d : TwistParameter} (hd : IsHeegnerParameter (familyBadReductionPrimes E) d) (i : ι) :
+    IsHeegnerParameter (badReductionPrimes (E i)) d :=
+  ⟨hd.1, fun p hp ↦ hd.2 p (mem_familyBadReductionPrimes.mpr ⟨i, mem_badReductionPrimes.mp hp⟩)⟩
 
 /-- The two orderings in Corollary 6.3.1(i). -/
 inductive QuadraticFieldOrdering
@@ -59,25 +62,26 @@ noncomputable def heegnerFieldsUpTo (bad : Finset Nat.Primes) (ordering : Quadra
 
 /-- The same count of single-curve exceptions controls both orderings. -/
 theorem heegnerDensity_of_nonvanishing {ι : Type*} [Fintype ι] (E : ι → RationalEllipticCurve)
-    (bad : Finset Nat.Primes) (hneg : ∀ i, ¬ HasPositiveRootNumber (E i).val)
-    (signs : ∀ i, QuadraticBaseChangeSignData (E i) bad)
-    (hcurve : ∀ i, PositiveTwistAlternative (E i)) (hs : ∀ i, PositiveRootNumberDensityFor (E i))
-    (hFE : ∀ i, TwistFunctionalEquationsFor (E i)) {corank} (selmer : SelmerInputs corank)
+    (hneg : ∀ i, ¬ HasPositiveRootNumber (E i).val) (signs : ∀ i, HeegnerSignFor (E i))
+    {corank} (hcurve : ∀ i, PositiveTwistAlternativeWith corank (E i))
     (good : TwistParameter → Prop)
-    (hgood : ∀ d, IsHeegnerParameter bad d → AllCentralValuesNonzero E d → good d)
+    (hgood : ∀ d, IsHeegnerParameter (familyBadReductionPrimes E) d → AllCentralValuesNonzero E d → good d)
     (ordering : QuadraticFieldOrdering) :
-    Tendsto (fun X ↦ let D := heegnerFieldsUpTo bad ordering X
+    Tendsto (fun X ↦ let D := heegnerFieldsUpTo (familyBadReductionPrimes E) ordering X
       ((D.filter good).card : ℝ) / D.card) atTop (𝓝 1) := by
+  -- For either ordering, the family has at least cX members for some positive c.
+  let bad := familyBadReductionPrimes E
   let D := heegnerFieldsUpTo bad ordering
   have hpos : ∃ c : ℝ, 0 < c ∧ ∀ᶠ X : ℝ in atTop, c * X ≤ ((D X).card : ℝ) := by
     cases ordering with
     | radicand => exact exists_pos_eventually_le_heegnerParameters bad
     | discriminant => exact exists_pos_eventually_le_heegnerDiscriminants bad
   apply relativeDensityOne_of_fewExceptions D good hpos
+  -- Within this family, failure of a central value lies in a single-curve exceptional set.
   let Z := fun i X ↦ (twistsUpTo X).filter (fun d ↦
     HasPositiveRootNumber (quadraticTwist (E i) d) ∧ ¬ HasAnalyticRank (quadraticTwist (E i) d) 0)
   have hZ (i : ι) : Tendsto (fun X ↦ ((Z i X).card : ℝ) / X) atTop (𝓝 0) :=
-    tendsto_positiveRankExceptions_of_alternatives (hcurve i) (hs i) (hFE i) selmer
+    tendsto_positiveRankExceptions_of_alternatives (hcurve i)
   apply squeeze_zero' (g := fun X ↦ ((Finset.univ.biUnion fun i ↦ Z i X).card : ℝ) / X)
   · filter_upwards [eventually_gt_atTop (0 : ℝ)] with X hX using by positivity
   · filter_upwards [eventually_gt_atTop (0 : ℝ)] with X hX
@@ -89,32 +93,31 @@ theorem heegnerDensity_of_nonvanishing {ι : Type*} [Fintype ι] (E : ι → Rat
       cases ordering with
       | radicand => exact hd
       | discriminant => exact (Finset.mem_filter.mp hd).1
+    -- A field in the family splits every bad prime of Eᵢ. The cited identity then fixes its twist sign.
     obtain ⟨hdD, hsplit⟩ := Finset.mem_filter.mp hmem
     by_contra hnone
     apply hbad (hgood d hsplit (fun i ↦ ?_))
-    have hsign := positiveRootNumber_of_heegnerParameter (hneg i) (signs i) hsplit
-    obtain ⟨_, L, _, _, hL, _⟩ := hsign
-    refine ⟨L, hL, (hasAnalyticRank_zero_iff hL).mp ?_⟩
+    have hsign := positiveRootNumber_of_heegnerParameter (hneg i) (signs i) (hsplit.of_family i)
+    apply (hasAnalyticRank_zero_iff_exists_central_nonzero _).mp
     by_contra h
     exact hnone (Finset.mem_biUnion.mpr ⟨i, Finset.mem_univ _, Finset.mem_filter.mpr
-      ⟨hdD, positiveRootNumber_of_heegnerParameter (hneg i) (signs i) hsplit, h⟩⟩)
+      ⟨hdD, hsign, h⟩⟩)
+  -- Summing finitely many o(X) bounds still gives o(X).
   · exact tendsto_card_biUnion_div Z hZ
 
 /-- **Corollary 6.3.1(i)** in the negative square-free parametrization,
 relative to the signed base-change and single-curve inputs. The finite set
 `bad` consists of the prime divisors of the product of the conductors. -/
 theorem heegnerTwistNonvanishing {ι : Type*} [Fintype ι] (E : ι → RationalEllipticCurve)
-    (N : ι → ℕ) (hneg : ∀ i, ¬ HasPositiveRootNumber (E i).val)
-    (signs : ∀ i, QuadraticBaseChangeSignData (E i) (primeDivisors (∏ j, N j)))
-    (hcurve : ∀ i, PositiveTwistAlternative (E i)) (hs : ∀ i, PositiveRootNumberDensityFor (E i))
-    (hFE : ∀ i, TwistFunctionalEquationsFor (E i)) {corank} (selmer : SelmerInputs corank) :
-    let bad := primeDivisors (∏ i, N i)
+    (hneg : ∀ i, ¬ HasPositiveRootNumber (E i).val) (signs : ∀ i, HeegnerSignFor (E i))
+    {corank} (hcurve : ∀ i, PositiveTwistAlternativeWith corank (E i)) :
+    let bad := familyBadReductionPrimes E
     Set.Infinite {d : TwistParameter | IsHeegnerParameter bad d} ∧
     ∀ ordering : QuadraticFieldOrdering,
       Tendsto (fun X ↦ let D := heegnerFieldsUpTo bad ordering X
         ((D.filter (AllCentralValuesNonzero E)).card : ℝ) / D.card) atTop (𝓝 1) := by
-  let bad := primeDivisors (∏ i, N i)
-  have h := heegnerDensity_of_nonvanishing E bad hneg signs hcurve hs hFE selmer
+  let bad := familyBadReductionPrimes E
+  have h := heegnerDensity_of_nonvanishing E hneg signs hcurve
     (AllCentralValuesNonzero E) (fun _ _ h ↦ h)
   refine ⟨?_, h⟩
   apply infinite_of_relativeDensityOne (heegnerParametersUpTo bad) (AllCentralValuesNonzero E)

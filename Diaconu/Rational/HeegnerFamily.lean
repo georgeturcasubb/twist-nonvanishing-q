@@ -1,5 +1,6 @@
 module
 
+public import Diaconu.Rational.BadReduction
 public import Diaconu.Rational.LocalTwists
 public import Diaconu.Rational.FamilyProgression
 public import Diaconu.Rational.FamilyCounting
@@ -8,8 +9,11 @@ import Mathlib.NumberTheory.LSeries.PrimesInAP
 /-!
 # Imaginary quadratic fields satisfying the Heegner splitting condition
 
-Corollary 6.3.1 indexes the fields by their unique negative square-free radicands.
-A rational prime splits precisely when the radicand is a square in its completion.
+Lines 430–442 of Corollary 6.3.1 index the fields by their unique negative
+square-free radicands. A prime splits precisely when the radicand is a square
+in its completion. Dirichlet supplies a seed and the progression sieve gives
+a linear lower bound in both orderings. These counts are independent of
+root numbers and L-functions.
 -/
 
 @[expose] public section
@@ -20,9 +24,6 @@ open Filter
 open scoped Topology
 open Classical
 
-/-- The primes dividing a conductor or a product of conductors. -/
-def primeDivisors (N : ℕ) : Finset Nat.Primes := N.primeFactors.subtype Nat.Prime
-
 /-- A negative square-free radicand for which each prime in `bad` splits. -/
 def IsHeegnerParameter (bad : Finset Nat.Primes) (d : TwistParameter) : Prop :=
   d.val < 0 ∧ ∀ p ∈ bad, (RationalPlace.finite p).IsSquareAt (d.val : ℚ)
@@ -31,6 +32,7 @@ def IsHeegnerParameter (bad : Finset Nat.Primes) (d : TwistParameter) : Prop :=
 imaginary quadratic radicand locally square at each prescribed finite place. -/
 theorem exists_heegnerParameter (bad : Finset Nat.Primes) :
     ∃ d : TwistParameter, IsHeegnerParameter bad d := by
+  -- At two, impose congruence modulo eight. At odd primes, reduction modulo p suffices.
   let k := fun p : Nat.Primes ↦ if p.val = 2 then 8 else p.val
   let M := ∏ p ∈ bad, k p
   have hM : 0 < M := by
@@ -39,6 +41,7 @@ theorem exists_heegnerParameter (bad : Finset Nat.Primes) :
     split
     · decide
     · exact p.property.pos
+  -- A prime in the negative-one class gives an imaginary radicand in the one class.
   obtain ⟨q, hq, hp, hcong⟩ := Nat.forall_exists_prime_gt_and_zmodEq 0 (a := -1) hM.ne' ⟨-1, 0, by ring⟩
   have hneg : -(q : ℤ) < 0 := neg_lt_zero.mpr (Int.natCast_pos.mpr hq)
   let d : TwistParameter := ⟨-(q : ℤ), hneg.ne, by
@@ -49,6 +52,7 @@ theorem exists_heegnerParameter (bad : Finset Nat.Primes) :
   let _ : Fact p.val.Prime := ⟨p.property⟩
   change IsSquare ((-(q : ℤ) : ℚ) : ℚ_[p.val])
   push_cast
+  -- Each local modulus divides M, so the local square criterion applies to −q.
   have hkp : (k p : ℤ) ∣ (M : ℤ) := by exact_mod_cast Finset.dvd_prod_of_mem k hpb
   have hqmod := (hcong.neg.of_dvd hkp)
   have hloc := padic_isSquare_of_modEq_one (m := -(q : ℤ)) p.property (by
@@ -74,6 +78,7 @@ about the curves. The square-free sieve is applied at the Dirichlet seed. -/
 theorem exists_pos_eventually_le_heegnerParameters (bad : Finset Nat.Primes) :
     ∃ c : ℝ, 0 < c ∧ ∀ᶠ X : ℝ in atTop, c * X ≤ ((heegnerParametersUpTo bad X).card : ℝ) := by
   obtain ⟨d₀, hneg, hsplit⟩ := exists_heegnerParameter bad
+  -- The local modulus preserves the square class of the chosen radicand.
   let S := bad.image RationalPlace.finite
   obtain ⟨K, hK, hm⟩ := exists_modulus_agreeAtPlaces S
   have hL (m : ℕ) (hmpos : 0 < m) (hmod : m ≡ 1 [MOD K]) (d : TwistParameter)
@@ -88,6 +93,7 @@ theorem exists_pos_eventually_le_heegnerParameters (bad : Finset Nat.Primes) :
     change IsSquare ((d.val : ℚ) : ℚ_[p.val])
     rw [Rat.cast_div] at hq
     simpa only [div_mul_cancel₀ _ hdz] using hq.mul h₀
+  -- The square-free multiplier sieve counts these radicands with no sign constraint on curves.
   have hh := exists_pos_eventually_le_periodicFamily_of_multiplier
     (ι := Unit) (fun _ _ ↦ True) (fun _ ↦ ⟨1, Nat.zero_lt_one, fun _ _ _ _ ↦ Iff.rfl⟩)
     (fun _ ↦ trivial) hK (IsHeegnerParameter bad) hL
@@ -99,6 +105,7 @@ theorem heegnerParameters_subset_byDiscriminant (bad : Finset Nat.Primes) (X : �
     heegnerParametersUpTo bad (X / 4) ⊆ heegnerParametersByDiscriminant bad X := by
   intro d hd
   obtain ⟨hd,hs⟩ := Finset.mem_filter.mp hd
+  -- Both possibilities for the discriminant are at most four times the radicand height.
   have hbound := mem_twistsUpTo.mp hd
   have hle : |(d.val : ℝ)| ≤ X := by linarith only [hbound, abs_nonneg (d.val : ℝ)]
   apply Finset.mem_filter.mpr
@@ -114,6 +121,7 @@ theorem exists_pos_eventually_le_heegnerDiscriminants (bad : Finset Nat.Primes) 
       c * X ≤ ((heegnerParametersByDiscriminant bad X).card : ℝ) := by
   obtain ⟨c, hc, hcount⟩ := exists_pos_eventually_le_heegnerParameters bad
   refine ⟨c / 4, by positivity, ?_⟩
+  -- Evaluate the radicand lower bound at X / 4 and compare the two cutoffs.
   have hlim : Tendsto (fun X : ℝ ↦ X / 4) atTop atTop := tendsto_id.atTop_div_const (by norm_num)
   filter_upwards [hlim.eventually hcount] with X hb
   calc

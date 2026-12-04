@@ -8,7 +8,9 @@ import Diaconu.Rational.FamilyProgression
 /-!
 # Rational twists over a multiquadratic field (Corollary 6.4.1)
 
-Every character factor has the same rational root number. The field degree
+In lines 469–473 every character factor has the same rational root number
+by CKD locality. Artin factorization identifies their product with the
+base-change L-function. The field degree
 is even. At a positive rational twist, the exceptions for each character
 are pulled back along multiplication by its square class. The finite union
 still has size `o(X)`.
@@ -26,12 +28,14 @@ single curve with balanced root numbers have an eventual linear lower bound. -/
 private theorem positive_signs_linear {E : RationalEllipticCurve} (hs : PositiveRootNumberDensityFor E) :
     ∃ c : ℝ, 0 < c ∧ ∀ᶠ X : ℝ in atTop, c * X ≤
       (((twistsUpTo X).filter (fun d ↦ HasPositiveRootNumber (quadraticTwist E d))).card : ℝ) := by
+  -- Apply the square-free sieve to the whole family, using the parameter one as seed.
   let d₁ : TwistParameter := ⟨1, one_ne_zero, squarefree_one⟩
   have hall := exists_pos_eventually_le_periodicFamily (P := fun (_ : Unit) (_ : TwistParameter) ↦ True)
     (fun _ ↦ ⟨1, Nat.zero_lt_one, fun _ _ _ _ ↦ Iff.rfl⟩) (d₀ := d₁) (fun _ ↦ trivial)
   simp only [forall_const, filter_true] at hall
   obtain ⟨c, hc, hcount⟩ := hall
   refine ⟨(1 / 4) * c, by positivity, ?_⟩
+  -- A proportion tending to one half eventually exceeds one quarter.
   filter_upwards [hcount, hs.eventually (lt_mem_nhds (by norm_num : (1 / 4 : ℝ) < 1 / 2)),
     eventually_gt_atTop (0 : ℝ)] with X hX hr hX'
   have hD := (mul_pos hc hX').trans_le hX
@@ -43,15 +47,15 @@ private theorem positive_signs_linear {E : RationalEllipticCurve} (hs : Positive
 splitting the primes above `2N`, every rational twist has positive sign, a
 negative rational sign forces order at least the degree, and non-vanishing
 has relative density one on positive rational signs and absolute density
-one half. Modularity, sign balance and locality, the cited Selmer results,
-and Artin factorization are explicit inputs. -/
+one half. The hypotheses specify the one-curve argument, modularity, sign balance,
+root-number locality and Artin factorization. -/
 theorem rationalTwistsOverMultiquadratic (E : RationalEllipticCurve)
     (F : Type*) [Field F] [NumberField F] [NumberField.IsTotallyReal F]
     (B : MultiquadraticBasis F) (hdegree : 1 < Module.finrank ℚ F)
-    {N : ℕ} (hlocal : RootNumberLocalityFor E N)
-    (hsplit : ∀ p : Nat.Primes, p.val ∣ 2 * N → SplitsInMultiquadraticField F p)
-    (hcurve : PositiveTwistAlternative E) (hs : PositiveRootNumberDensityFor E)
-    (hFE : TwistFunctionalEquationsFor E) {corank} (selmer : SelmerInputs corank)
+    (hlocal : RootNumberLocalityFor E)
+    (hsplit : ∀ p : Nat.Primes, (p.val = 2 ∨ HasBadReductionAt E p) → SplitsInMultiquadraticField F p)
+    {corank} (hcurve : PositiveTwistAlternativeWith corank E) (hs : PositiveRootNumberDensityFor E)
+    (hFE : TwistFunctionalEquationsFor E)
     (artin : MultiquadraticArtinFactorization E B) :
     (∀ d, HasPositiveRootNumberOver ((quadraticTwist E d).baseChange F)) ∧
     (∀ d, ¬ HasPositiveRootNumber (quadraticTwist E d) → ∀ L : ℂ → ℂ,
@@ -67,15 +71,17 @@ theorem rationalTwistsOverMultiquadratic (E : RationalEllipticCurve)
   let P := fun X ↦ (twistsUpTo X).filter pos
   let good := BaseChangeCentralNonzero E F
   let bad := fun d ↦ pos d ∧ ¬ HasAnalyticRank (quadraticTwist E d) 0
+  -- Pull the single-curve exceptional set back along each of the finitely many character twists.
   let Z := fun (i : Finset (Fin B.n)) X ↦
     (twistsUpTo X).filter (fun d ↦ bad (twistParameterMul (B.parameter i) d))
   have hr : Tendsto (fun X ↦ (((twistsUpTo X).filter bad).card : ℝ) / X) atTop (𝓝 0) := by
-    exact tendsto_positiveRankExceptions_of_alternatives hcurve hs hFE selmer
+    exact tendsto_positiveRankExceptions_of_alternatives hcurve
   have hZ (i : Finset (Fin B.n)) : Tendsto (fun X ↦ ((Z i X).card : ℝ) / X) atTop (𝓝 0) := by
     convert tendsto_exceptional_pullback (B.parameter i) bad (by
       convert hr using 1
       congr! 5) using 1
     congr! 5
+  -- Failure of nonvanishing at a positive-sign parameter forces one of these exceptions.
   have hsub (X : ℝ) : (P X).filter (fun d ↦ ¬good d) ⊆ univ.biUnion (fun i ↦ Z i X) := by
     intro d hd
     obtain ⟨hP, hbad⟩ := mem_filter.mp hd
@@ -89,6 +95,7 @@ theorem rationalTwistsOverMultiquadratic (E : RationalEllipticCurve)
     · filter_upwards [eventually_gt_atTop (0 : ℝ)] with X hX
       exact div_le_div_of_nonneg_right (Nat.cast_le.mpr (card_le_card (hsub X))) hX.le
     · exact tendsto_card_biUnion_div Z hZ
+  -- A linear lower bound for the positive signs turns the o(X) exception bound into density one.
   have hg := relativeDensityOne_of_fewExceptions P good (positive_signs_linear hs) hbad
   refine ⟨hg, ?_⟩
   have h := hg.mul hs
@@ -97,6 +104,7 @@ theorem rationalTwistsOverMultiquadratic (E : RationalEllipticCurve)
   obtain ⟨c, hc, hlower⟩ := positive_signs_linear hs
   filter_upwards [hlower, eventually_gt_atTop (0 : ℝ)] with X hX hX'
   have hn : (0 : ℝ) < (P X).card := (mul_pos hc hX').trans_le hX
+  -- Nonzero base-change value forces a positive rational sign, so these count all the good twists.
   have hfilter : (P X).filter good = (twistsUpTo X).filter good := by
     ext d
     simp only [P, mem_filter, and_assoc]

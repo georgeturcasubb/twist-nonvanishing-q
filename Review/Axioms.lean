@@ -353,3 +353,82 @@ info: 'Diaconu.Rational.tilingNumberDensity' depends on axioms:
 -/
 #guard_msgs (whitespace := lax) in
 #print axioms tilingNumberDensity
+
+/-! ## Statements checked during the independent review of the revised manuscript -/
+
+/--
+info: 'Diaconu.Rational.Toric.apConjecture13ForEllipticPair' depends on axioms:
+[propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs (whitespace := lax) in
+#print axioms Toric.apConjecture13ForEllipticPair
+
+/--
+info: 'Diaconu.Rational.finiteFamilyNonvanishing' depends on axioms:
+[propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs (whitespace := lax) in
+#print axioms finiteFamilyNonvanishing
+
+/--
+info: 'Diaconu.Rational.exists_heegnerParameter' depends on axioms:
+[propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs (whitespace := lax) in
+#print axioms exists_heegnerParameter
+
+/--
+info: 'Diaconu.Rational.positiveRootNumber_of_heegnerParameter' depends on axioms:
+[propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs (whitespace := lax) in
+#print axioms positiveRootNumber_of_heegnerParameter
+
+/--
+info: 'Diaconu.Rational.multiquadratic_factor_consequences' depends on axioms:
+[propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs (whitespace := lax) in
+#print axioms multiquadratic_factor_consequences
+
+/--
+info: 'Diaconu.Rational.rootNumber_twistParameterMul_iff' depends on axioms:
+[propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs (whitespace := lax) in
+#print axioms rootNumber_twistParameterMul_iff
+
+/--
+info: 'Diaconu.Rational.tendsto_diagonal_positiveSign_density' depends on axioms:
+[propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs (whitespace := lax) in
+#print axioms tendsto_diagonal_positiveSign_density
+
+/--
+info: 'Diaconu.Rational.tendsto_centralProduct_density_zero_of_no_common_twist' depends on axioms:
+[propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs (whitespace := lax) in
+#print axioms tendsto_centralProduct_density_zero_of_no_common_twist
+
+/--
+info: 'Diaconu.Rational.finite_badReduction' depends on axioms:
+[propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs (whitespace := lax) in
+#print axioms finite_badReduction
+
+/--
+info: 'Diaconu.Rational.Toric.admissibleDiscretePlace_of_real' depends on axioms:
+[propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs (whitespace := lax) in
+#print axioms Toric.admissibleDiscretePlace_of_real
+
+/--
+info: 'Diaconu.Rational.simultaneousNonvanishingOfGoldfeldAnalyticDensity' depends on axioms:
+[propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs (whitespace := lax) in
+#print axioms simultaneousNonvanishingOfGoldfeldAnalyticDensity

@@ -9,11 +9,11 @@ public import Mathlib.FieldTheory.Galois.Abelian
 /-!
 # Heegner traces and the Gross–Zagier implication
 
-For Corollary 6.3.1(ii) the parametrization's image point and the Gross–Zagier
-height formula are supplied. The field, the automorphism sum, descent of the
-trace to the quadratic field, and the conclusion all use concrete field and
-elliptic-curve point types. The modular parametrization and its evaluation
-on a conductor-one Heegner point are external to this library.
+Lines 434 and 444 of Corollary 6.3.1(ii) apply the Gross–Zagier height
+identity to the trace of a conductor-one Heegner point under a modular
+parametrization. The Lean implication applies to any point over the Hilbert
+class field whose Galois trace satisfies that identity. The modular origin
+of the point is an external identification in the manuscript application.
 -/
 
 @[expose] public section
@@ -31,6 +31,7 @@ noncomputable local instance (priority := high) {F : Type*} [Field F] : Decidabl
 noncomputable def radicandField (d : TwistParameter) : IntermediateField ℚ ℂ :=
   IntermediateField.adjoin ℚ { (d.val : ℂ) ^ ((2 : ℂ)⁻¹) }
 
+/-- Adjoining the complex square root of an integer gives a finite extension of ℚ. -/
 instance (d : TwistParameter) : NumberField (radicandField d) where
   to_charZero := inferInstance
   to_finiteDimensional := by
@@ -60,13 +61,15 @@ noncomputable def pointConjugateSum (E : RationalEllipticCurve) {K : Intermediat
     (E.val.toAffine.baseChange H.field).Point :=
   ∑ σ : H.field ≃ₐ[K] H.field, Affine.Point.map (W' := E.val.toAffine) σ.toAlgHom P
 
-/-- A parametrization image over the Hilbert class field and its trace over
-the quadratic field. The equality is in the point group over the larger field. -/
+/-- A point over the Hilbert class field and its trace over the quadratic field.
+The intended point in Corollary 6.3.1(ii) is the modular image of a conductor-one
+Heegner point. The Lean data require the orbit-sum equality. The Gross–Zagier
+identity used for infinite order is supplied separately in `GrossZagierTrace`. -/
 structure TracePointData (E : RationalEllipticCurve) {K : IntermediateField ℚ ℂ}
     (H : HilbertClassFieldData K) where
-  image : (E.val.toAffine.baseChange H.field).Point
+  point : (E.val.toAffine.baseChange H.field).Point
   trace : (E.val.toAffine.baseChange K).Point
-  trace_eq : Affine.Point.baseChange K H.field trace = pointConjugateSum E H image
+  trace_eq : Affine.Point.baseChange K H.field trace = pointConjugateSum E H point
 
 /-- A quadratic height with the normalization of the naïve logarithmic
 x-coordinate height up to a bounded difference. Any positive scale factor in
@@ -76,6 +79,7 @@ structure QuadraticPointHeight (E : RationalEllipticCurve) (F : Type*) [Field F]
   nsmul_eq : ∀ n : ℕ, ∀ P, value (n • P) = (n : ℝ) ^ 2 * value P
   bounded_difference : ∃ C : ℝ, ∀ P, |value P - P.naiveHeight| ≤ C
 
+/-- A positive multiple kills a torsion point, so homogeneity forces its height to vanish. -/
 theorem QuadraticPointHeight.zero_of_torsion {E F} [Field F] [NumberField F]
     (h : QuadraticPointHeight E F) {P} (hP : IsOfFinAddOrder P) : h.value P = 0 := by
   obtain ⟨n, hn, hnP⟩ := hP.exists_nsmul_eq_zero
@@ -90,6 +94,7 @@ theorem derivative_product_ne_zero_of_rank_one {W : WeierstrassCurve ℚ}
     (hr : HasAnalyticRank W 1) {L Ld : ℂ → ℂ}
     (hL : IsHasseWeilLFunction W L) (hd : Differentiable ℂ Ld) (hn : Ld 1 ≠ 0) :
     deriv (fun s ↦ L s * Ld s) 1 ≠ 0 := by
+  -- The continuation in the rank-one hypothesis agrees with the chosen factor.
   obtain ⟨L', hL'₁, hL'₂, horder⟩ := hr
   obtain rfl : L' = L := IsHasseWeilLFunction.unique ⟨hL'₁, hL'₂⟩ hL
   have ha := hL.1.analyticAt 1
@@ -97,11 +102,13 @@ theorem derivative_product_ne_zero_of_rank_one {W : WeierstrassCurve ℚ}
     by_contra h
     have := ha.analyticOrderAt_eq_zero.mpr h
     simp_all
+  -- A simple zero contributes a nonzero first derivative. The other product-rule term vanishes.
   have hderiv : deriv L' 1 ≠ 0 := ha.deriv.analyticOrderAt_eq_zero.mp
     (by simpa using analyticOrderAt_deriv_of_pos ha (n := 0) (by simpa using horder))
   rw [deriv_fun_mul (hL.1 1) (hd 1), hzero, zero_mul, add_zero]
   exact mul_ne_zero hderiv hn
 
+/-- The Hilbert class field is a number field because it is finite over a number field. -/
 instance {K : IntermediateField ℚ ℂ} [NumberField K] (H : HilbertClassFieldData K) :
     NumberField H.field := NumberField.of_module_finite K H.field
 
@@ -113,10 +120,9 @@ def GrossZagierHeightFormula (E : RationalEllipticCurve) (d : TwistParameter)
     (height : QuadraticPointHeight E H.field) : Prop :=
   ∃ c : ℝ, 0 < c ∧ ∀ L Ld, IsHasseWeilLFunction E.val L →
     IsHasseWeilLFunction (quadraticTwist E d) Ld →
-    deriv (fun s ↦ L s * Ld s) 1 = (c * height.value (pointConjugateSum E H y.image) : ℝ)
+    deriv (fun s ↦ L s * Ld s) 1 = (c * height.value (pointConjugateSum E H y.point) : ℝ)
 
-/-- The arithmetic data attached to one parametrization image, including the
-specialization of the Gross–Zagier formula at that image. -/
+/-- A point, its trace, a quadratic height and the Gross–Zagier identity at this point. -/
 structure GrossZagierTrace (E : RationalEllipticCurve) (d : TwistParameter)
     (H : HilbertClassFieldData (radicandField d)) where
   points : TracePointData E H
@@ -133,15 +139,18 @@ theorem GrossZagierTrace.infiniteOrder {E : RationalEllipticCurve} {d : TwistPar
   intro htor
   obtain ⟨L, hL₁, hL₂, _⟩ := id hr
   have hL : IsHasseWeilLFunction E.val L := ⟨hL₁, hL₂⟩
+  -- Analytic rank one on E and a nonzero twist value give a nonzero derivative.
   have hder := derivative_product_ne_zero_of_rank_one hr hL hLd.1 hn
   obtain ⟨c, _, hformula⟩ := data.formula
   have heq := hformula L Ld hL hLd
   rw [← data.points.trace_eq] at heq
+  -- A torsion trace would stay torsion after base change and have zero height there.
   let f := Affine.Point.baseChange (W' := E.val.toAffine) (radicandField d) H.field
   have hz : data.height.value (f data.points.trace) = 0 := by
     apply data.height.zero_of_torsion
     obtain ⟨n, hn, hkill⟩ := htor.exists_nsmul_eq_zero
     exact isOfFinAddOrder_iff_nsmul_eq_zero.mpr ⟨n, hn, by rw [← map_nsmul, hkill, map_zero]⟩
+  -- Gross–Zagier would then force the same derivative to be zero.
   change deriv (fun s ↦ L s * Ld s) 1 = ((c * data.height.value (f data.points.trace) : ℝ) : ℂ) at heq
   exact hder (by simpa only [hz, mul_zero, Complex.ofReal_zero] using heq)
 
@@ -154,25 +163,22 @@ def AllTracesOfInfiniteOrder {ι : Type*} {E : ι → RationalEllipticCurve}
       GrossZagierTrace (E i) t.val (H t)) (d : TwistParameter) : Prop :=
   ∀ hd : IsHeegnerParameter bad d, ∀ i, ¬ IsOfFinAddOrder (data ⟨d, hd⟩ i).points.trace
 
-/-- **Corollary 6.3.1(ii)** for the supplied parametrization images, relative to
-the base-change sign data, one-curve estimates from the cited inputs and the
-Gross–Zagier height formula. The conclusion concerns points rational over
-the quadratic field. -/
+/-- **Corollary 6.3.1(ii)** for any points whose traces satisfy the supplied
+Gross–Zagier identity. The conclusion concerns points rational over the quadratic
+field. The manuscript identifies its modular images as instances using Cai–Shu–Tian. -/
 theorem heegnerTracesInfiniteOrder {ι : Type*} [Fintype ι] (E : ι → RationalEllipticCurve)
-    (N : ι → ℕ) (hneg : ∀ i, ¬ HasPositiveRootNumber (E i).val)
-    (signs : ∀ i, QuadraticBaseChangeSignData (E i) (primeDivisors (∏ j, N j)))
-    (hcurve : ∀ i, PositiveTwistAlternative (E i)) (hs : ∀ i, PositiveRootNumberDensityFor (E i))
-    (hFE : ∀ i, TwistFunctionalEquationsFor (E i)) {corank} (selmer : SelmerInputs corank)
+    (hneg : ∀ i, ¬ HasPositiveRootNumber (E i).val) (signs : ∀ i, HeegnerSignFor (E i))
+    {corank} (hcurve : ∀ i, PositiveTwistAlternativeWith corank (E i))
     (hrank : ∀ i, HasAnalyticRank (E i).val 1)
-    (H : ∀ d : {t : TwistParameter // IsHeegnerParameter (primeDivisors (∏ j, N j)) t},
+    (H : ∀ d : {t : TwistParameter // IsHeegnerParameter (familyBadReductionPrimes E) t},
       HilbertClassFieldData (radicandField d.val))
-    (data : ∀ (d : {t : TwistParameter // IsHeegnerParameter (primeDivisors (∏ j, N j)) t})
+    (data : ∀ (d : {t : TwistParameter // IsHeegnerParameter (familyBadReductionPrimes E) t})
       (i : ι), GrossZagierTrace (E i) d.val (H d))
     (ordering : QuadraticFieldOrdering) :
-    let bad := primeDivisors (∏ i, N i)
+    let bad := familyBadReductionPrimes E
     Tendsto (fun X ↦ let D := heegnerFieldsUpTo bad ordering X
       ((D.filter (AllTracesOfInfiniteOrder data)).card : ℝ) / D.card) atTop (𝓝 1) := by
-  refine heegnerDensity_of_nonvanishing E _ hneg signs hcurve hs hFE selmer (AllTracesOfInfiniteOrder data) ?_ ordering
+  refine heegnerDensity_of_nonvanishing E hneg signs hcurve (AllTracesOfInfiniteOrder data) ?_ ordering
   intro d hd hL _ i
   obtain ⟨Ld, hLd, hn⟩ := hL i
   exact (data ⟨d, hd⟩ i).infiniteOrder (hrank i) hLd hn
