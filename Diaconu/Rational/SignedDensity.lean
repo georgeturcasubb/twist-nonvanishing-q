@@ -4,7 +4,14 @@ public import Diaconu.Rational.SquarefreeDensity
 public import Diaconu.Rational.PositiveDensity
 import Mathlib.Analysis.SpecificLimits.FloorPow
 
-/-! # Passing from positive integers to signed square-free parameters -/
+/-!
+# Passing from positive integers to signed square-free parameters
+
+In the proof of Corollary 6.1.1(i) (line 409), the root numbers may depend
+on the sign of the twisting parameter. Count positive and negative parameters
+separately by their absolute values. The sieve in §3 gives a positive linear
+lower bound, which suffices to normalize by the total number of twists.
+-/
 
 @[expose] public section
 
@@ -13,8 +20,10 @@ namespace Diaconu.Rational
 open Finset Filter
 open scoped Topology Classical
 
+/-- Attach the chosen sign to a natural absolute value. -/
 private def signedNat (s : Bool) (n : ℕ) : ℤ := if s then n else -(n : ℤ)
 
+/-- The selected positive or negative half of the nonzero integers. -/
 private def inHalf (s : Bool) (z : ℤ) := if s then 0 < z else z < 0
 
 /-- Count a single sign by the positive absolute value of the parameter. -/
@@ -22,6 +31,7 @@ private theorem half_count (P : TwistParameter → Prop) (s : Bool) (X : ℝ) :
     ((twistsUpTo X).filter (fun d ↦ inHalf s d.val ∧ P d)).card =
       positiveCount (fun n ↦ ∃ d : TwistParameter, d.val = signedNat s n ∧ P d) ⌊X⌋₊ := by
   rw [positiveCount_eq]
+  -- On each half, absolute value maps the height bound to the natural interval up to floor(X).
   apply Finset.card_bij (fun d _ ↦ d.val.natAbs)
   · intro d hd
     obtain ⟨hdX, hsgn, hP⟩ := mem_filter.mp hd
@@ -32,6 +42,7 @@ private theorem half_count (P : TwistParameter → Prop) (s : Bool) (X : ℝ) :
       · rw [Int.natAbs_of_nonneg hsgn.le]
     refine mem_filter.mpr ⟨mem_Ioc.mpr ⟨hpos, Nat.le_floor ?_⟩, d, heq, hP⟩
     simpa only [Nat.cast_natAbs, Int.cast_abs] using mem_twistsUpTo.mp hdX
+  -- The fixed sign recovers the integer from its absolute value, giving injectivity.
   · intro a ha b hb heq
     have h₁ := (mem_filter.mp ha).2.1
     have h₂ := (mem_filter.mp hb).2.1
@@ -40,6 +51,7 @@ private theorem half_count (P : TwistParameter → Prop) (s : Bool) (X : ℝ) :
     cases s <;> simp only [inHalf, Bool.false_eq_true, ite_false, ite_true] at h₁ h₂
     · simpa only [Int.ofNat_natAbs_of_nonpos h₁.le, Int.ofNat_natAbs_of_nonpos h₂.le, neg_inj] using hab
     · simpa only [Int.natAbs_of_nonneg h₁.le, Int.natAbs_of_nonneg h₂.le] using hab
+  -- Conversely the signed representative of each counted magnitude lies in the original cutoff.
   · intro n hn
     obtain ⟨hnI, d, heq, hP⟩ := mem_filter.mp hn
     obtain ⟨hnPos, hnX⟩ := mem_Ioc.mp hnI
@@ -53,6 +65,7 @@ private theorem half_count (P : TwistParameter → Prop) (s : Bool) (X : ℝ) :
 theorem positive_twists_count (P : ℕ → Prop) (X : ℝ) :
     ((twistsUpTo X).filter (fun d ↦ 0 < d.val ∧ P d.val.natAbs)).card =
       positiveCount (fun n ↦ P n ∧ Squarefree n) ⌊X⌋₊ := by
+  -- For the positive half the representative of n is just its integer cast.
   have hc := half_count (fun d ↦ P d.val.natAbs) true X
   simp only [inHalf, ite_true] at hc
   rw [hc]
@@ -67,11 +80,13 @@ theorem positive_twists_count (P : ℕ → Prop) (X : ℝ) :
     refine ⟨⟨n, by exact_mod_cast hs.ne_zero, Int.squarefree_natAbs.mp (by simpa using hs)⟩,
       rfl, by simpa using hp⟩
 
+/-- On one sign, count a periodic condition on the magnitudes and impose square-freeness. -/
 private theorem signed_periodic_density_half (P : TwistParameter → Prop) {M : ℕ} (hM : 0 < M)
     (hP : ∀ a b : TwistParameter, a.val.sign = b.val.sign →
       a.val ≡ b.val [ZMOD (M : ℤ)] → (P a ↔ P b)) (s : Bool) :
     ∃ δ : ℝ, Tendsto (fun X : ℝ ↦
       (((twistsUpTo X).filter (fun d ↦ inHalf s d.val ∧ P d)).card : ℝ) / X) atTop (𝓝 δ) := by
+  -- Extend the sign-specific condition to all magnitudes by retaining the residues it realizes.
   let Q := fun n : ℕ ↦ ∃ d : TwistParameter,
     inHalf s d.val ∧ d.val ≡ signedNat s n [ZMOD (M : ℤ)] ∧ P d
   have hQ {a b : ℕ} (hab : a ≡ b [MOD M]) : Q a ↔ Q b := by
@@ -81,6 +96,7 @@ private theorem signed_periodic_density_half (P : TwistParameter → Prop) {M : 
       · exact Int.natCast_modEq_iff.mpr hab
     exact ⟨fun ⟨d,hd,h, hpd⟩ ↦ ⟨d,hd,h.trans hs,hpd⟩,
       fun ⟨d,hd,h,hpd⟩ ↦ ⟨d,hd,h.trans hs.symm,hpd⟩⟩
+  -- For a square-free n in such a residue, periodicity transfers the condition to the twist ±n.
   have hcount (X : ℝ) : ((twistsUpTo X).filter (fun d ↦ inHalf s d.val ∧ P d)).card =
       positiveCount (fun n ↦ Q n ∧ Squarefree n) ⌊X⌋₊ := by
     rw [half_count]
@@ -105,6 +121,7 @@ private theorem signed_periodic_density_half (P : TwistParameter → Prop) {M : 
       cases s <;> simp only [inHalf, Bool.false_eq_true, ite_false, ite_true] at he hsn
       · rw [Int.sign_eq_neg_one_of_neg he, Int.sign_eq_neg_one_of_neg hsn]
       · rw [Int.sign_eq_one_of_pos he, Int.sign_eq_one_of_pos hsn]
+  -- The natural-height sieve gives the limit; floor(X)/X tends to one at real height.
   obtain ⟨δ, hδ⟩ := exists_density_squarefree_periodic Q hM hQ
   refine ⟨δ, ?_⟩
   have hl := (hδ.comp tendsto_nat_floor_atTop).mul (tendsto_nat_floor_div_atTop (R := ℝ))
@@ -126,6 +143,7 @@ theorem exists_density_signed_periodic (P : TwistParameter → Prop) {M : ℕ} (
   refine ⟨a+b,(ha.add hb).congr fun X ↦ ?_⟩
   rw [← add_div, ← Nat.cast_add]
   congr 2
+  -- Zero is excluded, so the complement of the positive half is exactly the negative half.
   have hp := card_filter_add_card_filter_not (s := (twistsUpTo X).filter P)
     (fun d ↦ 0 < d.val)
   simpa only [filter_filter, inHalf, Bool.false_eq_true, ite_false, ite_true, not_lt,
@@ -137,6 +155,7 @@ by the progression of modulus one. -/
 theorem eventually_positive_twists_lower :
     ∀ᶠ X : ℝ in atTop, (1/8 : ℝ)*X ≤
       (((twistsUpTo X).filter (fun d ↦ 0 < d.val)).card : ℝ) := by
+  -- Multiplying the seed 1 by the modulus-one sieve progression counts positive square-free twists.
   let d₁ : TwistParameter := ⟨1, one_ne_zero, squarefree_one⟩
   have hc := eventually_le_card_of_progression (d₀ := d₁) (M := 1) (family :=
     fun X ↦ (twistsUpTo X).filter (fun d ↦ 0 < d.val)) Nat.zero_lt_one (fun X ↦ by
@@ -156,6 +175,7 @@ theorem exists_positive_density_twists :
   obtain ⟨c,hc⟩ := exists_density_signed_periodic (fun _ ↦ True) (M := 1)
     Nat.zero_lt_one (fun _ _ _ _ ↦ Iff.rfl)
   simp only [filter_true] at hc
+  -- The full signed count dominates the positive count at every sufficiently large height.
   refine ⟨c, lt_of_lt_of_le (by norm_num : (0 : ℝ) < 1 / 8) (ge_of_tendsto hc ?_), hc⟩
   filter_upwards [eventually_positive_twists_lower, eventually_gt_atTop (0 : ℝ)] with X hX hp
   exact (le_div_iff₀ hp).mpr (hX.trans (Nat.cast_le.mpr (card_filter_le _ _)))

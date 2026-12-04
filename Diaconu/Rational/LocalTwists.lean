@@ -13,6 +13,7 @@ In Proposition 5.3.1 the characters of two square classes agree at a place
 exactly when their quotient is a square in the corresponding completion of ℚ.
 A positive multiplier congruent to one modulo the odd primes in the prescribed
 set and modulo eight at the prime two is a square at all the prescribed places.
+The proof at lines 352–354 uses the p-adic Hensel lemma proved in Mathlib.
 -/
 
 @[expose] public section
@@ -61,6 +62,7 @@ is a square in the corresponding completion. -/
 theorem padic_isSquare_of_modEq_one {p : ℕ} {m : ℤ} (hp : p.Prime) [Fact p.Prime]
     (hm : m ≡ 1 [ZMOD (if p = 2 then 8 else (p : ℤ))]) : IsSquare (m : ℚ_[p]) := by
   apply padic_isSquare_of_norm_lt
+  -- At two the derivative has norm 1/2, so the error must be strictly smaller than 1/4.
   by_cases htwo : p = 2
   · subst p
     have hdiv : (2 ^ 3 : ℤ) ∣ 1 - (m : ℤ) := by simpa using hm.dvd
@@ -77,6 +79,7 @@ theorem padic_isSquare_of_modEq_one {p : ℕ} {m : ℤ} (hp : p.Prime) [Fact p.P
     have h₂ : ‖(2 : ℤ_[p])‖ = 1 := by exact_mod_cast (PadicInt.norm_natCast_eq_one_iff.mpr hcop)
     simpa [h₂] using hnorm
 
+/-- Positivity handles the real place. Hensel uses modulus eight at two and p at odd p. -/
 private def placeModulus : RationalPlace → ℕ
   | .real => 1
   | .finite p => if p.val = 2 then 8 else p.val
@@ -98,6 +101,7 @@ theorem exists_modulus_agreeAtPlaces (S : Finset RationalPlace) :
       · decide
       · exact p.property.pos
   · intro d d₀ m hd _ hmod v hv
+    -- Cancelling the seed first also covers a prime that divides the seed itself.
     have hratio : (d.val : ℚ) / d₀.val = m := by
       rw [hd, Int.cast_mul, Int.cast_natCast, mul_div_cancel_left₀]
       exact_mod_cast d₀.property.1

@@ -14,6 +14,12 @@ In a presentation `D=(m,b)`, the quadratic algebra `K=ℚ(√m)` embeds as the
 span of `1,i`. Both inclusions below use this same embedding after adelic
 base change. Conjugation on the quadratic algebra and on the quaternion
 algebra gives their norm-one groups.
+
+The quotients, integrals and representation spaces below express the
+automorphic inputs to AP's argument. Their identification with the
+classical realizations has not undergone specialist review. The
+nonvanishing theorem proved for that argument is the elliptic
+specialization of Proposition 5.3.1 in `Toric.lean`.
 -/
 
 @[expose] public section
@@ -24,11 +30,14 @@ open MeasureTheory
 
 noncomputable section
 
+/-- The adeles of ℚ, with diagonal rational scalars. -/
 abbrev Adeles := NumberField.AdeleRing ℤ ℚ
 
+/-- The quadratic algebra over the coefficient ring, with generator squaring to `m`. -/
 abbrev K (R : Type*) [CommRing R] [Algebra ℚ R] (m : TwistParameter) :=
   QuadraticAlgebra R ((m.val : ℤ) : R) 0
 
+/-- The quaternion algebra with anticommuting generators of squares `m` and `b`. -/
 abbrev D (R : Type*) [CommRing R] [Algebra ℚ R] (m : TwistParameter) (b : ℚˣ) :=
   QuaternionAlgebra R ((m.val : ℤ) : R) 0 (algebraMap ℚ R (b : ℚ))
 
@@ -89,16 +98,25 @@ translation continuous. At the real place the intended realization is the
 smooth moderate-growth globalization, at a finite place the smooth
 admissible representation with its inductive-limit topology. -/
 structure FunctionRepresentation (G : Type*) [Group G] where
+  /-- Vectors are complex-valued functions in a linear subspace. -/
   space : Submodule ℂ (G → ℂ)
+  /-- Right translation by any group element preserves the vector space. -/
   stable : ∀ f ∈ space, ∀ h : G, (fun x ↦ f (x * h)) ∈ space
+  /-- The supplied topology of the chosen function realization. -/
   topology : TopologicalSpace space
+  /-- Distinct vectors can be separated by open neighborhoods. -/
   hausdorff : let _ := topology; T2Space space
+  /-- The additive group operations are continuous. -/
   groupTopology : let _ := topology; IsTopologicalAddGroup space
+  /-- Complex scalar multiplication is continuous. -/
   scalarTopology : let _ := topology; ContinuousSMul ℂ space
+  /-- Point evaluation is continuous in the vector-space topology. -/
   eval_continuous : let _ := topology; ∀ x : G, Continuous (fun f : space ↦ f.val x)
+  /-- For each group element, right translation is continuous in the vector. -/
   translate_continuous : let _ := topology; ∀ g : G,
     Continuous (fun f : space ↦ (⟨fun x ↦ f.val (x * g), stable f.val f.property g⟩ : space))
 
+/-- The right-regular action on the chosen translation-invariant space of functions. -/
 def FunctionRepresentation.translate {G : Type*} [Group G] (π : FunctionRepresentation G)
     (h : G) (f : π.space) : π.space :=
   ⟨fun x ↦ f.val (x * h), π.stable f.val f.property h⟩

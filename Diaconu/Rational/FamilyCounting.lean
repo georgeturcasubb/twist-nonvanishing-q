@@ -2,7 +2,13 @@ module
 
 public import Diaconu.Rational.Counting
 
-/-! # Removing a finite union of exceptional sets (§§5.2–5.4) -/
+/-!
+# Removing a finite union of exceptional sets (§§5.2–5.4)
+
+The same size argument applies to a pair, a fixed finite family or a
+family with prescribed local conditions. Only the linear lower bound and
+the size estimates on exceptions are used (lines 319–389).
+-/
 
 public section
 
@@ -31,6 +37,7 @@ theorem relativeDensityOne_of_fewExceptions {α : Type*} (D : ℝ → Finset α)
     (hbad : Tendsto (fun X ↦ (((D X).filter fun d ↦ ¬good d).card : ℝ) / X) atTop (𝓝 0)) :
     Tendsto (fun X ↦ (((D X).filter good).card : ℝ) / (D X).card) atTop (𝓝 1) := by
   obtain ⟨c, hc, hcount⟩ := hpos
+  -- The lower bound cX converts a little-o estimate in X into a relative estimate.
   have hratio : Tendsto (fun X ↦ (((D X).filter fun d ↦ ¬good d).card : ℝ) / (D X).card)
       atTop (𝓝 0) := by
     apply squeeze_zero' (Eventually.of_forall fun _ ↦ by positivity)
@@ -39,6 +46,7 @@ theorem relativeDensityOne_of_fewExceptions {α : Type*} (D : ℝ → Finset α)
       rw [div_div, mul_comm X c]
       exact div_le_div_of_nonneg_left (Nat.cast_nonneg _) (mul_pos hc hX) hlow
     · simpa only [zero_div] using hbad.div_const c
+  -- Subtract the exceptional fraction from one, once the denominator is positive.
   have hlim := (tendsto_const_nhds (x := (1 : ℝ))).sub hratio
   rw [sub_zero] at hlim
   refine hlim.congr' ?_
@@ -57,6 +65,7 @@ theorem infinite_of_relativeDensityOne {α : Type*} (D : ℝ → Finset α) (goo
     A.Infinite := by
   intro hfin
   obtain ⟨c, hc, hcount⟩ := hpos
+  -- If the target set were finite, choose a cutoff where half the family already exceeds it.
   have hhalf := hgood.eventually (lt_mem_nhds (show (1 / 2 : ℝ) < 1 by norm_num))
   obtain ⟨X, hlarge, hX, hlow, hratio⟩ :=
     ((eventually_gt_atTop (2 * hfin.toFinset.card / c : ℝ)).and

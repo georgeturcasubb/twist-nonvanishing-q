@@ -13,6 +13,7 @@ The Tate–Shafarevich set is the carrier of the group of locally trivial
 continuous Galois one-cocycles modulo global coboundaries. Local triviality
 uses points over the algebraic closure of the completion, at every place of ℚ.
 For a product both the point group and the cocycle conditions are componentwise.
+The input at manuscript line 415 is Kolyvagin for each individual factor.
 -/
 
 @[expose] public section
@@ -23,6 +24,7 @@ open WeierstrassCurve
 open Classical
 noncomputable section
 
+/-- Use one classical equality decision for point coordinates under base change. -/
 local instance (priority := high) productPointsDecidableEq {K : Type*} [Field K] :
     DecidableEq K := Classical.decEq K
 
@@ -91,6 +93,7 @@ theorem finite_product_arithmetic_of_centralProductNonzero
     let V := quadraticTwist E₁ d
     let W := quadraticTwist E₂ d
     Finite (V.toAffine.Point × W.toAffine.Point) ∧ Finite (Quotient (productCoboundarySetoid V W)) := by
+  -- Each central value is nonzero, so Kolyvagin applies independently to the two twists.
   obtain ⟨L, M, hL, hM, hprod⟩ := hd
   obtain ⟨h₁, s₁⟩ := kolyvagin (integerQuadraticTwist E₁ ⟨d.val,d.property.1⟩) L hL (left_ne_zero_of_mul hprod)
   obtain ⟨h₂, s₂⟩ := kolyvagin (integerQuadraticTwist E₂ ⟨d.val,d.property.1⟩) M hM (right_ne_zero_of_mul hprod)
@@ -99,6 +102,7 @@ theorem finite_product_arithmetic_of_centralProductNonzero
   let : Finite (quadraticTwist E₂ d).toAffine.Point := h₂
   let : Finite (TateShafarevichClasses (quadraticTwist E₁ d)) := s₁
   let : Finite (TateShafarevichClasses (quadraticTwist E₂ d)) := s₂
+  -- The quotient by componentwise coboundaries is equivalent to the product of the quotients.
   exact ⟨inferInstance, Finite.of_equiv _ (Setoid.prodQuotientEquiv (coboundarySetoid _) (coboundarySetoid _))⟩
 
 end

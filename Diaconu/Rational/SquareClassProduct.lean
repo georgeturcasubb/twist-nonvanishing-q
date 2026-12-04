@@ -4,7 +4,15 @@ public import Diaconu.Rational.SquareClass
 import Diaconu.Rational.Analytic
 import Mathlib.Data.Rat.Squarefree
 
-/-! # Multiplication on signed square-free parameters (§6.4) -/
+/-!
+# Multiplication on signed square-free parameters (§6.4)
+
+Line 471 of Corollary 6.4.1 pulls back single-curve exceptional sets along
+multiplication by a fixed rational square class. The map is an involution
+on the canonical representatives and enlarges heights by at most a constant.
+These two facts give the required count without a density assumption on
+the twists of the new curve.
+-/
 
 @[expose] public section
 
@@ -24,6 +32,7 @@ theorem squarefreeRepresentative_spec (z : ℤ) (hz : z ≠ 0) :
   have ha : a ≠ 0 := by rintro rfl; simp_all
   let d : TwistParameter := ⟨k, hs.ne_zero, hs⟩
   let q := Units.mk0 (z : ℚ) (by exact_mod_cast hz)
+  -- The square-free factor in the integer factorization is the unique rational square-class representative.
   have heq : d = squarefreeRepresentative z hz :=
     (existsUnique_twistParameter q).unique
       (show ∃ r : ℚˣ, (r : ℚ) ^ 2 * d.val = q from
@@ -35,6 +44,7 @@ theorem squarefreeRepresentative_spec (z : ℤ) (hz : z ≠ 0) :
 noncomputable def twistParameterMul (t d : TwistParameter) : TwistParameter :=
   squarefreeRepresentative (t.val * d.val) (mul_ne_zero t.property.1 d.property.1)
 
+/-- Multiplying twice by the same square class returns the original square-free representative. -/
 theorem twistParameterMul_involutive (t : TwistParameter) :
     Function.Involutive (twistParameterMul t) := by
   intro d
@@ -44,6 +54,7 @@ theorem twistParameterMul_involutive (t : TwistParameter) :
     squarefreeRepresentative_spec _ _
   obtain ⟨b, hb, h₂⟩ : ∃ b : ℤ, b ≠ 0 ∧ b ^ 2 * f.val = t.val * e.val :=
     squarefreeRepresentative_spec _ _
+  -- Twice multiplying by t differs from the original parameter by a rational square.
   have hid : (a * b) ^ 2 * f.val = t.val ^ 2 * d.val := by
     linear_combination a ^ 2 * h₂ + t.val * h₁
   apply Subtype.ext
@@ -69,6 +80,7 @@ theorem tendsto_exceptional_pullback (t : TwistParameter) (bad : TwistParameter 
       atTop (𝓝 0) := by
   let c : ℝ := |(t.val : ℝ)|
   have hc : 0 < c := abs_pos.mpr (by exact_mod_cast t.property.1)
+  -- The involution injects exceptional preimages at height X into exceptions at height |t|X.
   have hcount (X : ℝ) : ((twistsUpTo X).filter (fun d ↦ bad (twistParameterMul t d))).card ≤
       ((twistsUpTo (c * X)).filter bad).card := by
     apply Finset.card_le_card_of_injOn (twistParameterMul t) _ (twistParameterMul_involutive t).injective.injOn
@@ -76,6 +88,7 @@ theorem tendsto_exceptional_pullback (t : TwistParameter) (bad : TwistParameter 
     obtain ⟨hX, hbad'⟩ := Finset.mem_filter.mp hd
     exact Finset.mem_filter.mpr ⟨mem_twistsUpTo.mpr ((abs_twistParameterMul_le t d).trans
       (mul_le_mul_of_nonneg_left (mem_twistsUpTo.mp hX) hc.le)), hbad'⟩
+  -- Evaluate the original o(X) bound at |t|X and rescale by the fixed number |t|.
   have hlim := (hbad.comp (tendsto_id.const_mul_atTop hc)).mul_const c
   apply squeeze_zero' (g := fun X ↦ (((twistsUpTo (c * X)).filter bad).card : ℝ) / (c * X) * c)
   · filter_upwards [eventually_gt_atTop (0 : ℝ)] with X hX using by positivity

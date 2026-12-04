@@ -3,7 +3,13 @@ module
 public import Diaconu.Rational.PairDensity
 public import Diaconu.Rational.DensityComparison
 
-/-! # The diagonal pair and the converse to Theorem 1.2.2 (Remark 5.1.1) -/
+/-!
+# The diagonal pair and the converse to Theorem 1.2.2 (Remark 5.1.1)
+
+On two copies of one curve, simultaneous nonvanishing means rank zero.
+The relative proportion on positive signs is multiplied by their signed
+half-density to recover the absolute density in Remark 5.1.1 (lines 325–326).
+-/
 
 public section
 
@@ -32,6 +38,7 @@ theorem tendsto_centralProduct_density_zero_of_no_common_twist (E₁ E₂ : Rati
     (hf₁ : TwistFunctionalEquationsFor E₁) (hf₂ : TwistFunctionalEquationsFor E₂)
     (h : ¬∃ d : TwistParameter, BothRootNumbersPositive E₁ E₂ d) :
     Tendsto (proportion twistsUpTo (CentralProductNonzero E₁ E₂)) atTop (𝓝 0) := by
+  -- A nonzero product would give two rank-zero twists, hence a common positive sign.
   have hn (d : TwistParameter) : ¬ CentralProductNonzero E₁ E₂ d := by
     rintro ⟨L₁,L₂,h₁,h₂,hp⟩
     exact h ⟨d,hasPositiveRootNumber_of_analyticRank_zero hf₁
@@ -55,6 +62,7 @@ theorem forall_pair_density_one_iff_rankZeroDensity
   · intro hpair E
     let D := positiveSignTwistsUpTo E E
     have hD := tendsto_diagonal_positiveSign_density E (hSign E)
+    -- Half-density guarantees an actual common seed for the diagonal pair.
     have hpos : ∀ᶠ X : ℝ in atTop, 0 < ((D X).card : ℝ) := by
       filter_upwards [hD.eventually (lt_mem_nhds (by norm_num : (0 : ℝ) < 1 / 2))] with X hX
       exact (div_pos_iff.mp hX |>.resolve_right (fun h ↦ not_lt_of_ge (Nat.cast_nonneg _) h.1)).1
@@ -76,6 +84,7 @@ theorem forall_pair_density_one_iff_rankZeroDensity
         obtain ⟨_,L,_,_,hL,_⟩ := hsign
         have hn := (hasAnalyticRank_zero_iff hL).mp hr
         exact ⟨L,L,hL,hL,mul_ne_zero hn hn⟩
+    -- Multiply the density inside the sign class by its density in the full signed family.
     have hl := hg.mul hD
     rw [one_mul] at hl
     apply hl.congr'

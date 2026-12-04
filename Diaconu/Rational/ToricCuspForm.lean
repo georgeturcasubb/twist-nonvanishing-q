@@ -2,7 +2,14 @@ module
 
 public import Diaconu.Rational.ToricPeriod
 
-/-! # Cuspidal automorphic functions in the quaternionic realization -/
+/-!
+# Cuspidal automorphic functions in the quaternionic realization
+
+The vanishing constant term below specifies the cuspidality condition used
+in the conditional period theorem. The ambient automorphic realization is
+supplied and has not undergone specialist comparison with the literature.
+Proposition 5.3.1 supplies the elliptic nonvanishing input in `Toric.lean`.
+-/
 
 @[expose] public section
 
@@ -25,14 +32,17 @@ def diagonalQuaternion (m : TwistParameter) (b : ℚˣ) : D ℚ m b →+* D Adel
 by a square-zero quaternion `X`. Its inverse is `1 - aX`. -/
 def unipotentPoint (m : TwistParameter) (b : ℚˣ) (x : D ℚ m b) (hx : x * x = 0)
     (a : Adeles) : (D Adeles m b)ˣ := by
+  -- Scalar extension preserves the square-zero relation, so the two factors below are inverses.
   let y := a • diagonalQuaternion m b x
   have hy : y * y = 0 := by
     change (a • _) * (a • _) = _
     rw [Algebra.smul_mul_assoc, Algebra.mul_smul_comm, ← map_mul, hx, map_zero, smul_zero, smul_zero]
   exact ⟨1 + y, 1 - y, by noncomm_ring [hy], by noncomm_ring [hy]⟩
 
+/-- The compact additive quotient ℚ ∖ 𝔸 parametrizing a unipotent constant term. -/
 abbrev AdditiveQuotient := Adeles ⧸ (algebraMap ℚ Adeles).range.toAddSubgroup
 
+/-- The Borel sets of the rational adele ring. -/
 noncomputable instance : MeasurableSpace Adeles := borel _
 
 /-- Left rational invariance, trivial central character, and the vanishing

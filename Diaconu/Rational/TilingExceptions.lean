@@ -5,7 +5,13 @@ public import Diaconu.Rational.FamilyInputs
 public import Diaconu.Rational.DensityComparison
 import Diaconu.Rational.SignedDensity
 
-/-! # The negligible exceptions in the tiling application (§6.5) -/
+/-!
+# The negligible exceptions in the tiling application (§6.5)
+
+In Corollary 6.5.2 the rank estimates count signed parameters. The tiling
+criterion uses a positive d greater than three and both twists d and −d.
+Negation preserves the height, and the initial three parameters have density zero.
+-/
 
 @[expose] public section
 
@@ -40,6 +46,7 @@ theorem tendsto_tilingExceptional {Z : TwistParameter → Prop}
     apply div_le_div_of_nonneg_right _ hX.le
     let D := positiveParametersUpTo X
     let neg := D.filter (fun d ↦ Z (oppositeParameter d))
+    -- Negation injects the exceptional opposite twists into the original signed count.
     have hneg : neg.card ≤ (B X).card := by
       apply Finset.card_le_card_of_injOn oppositeParameter
       · intro d hd
@@ -49,6 +56,7 @@ theorem tendsto_tilingExceptional {Z : TwistParameter → Prop}
         simpa only [oppositeParameter, Int.cast_neg, abs_neg] using mem_twistsUpTo.mp hdX
       · intro d _ e _ h
         exact Subtype.ext (neg_inj.mp (congrArg Subtype.val h))
+    -- The only other failures are already exceptional at d, or lie in the fixed initial range.
     have hsub : D.filter (TilingExceptional Z) ⊆ (B X ∪ neg) ∪ F := by
       intro d hd
       obtain ⟨hd, h⟩ := Finset.mem_filter.mp hd

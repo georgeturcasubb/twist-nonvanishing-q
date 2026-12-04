@@ -5,7 +5,13 @@ public import Mathlib.Analysis.InnerProductSpace.PiL2
 public import Mathlib.Analysis.Normed.Affine.Simplex
 import Mathlib.Algebra.Polynomial.Splits
 
-/-! # The tiling-number curve and congruent triangular dissections (§6.5) -/
+/-!
+# The tiling-number curve and congruent triangular dissections (§6.5)
+
+At lines 478–483 the paper fixes one curve and uses ordinary positive
+square-free parameters. It defines tilings by Euclidean dissections.
+The equivalence to positive Mordell–Weil rank is a separate cited input.
+-/
 
 @[expose] public section
 
@@ -25,6 +31,7 @@ open Polynomial in
 theorem hasAbelianTwoDivisionField_tilingCurve : HasAbelianTwoDivisionField tilingCurve := by
   apply IsAbelianGalois.of_algHom (M := ℚ)
   apply SplittingField.lift
+  -- The roots 0, 1 and −3 account for all three nonzero two-torsion x-coordinates.
   have h : tilingCurve.val.twoTorsionPolynomial.toPoly =
       C 4 * (X * (X - C 1) * (X + C 3)) := by
     apply Polynomial.funext

@@ -14,7 +14,10 @@ import Mathlib.Algebra.BigOperators.Field
 Partition the integers excluded by the sieve by their least square divisor
 from a specified collection of primes. For a fixed prime this is a finite
 set of congruence conditions. Its contribution up to `N`, divided by `N`,
-is bounded by `1/p²`, independently of `N`.
+is bounded by `1/p²`, independently of `N`. This proves the sieve step of
+Corollary 6.1.1(i), manuscript line 409, by summing the densities of the
+disjoint excluded sets. Mathlib supplies convergence of the inverse-square
+series and dominated convergence for the sum.
 -/
 
 @[expose] public section
@@ -32,12 +35,14 @@ def AvoidsSquares (T : ℕ → Prop) (n : ℕ) : Prop :=
 def FirstSquareDivisor (T : ℕ → Prop) (p n : ℕ) : Prop :=
   T p ∧ p ^ 2 ∣ n ∧ ∀ q < p, T q → ¬ q ^ 2 ∣ n
 
+/-- Every rejected positive integer is counted once, at its least excluded square divisor. -/
 private theorem sieve_partition (P T : ℕ → Prop) (N : ℕ) :
     positiveCount (fun n ↦ P n ∧ AvoidsSquares T n) N +
       ∑ p ∈ range (N+1), positiveCount (fun n ↦ P n ∧ FirstSquareDivisor T p n) N =
       positiveCount P N := by
   let I := Ioc 0 N
   let B := fun p ↦ I.filter (fun n ↦ P n ∧ FirstSquareDivisor T p n)
+  -- Cover the rejected set using the least index whose square divides each integer.
   have heq : (range (N+1)).biUnion B = (I.filter P).filter (fun n ↦ ¬ AvoidsSquares T n) := by
     ext n
     simp only [mem_biUnion, mem_range, B, mem_filter]
@@ -52,6 +57,7 @@ private theorem sieve_partition (P T : ℕ → Prop) (N : ℕ) :
       have hpN := (mem_Ioc.mp hn).2
       refine ⟨p, by nlinarith, hn, hP, hTp, hdvd, ?_⟩
       exact fun q hq hTq hd ↦ Nat.find_min hex hq ⟨hTq,hd⟩
+  -- Membership at two different indices would contradict minimality at the larger index.
   have hdis : Set.PairwiseDisjoint (↑(range (N+1))) B := by
     intro p _ q _ hne
     refine disjoint_left.mpr ?_
@@ -61,6 +67,7 @@ private theorem sieve_partition (P T : ℕ → Prop) (N : ℕ) :
     rcases lt_or_gt_of_ne hne with h | h
     · exact h₂.2.2 p h h₁.1 h₁.2.1
     · exact h₁.2.2 q h h₂.1 h₂.2.1
+  -- Add the disjoint rejected counts back to the survivors to recover the original count.
   have hc := congrArg Finset.card heq
   rw [card_biUnion hdis] at hc
   simp only [positiveCount_eq] at *
@@ -79,12 +86,14 @@ theorem tendsto_positiveCount_sieved (P T : ℕ → Prop) {a : ℝ} {b : ℕ →
     Tendsto (fun N : ℕ ↦ (positiveCount (fun n ↦ P n ∧ AvoidsSquares T n) N : ℝ) / N) atTop
       (𝓝 (a - ∑' p, b p)) := by
   let c := fun N p ↦ positiveCount (fun n ↦ P n ∧ FirstSquareDivisor T p n) N
+  -- Each rejected integer in the p-part is among the first floor(N/p²) multiples of p².
   have hle (N p : ℕ) : c N p ≤ N / p ^ 2 := by
     rw [← Nat.Ioc_filter_dvd_card_eq_div]
     dsimp only [c]
     rw [positiveCount_eq]
     exact card_le_card fun n hn ↦
       mem_filter.mpr ⟨(mem_filter.mp hn).1, (mem_filter.mp hn).2.2.2.1⟩
+  -- The series of inverse squares supplies one summable bound for every height N.
   have hts := tendsto_tsum_of_dominated_convergence
     (bound := fun p : ℕ ↦ 1 / (p : ℝ) ^ 2)
     (Real.summable_one_div_nat_pow.mpr (by decide : 1 < 2)) hB (by
@@ -102,6 +111,7 @@ theorem tendsto_positiveCount_sieved (P T : ℕ → Prop) {a : ℝ} {b : ℕ →
   apply (hA.sub hts).congr
   intro N
   have hc := sieve_partition P T N
+  -- At fixed height the infinite sum truncates, since no p larger than N can occur.
   have htail (p : ℕ) (hp : p ∉ range (N+1)) : (c N p : ℝ) / N = 0 := by
     have hpN : N < p := by simpa only [mem_range, not_lt, Nat.succ_le_iff] using hp
     have hpp : N < p ^ 2 := by nlinarith
@@ -113,10 +123,12 @@ theorem tendsto_positiveCount_sieved (P T : ℕ → Prop) {a : ℝ} {b : ℕ →
   apply sub_eq_iff_eq_add.mpr
   exact_mod_cast hc.symm
 
+/-- A common period for the square-divisibility tests through index `p`. -/
 private noncomputable def squareModulus (T : ℕ → Prop) (p : ℕ) : ℕ := by
   classical
   exact ∏ q ∈ (range (p+1)).filter T, (max q 1) ^ 2
 
+/-- Each square in the product defining the period is positive. -/
 private theorem squareModulus_pos (T : ℕ → Prop) (p : ℕ) : 0 < squareModulus T p := by
   apply Finset.prod_pos
   intro i _
@@ -130,6 +142,7 @@ theorem exists_period_firstSquareDivisor (T : ℕ → Prop) (hT : ∀ p, T p →
   let A := (range (p+1)).filter T
   let f := fun q : ℕ ↦ (max q 1)^2
   refine ⟨squareModulus T p, squareModulus_pos T p, ?_, ?_⟩
+  -- Prime divisors of the period are precisely among the primes used to form it.
   · intro q hq hd
     change q ∣ ∏ t ∈ A, f t at hd
     obtain ⟨t, ht, hqt⟩ := hq.prime.exists_mem_finset_dvd hd
@@ -139,6 +152,7 @@ theorem exists_period_firstSquareDivisor (T : ℕ → Prop) (hT : ∀ p, T p →
     rw [max_eq_left htp'.one_le] at hqt
     exact ⟨t, by simpa only [mem_range, Nat.lt_succ_iff] using htp, hTt,
       (Nat.prime_dvd_prime_iff_eq hq htp').mp (hq.dvd_of_dvd_pow hqt)⟩
+  -- Reduction modulo each square determines both divisibility at p and nondivisibility below p.
   · intro a b hab
     have heq (q : ℕ) (hqp : q ≤ p) (hTq : T q) : q^2 ∣ a ↔ q^2 ∣ b := by
       have hd : f q ∣ squareModulus T p :=
@@ -156,11 +170,13 @@ theorem exists_density_squarefree_periodic (P : ℕ → Prop) {M : ℕ} (hM : 0 
     (hP : ∀ {a b : ℕ}, a ≡ b [MOD M] → (P a ↔ P b)) :
     ∃ δ : ℝ, Tendsto (fun N : ℕ ↦
       (positiveCount (fun n ↦ P n ∧ Squarefree n) N : ℝ) / N) atTop (𝓝 δ) := by
+  -- The initial condition and the first rejected square have a common period M·L.
   have heach (p : ℕ) : ∃ x : ℝ, Tendsto (fun N : ℕ ↦
       (positiveCount (fun n ↦ P n ∧ FirstSquareDivisor Nat.Prime p n) N : ℝ)/N) atTop (𝓝 x) := by
     obtain ⟨L,hL,_,hl⟩ := exists_period_firstSquareDivisor Nat.Prime (fun _ h ↦ h) p
     exact ⟨_, tendsto_positiveCount_periodic _ (Nat.mul_pos hM hL) (fun h ↦
       and_congr (hP (h.of_dvd (dvd_mul_right _ _))) (hl (h.of_dvd (dvd_mul_left _ _))))⟩
+  -- Apply the infinite sieve to the resulting limits. Avoiding every prime square is square-freeness.
   choose b hb using heach
   refine ⟨(((range M).filter P).card : ℝ) / M - ∑' p, b p, ?_⟩
   simpa only [AvoidsSquares, Nat.squarefree_iff_prime_squarefree, sq] using

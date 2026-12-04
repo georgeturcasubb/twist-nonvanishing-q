@@ -2,7 +2,13 @@ module
 
 public import Diaconu.Rational.FamilyCounting
 
-/-! # Comparing properties away from a negligible exceptional set -/
+/-!
+# Comparing properties away from a negligible exceptional set
+
+For the density computations of §§6.1 and 6.5, the denominator is a finite
+family at each cutoff. Two conditions with density-zero symmetric difference
+have the same limiting proportion in that family.
+-/
 
 public section
 
@@ -18,10 +24,12 @@ variable {α : Type*} (D : ℝ → Finset α)
 @[expose] noncomputable def proportion (P : α → Prop) (X : ℝ) : ℝ :=
   (((D X).filter P).card : ℝ) / (D X).card
 
+/-- Both cardinalities are nonnegative, including at an empty cutoff. -/
 theorem proportion_nonneg (P : α → Prop) (X : ℝ) : 0 ≤ proportion D P X := by
   unfold proportion
   positivity
 
+/-- Filtering cannot select more elements than the denominator contains. -/
 theorem proportion_le_one (P : α → Prop) (X : ℝ) : proportion D P X ≤ 1 := by
   unfold proportion
   exact div_le_one_of_le₀ (Nat.cast_le.mpr (Finset.card_filter_le _ _)) (Nat.cast_nonneg _)
@@ -59,6 +67,7 @@ theorem tendsto_proportion_congr_off {P Q bad : α → Prop} {r : ℝ}
     (hbad : Tendsto (proportion D bad) atTop (𝓝 0))
     (hQ : Tendsto (proportion D Q) atTop (𝓝 r)) :
     Tendsto (proportion D P) atTop (𝓝 r) := by
+  -- The two counts can differ in either direction by at most the exceptional count.
   apply tendsto_of_tendsto_of_tendsto_of_le_of_le
     (g := fun X ↦ proportion D Q X - proportion D bad X)
     (h := fun X ↦ proportion D Q X + proportion D bad X)
@@ -71,12 +80,14 @@ theorem tendsto_proportion_congr_off {P Q bad : α → Prop} {r : ℝ}
     apply proportion_le_add_of_imp D
     exact fun d hd hp ↦ or_iff_not_imp_right.mpr (fun hb ↦ (h X d hd hb).mp hp)
 
+/-- On eventually nonempty cutoffs the complementary proportion tends to one minus the density. -/
 theorem tendsto_proportion_not {P : α → Prop} {r : ℝ}
     (hne : ∀ᶠ X : ℝ in atTop, (D X).Nonempty)
     (h : Tendsto (proportion D P) atTop (𝓝 r)) :
     Tendsto (proportion D (fun d ↦ ¬ P d)) atTop (𝓝 (1-r)) := by
   apply ((tendsto_const_nhds (x := (1 : ℝ))).sub h).congr'
   filter_upwards [hne] with X hn
+  -- Once the denominator is positive, the two complementary proportions add to one.
   have hc : ((D X).card : ℝ) ≠ 0 := Nat.cast_ne_zero.mpr (Finset.card_pos.mpr hn).ne'
   have hpart : (((D X).filter P).card : ℝ) + ((D X).filter (fun d ↦ ¬P d)).card = (D X).card := by
     exact_mod_cast Finset.card_filter_add_card_filter_not (s := D X) P

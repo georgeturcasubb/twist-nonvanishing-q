@@ -13,6 +13,11 @@ which the unnormalized degree-`p+1` Hecke operator acts by the coefficient
 `a_p` of the arithmetic Hasse–Weil series. This records the identification
 used in §6.2 in the unramified characterization of Jacquet–Langlands and
 strong multiplicity one.
+
+The spherical computation is the hypothesis identifying the chosen local
+data with the curve at good primes. Its correspondence with the classical
+transfer has not undergone specialist review. The proved nonvanishing
+ingredient of the period argument is Proposition 5.3.1 in `Toric.lean`.
 -/
 
 @[expose] public section
@@ -23,7 +28,8 @@ open Matrix
 
 noncomputable section
 
-/-- Representatives of the standard unramified Hecke double coset. -/
+/-- The `p + 1` right coset representatives of the standard unramified Hecke double coset.
+The `none` case corresponds to the point at infinity on the residue projective line. -/
 def heckeRepresentative (p : Nat.Primes) [Fact p.val.Prime] (a : Option (Fin p.val)) :
     GL (Fin 2) ℚ_[p.val] :=
   match a with

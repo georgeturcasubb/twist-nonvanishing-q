@@ -4,7 +4,13 @@ public import Diaconu.Rational.FiniteFamily
 import Diaconu.Rational.CorankEstimate
 import Diaconu.Rational.FamilyCounting
 
-/-! # Prescribed Selmer coranks in realized sign classes (Remark 5.4.2) -/
+/-!
+# Prescribed Selmer coranks in realized sign classes (Remark 5.4.2)
+
+The final paragraph of §5.4 uses parity in both directions. Once Smith
+removes coranks at least two, the sign distinguishes zero from one.
+Each input concerns Selmer coranks, so this argument applies to arbitrary curves.
+-/
 
 public section
 
@@ -28,6 +34,7 @@ theorem prescribedSelmerCorankDensity {ι : Type*} [Fintype ι] (E : ι → Rati
       ((D.filter (fun d ↦ ∀ i, corank (integerQuadraticTwist (E i) ⟨d.val, d.property.1⟩) =
         if positive i then 0 else 1)).card : ℝ) / D.card) atTop (𝓝 1) := by
   let r := fun i (d : TwistParameter) ↦ corank (integerQuadraticTwist (E i) ⟨d.val, d.property.1⟩)
+  -- Count large coranks in the unrestricted signed family for each curve first.
   let Z := fun i X ↦ (twistsUpTo X).filter (fun d ↦ 2 ≤ r i d)
   have hZ (i : ι) : Tendsto (fun X ↦ ((Z i X).card : ℝ) / X) atTop (𝓝 0) :=
     tendsto_card_squarefree_corank_ge_two_div corank (E i) (hDist i)
@@ -44,6 +51,7 @@ theorem prescribedSelmerCorankDensity {ι : Type*} [Fintype ι] (E : ι → Rati
     rw [prescribedTwistsUpTo, Finset.mem_filter] at hD
     obtain ⟨hdX, hsign, _⟩ := hD
     refine Finset.mem_biUnion.mpr ⟨i, Finset.mem_univ _, Finset.mem_filter.mpr ⟨hdX, ?_⟩⟩
+    -- A wrong corank at this coordinate must be at least two, by its prescribed parity.
     have hp : HasPositiveRootNumber (quadraticTwist (E i) d) ↔ Even (r i d) :=
       parity (integerQuadraticTwist (E i) ⟨d.val, d.property.1⟩)
     have h := hsign i
