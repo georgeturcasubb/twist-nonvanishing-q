@@ -5,7 +5,7 @@ public import Diaconu.Rational.PositiveDensity
 /-!
 # A progression for a finite family of prescribed signs
 
-Lines 333–383 of §§5.2–5.4 multiply a common seed by positive square-free
+The proofs in §§5.2–5.4 multiply a common seed by positive square-free
 integers congruent to one modulo a common period. The root-number input
 is periodicity for each curve. An extra modulus imposes the finite local
 conditions while the square-free sieve counts the allowed multipliers.

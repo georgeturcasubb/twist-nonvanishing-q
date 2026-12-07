@@ -15,7 +15,7 @@ Partition the integers excluded by the sieve by their least square divisor
 from a specified collection of primes. For a fixed prime this is a finite
 set of congruence conditions. Its contribution up to `N`, divided by `N`,
 is bounded by `1/p²`, independently of `N`. This proves the sieve step of
-Corollary 6.1.1(i), manuscript line 409, by summing the densities of the
+Corollary 6.1.1(i) by summing the densities of the
 disjoint excluded sets. Mathlib supplies convergence of the inverse-square
 series and dominated convergence for the sum.
 -/

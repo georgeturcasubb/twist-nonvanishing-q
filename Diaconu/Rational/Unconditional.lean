@@ -11,7 +11,7 @@ import Diaconu.Rational.TwoDivisionField
 /-!
 # Theorem 1.2.3: simultaneous central nonvanishing via the rank-zero Selmer converses
 
-In §4.2 of `rational-twists-final.tex`, parity and the rank-zero converses put every
+In §4.2, parity and the rank-zero converses put every
 positive-sign central zero in the large-corank exceptional set. Smith's two
 limits control this set even after restricting to square-free parameters.
 The common positive-sign lower bound from §3 then gives the pair conclusion.

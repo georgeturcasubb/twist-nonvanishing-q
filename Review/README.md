@@ -4,33 +4,58 @@ The public Lean proofs of Theorems 1.2.2 and 1.2.3 use explicit versions of resu
 in Adrian Diaconu's *Goldfeld's conjecture implies simultaneous non-vanishing*. Two
 separate declarations in this folder record the goals with only the printed hypotheses.
 They use `theorem_wanted`. The expanded hypotheses, exact conclusions and proof steps of the
-public theorems are compared with the final TeX in the two accompanying audits.
+public theorems are compared with the submission manuscript in the two accompanying audits.
 [Theorem 1.2.2](Pair.md) · [Theorem 1.2.3](Unconditional.md)
 
 ## Pinned sources
 
 Adrian Diaconu’s [paper (PDF)](../paper/paper.pdf) is a byte-for-byte copy of the supplied
-`rational-twists-final.pdf`. The corresponding TeX is kept locally. These fingerprints identify
+`rational-twists-submission.pdf`. The corresponding TeX is kept locally. These fingerprints identify
 the editions used in the review.
 
 | File | SHA-256 |
 | --- | --- |
-| `rational-twists-final.tex` | `e9db2259afd7331e7c7686461515f1ce1ddbaa96fa9953d170052e7e47fc0114` |
-| `rational-twists-final.pdf` | `450b7f06e4fab4c3b87fffce7ca4495a6f7fc447cc519acd1fb7149e635a214f` |
+| `rational-twists-submission.tex` | `8704f98eece9e52cf1f71937497ce199b6e6da2ddd1fb4fe7f423f6a6efe0541` |
+| `rational-twists-submission.pdf` | `7ffd673d789d57984931e6956b3f2a46df9b0b7926a605812bedf0273dc8cd96` |
 
 The supplied PDF displays Theorems 1.2.2 and 1.2.3 on page 3. Their TeX labels are
-`thm:goldfeld` and `thm:uncond`. Lines 95–104 and 169–175 give the counting and density
-conventions, lines 184–199 the twist and functional equation, lines 204–211 the periodicity
-and sign balance, and lines 216–229 the three Selmer inputs.
+`thm:goldfeld` and `thm:uncond`. Lines 96–105 and 170–176 give the counting and density
+conventions, lines 185–200 the twist and functional equation, lines 205–212 the periodicity
+and sign balance, and lines 217–230 the three Selmer inputs.
 
-The earlier local TeX had SHA-256
+The submission revision retains the statements and proofs of the numbered theorems, lemmas,
+propositions and corollaries from the 4 December review. In §1.3.1 the application summary now
+specifies the degree greater than one already required in Corollary 6.4.1 and in Lean.
+Section 6.5.1 makes the denominator of the cited FLPT density explicit. Section 6.5.3
+distinguishes the rank-zero converse in Corollary 6.5.2(i) from the additional rank-one
+density hypothesis in part (iii). [Multiquadratic theorem](../Diaconu/Rational/Multiquadratic.lean) · [Tiling theorem](../Diaconu/Rational/TilingNumbers.lean)
+
+The initial local TeX had SHA-256
 `b93cf189c4b940017a798c7f82c9a41cdcc3f356cc034812c9c5f59ba2e9a717` and the earlier
 PDF had `5beb3792a1d1e60879946dfc2d8033ab54c7c7ff6e88ec178169575bb98fe109`. In that
 edition the pair results were Theorems 1.1.5 and 1.1.6. The earlier review also pinned the
 October 7 introduction of the OpenAI preprint, SHA-256
 `adf4b79dafca784ddc4f114e94a69def81aae36d1dfba0aa98cf9d4f21f1ca7e`. Its statement
-contains the two individual rank densities recalled in the final manuscript's Remark 1.2.4.
+contains the two individual rank densities recalled in the submission manuscript's Remark 1.2.4.
 [OpenAI, Theorem 1.2, October 7 edition](https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/preprints/Goldfelds-analytic-density-conjecture-and-the-2-converse-for-elliptic-curves-October-7-2026/build/sections/00-introduction.tex)
+
+## Submission manuscript review, 7 December 2026
+
+Independent comparisons found all 14 numbered results and all 13 proof environments
+byte-for-byte identical in the two TeX editions. The two main statements were also checked
+on page 3 of the supplied PDF. The binder-by-binder audits record the assumptions used by
+each Lean proof. [Analytic theorem](Pair.md) · [Geometric theorem](Unconditional.md)
+
+A fresh checkout started with empty project build artifacts and cached dependencies at the
+nine revisions in the Lake manifest. All 60 library modules and seven review modules built.
+The 53 axiom guards passed. Lean’s kernel replayed every library module, including its
+private declarations, against its imports. The README checker matched all 37 Lean displays.
+
+The local Palomar check compared the two relative theorem signatures and their definitions.
+Lean and NanoDa accepted the solution, and a separate con-ron replay accepted all 62,357
+declarations in the proof export. This check ran on macOS with Comparator’s Linux-specific
+process sandbox disabled. Palomar runs its own verification after submission.
+[Challenge](../Challenge.lean) · [Solution](../Solution.lean) · [Comparator configuration](../comparator.json) · [Formalization metadata](../formalization.yaml)
 
 ## The checks in this folder
 
@@ -42,14 +67,14 @@ contains the two individual rank densities recalled in the final manuscript's Re
 | [FamilyCheck](FamilyCheck.lean) | Checks a purely analytic instance of Corollary 5.2.1 and obtains the one-curve exceptional estimates using only the CM or only the abelian converse for the twists of that curve. |
 | [Axioms](Axioms.lean) | Lean reports the kernel axioms used by the named results. The expected lists are enforced by message guards. |
 
-## Extensions and applications in the final manuscript
+## Extensions and applications in the submission manuscript
 
-**§5.1, lines 319–328.** The proof of the two theorems uses the union of the positive-sign
+**§5.1, lines 320–329.** The proof of the two theorems uses the union of the positive-sign
 central-zero sets. For the reverse implication in Remark 5.1.1, the diagonal pair recovers
 the rank-zero half-density. The finite-family generalization below allows repeated and
 isogenous curves. [Pair proof](../Diaconu/Rational/RankZero.lean) · [Converse](../Diaconu/Rational/DiagonalDensity.lean)
 
-**§§5.2–5.4, lines 331–389.** A fixed finite family shares one square-free seed. On each
+**§§5.2–5.4, lines 332–390.** A fixed finite family shares one square-free seed. On each
 positive-sign coordinate independently one may use CM, abelian two-division field, or
 rank-zero density one half. A geometric branch takes parity for the twists of that curve, its own Smith distribution, and only its applicable converse. The analytic branch takes the density, sign balance and functional equation. On a negative-sign coordinate Proposition 5.4.1 instead
 requires rank-one density one half. The limit is relative to the parameters realizing
@@ -57,12 +82,12 @@ the complete prescribed sign pattern. Prescribed places compare the quotient wit
 a square in the actual real or p-adic field, including at the prime two and primes
 dividing the seed. Hensel's lemma and positive real square roots justify the enlarged
 progression. The empty set of places gives the unrestricted family.
-In Remark 5.4.2 (line 389), full parity in (S1) and the separate (S2) distributions
+In Remark 5.4.2 (line 390), full parity in (S1) and the separate (S2) distributions
 give Selmer corank zero at every positive sign and one at every negative sign for
 almost every parameter in the realized class. This conclusion applies to arbitrary curves.
 [Family theorems](../Diaconu/Rational/FiniteFamily.lean) · [Local squares](../Diaconu/Rational/LocalTwists.lean) · [Progressions](../Diaconu/Rational/FamilyProgression.lean) · [Selmer coranks](../Diaconu/Rational/SelmerPatterns.lean)
 
-**§6.1, lines 396–415.** For every pair the simultaneous-positive twists have a density
+**§6.1, lines 397–416.** For every pair the simultaneous-positive twists have a density
 among all signed square-free parameters. Both signs of the integer are counted even when
 the compatible family is empty. The proof sums the densities excluded at successive prime
 squares, with the contribution at each prime bounded by its inverse square. With any of
@@ -76,7 +101,7 @@ geometric elliptic-curve points, locally coboundaries at the real place and ever
 finite prime, modulo global coboundaries. Local coboundaries use points over the
 algebraic closure of the completion. [Density theorem](../Diaconu/Rational/PairDensity.lean) · [Square-free sieve](../Diaconu/Rational/SquarefreeDensity.lean) · [Special cases](../Diaconu/Rational/DiagonalDensity.lean) · [Product arithmetic](../Diaconu/Rational/ProductArithmetic.lean)
 
-**§6.2, lines 418–426.** `Toric.apConjecture13ForEllipticPair` supplies infinitely many
+**§6.2, lines 419–427.** `Toric.apConjecture13ForEllipticPair` supplies infinitely many
 simultaneously nonvanishing twists of E and its twist by m, with the local characters of a common
 positive-sign seed. It takes only the arithmetic inputs. The packet theorem uses this result
 between AP’s sign and local-matching implication, the Waldspurger implication, and AP’s packet
@@ -96,7 +121,7 @@ the division case. Lean checks the deduction from real square-integrability to t
 existence of a distinguished place. The real representation and its classical identification
 are external. [Formal local condition](../Diaconu/Rational/ToricLocal.lean) · [AP, Theorem 1.4](https://www.math.iitb.ac.in/~dprasad/comp2013.pdf#page=6) · [AP, Lemma 10.5 and proof of Lemma 10.1](https://www.math.iitb.ac.in/~dprasad/comp2013.pdf#page=28) · [Humphries, Example 5.2](https://doi.org/10.1017/S1474748024000227) · [Voight, §2.4](https://link.springer.com/chapter/10.1007/978-3-030-56694-4_2)
 
-**§6.3, lines 430–445.** The denominator indexes imaginary quadratic fields by negative
+**§6.3, lines 431–446.** The denominator indexes imaginary quadratic fields by negative
 square-free radicands. At each prime of bad reduction for some curve in the family the
 radicand must be a local square. Bad reduction is defined on the p-adic minimal model,
 and finiteness of the set of such primes is proved from the original coefficients and
@@ -114,7 +139,7 @@ conjugates and proves that a nonzero height forces infinite order. This theorem 
 such data. Identifying the given point with the image of a conductor-one Heegner point under
 a modular parametrization is external. [Trace and height identity](../Diaconu/Rational/HeegnerPoints.lean)
 
-**§6.4, lines 453–474.** The field is a nontrivial totally real number field given by a
+**§6.4, lines 454–475.** The field is a nontrivial totally real number field given by a
 basis of products of independent square roots. The complete splitting condition uses
 an embedding in the rational p-adic field at 2 and at every actual bad prime of the curve.
 The caller supplies the root-number locality property at those places and Artin
@@ -124,22 +149,26 @@ a negative rational sign gives vanishing order at least the degree. Non-vanishin
 relative density one at the positive rational signs and density one half in the full
 signed family. Sign balance and modularity enter the factor and density arguments. The analytic route has no Selmer premise. [Number-field models and hypotheses](../Diaconu/Rational/MultiquadraticDefinitions.lean) · [Factor calculation](../Diaconu/Rational/MultiquadraticFactors.lean) · [Density theorem](../Diaconu/Rational/Multiquadratic.lean)
 
-**§6.5, lines 478–502.** The base curve is the actual equation `y² = x(x−1)(x+3)`.
+**§6.5, lines 479–507.** The base curve is the actual equation `y² = x(x−1)(x+3)`.
 The counting family here consists of **positive** square-free integers. The square-free
 sieve and the Chinese remainder theorem give equal density to the 48 admissible classes
 modulo 72, of which 14 map to the five indicated classes modulo 24. This proves their
 fraction 7/24. The single class 7 modulo 24 has three admissible lifts and fraction
 1/16. In §6.5.1 the signs on that class, parity, the one-curve corank distribution
 and the abelian two-division converse give density one for simultaneous non-vanishing
-within that class in the usual size ordering. The comparison to the cited FLPT result
-uses a different iterated limit that fixes the number of prime factors first.
+within that class in the usual size ordering. FLPT’s cited density of 0.144394… concerns
+odd analytic Tate–Shafarevich orders within the same class. Their size limit fixes the
+number of prime factors, which then tends to infinity.
 Using the cited root-number table, the two central values are simultaneously
 nonzero for almost every parameter in those classes, and at least one vanishes for every
 other positive parameter. The geometric predicate uses a dissection of a nondegenerate
 equilateral triangle into congruent Euclidean triangles with disjoint interiors. The
 cited criterion relating dissections to infinite-order rational points applies above 3,
 and those initial parameters make no difference to the limits. The lower density of
-non-tiling numbers is at least 7/24 using Kolyvagin. Rank-one half-density for this curve
+non-tiling numbers is at least 7/24 using Kolyvagin. Section 6.5.3 also sketches a direct
+argument for this bound from Selmer parity, distribution and the inequality between
+Mordell–Weil rank and Selmer corank. Lean follows the proof using Kolyvagin.
+Rank-one half-density for this curve
 and the rank-one Gross–Zagier–Kolyvagin implication give exact tiling density 17/24.
 [Curve and triangles](../Diaconu/Rational/TilingCurve.lean) · [Residue density](../Diaconu/Rational/TilingResidueDensity.lean) · [The progression in §6.5.1](../Diaconu/Rational/TilingSeven.lean) · [Corollary 6.5.2](../Diaconu/Rational/TilingNumbers.lean)
 
@@ -189,7 +218,9 @@ The two manuscript-only statements in the review library remain open targets.
 The README checker matched both main statements against the compiled review examples,
 all 14 displayed extension and application statements against their declaration headers,
 and every other Lean excerpt against its source. It also checked the relative file links.
-Both supplied manuscript files matched the SHA-256 fingerprints above.
+The 4 December checks used the then-current TeX (SHA-256
+`e9db2259afd7331e7c7686461515f1ce1ddbaa96fa9953d170052e7e47fc0114`) and PDF
+(`450b7f06e4fab4c3b87fffce7ca4495a6f7fc447cc519acd1fb7149e635a214f`).
 
 ### Second independent check, 4 December 2026
 

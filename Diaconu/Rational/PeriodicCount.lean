@@ -11,7 +11,7 @@ import Mathlib.Tactic
 Counting on `(0,N]` keeps multiples of a square bounded by `N/p²` without
 an endpoint error. Each residue class of a positive modulus has density
 the reciprocal of the modulus. These counts give the periodic part of the
-square-free sieve in Corollary 6.1.1 (manuscript line 409). They use the
+square-free sieve in Corollary 6.1.1(i). They use the
 interval count from Mathlib.
 -/
 

@@ -11,7 +11,7 @@ public import Mathlib.NumberTheory.NumberField.InfinitePlace.TotallyRealComplex
 
 A presentation lists independent rational square roots whose square-free
 monomials form a basis of the number field. Each subset of the generators
-indexes the corresponding product of quadratic characters (lines 463–467).
+indexes the corresponding product of quadratic characters in the Artin factorization of Corollary 6.4.1.
 The field presentation, root-number locality from CKD and Artin factorization
 are inputs. The local square-class comparison follows from the basis.
 -/
@@ -89,7 +89,7 @@ def SplitsInMultiquadraticField (F : Type*) [Field F] (p : Nat.Primes) : Prop :=
   Nonempty (F →+* ℚ_[p.val])
 
 /-- Cowland Kellock–Dokchitser, proof of Theorem 2.13(i), as used in Remark
-5.3.2 and line 469. The root number depends only on the square classes at
+5.3.2 and Corollary 6.4.1. The root number depends only on the square classes at
 infinity, at two and at primes of bad reduction of this particular curve.
 These finite primes are exactly those dividing twice its conductor. -/
 def RootNumberLocalityFor (E : RationalEllipticCurve) : Prop :=

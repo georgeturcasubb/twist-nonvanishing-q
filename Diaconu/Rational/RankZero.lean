@@ -8,7 +8,7 @@ import Diaconu.Rational.PositiveDensity
 /-!
 # Simultaneous non-vanishing from the rank-zero density
 
-Lemma 4.1.1 (lines 284–296) subtracts the number of rank-zero twists from the number of
+Lemma 4.1.1 subtracts the number of rank-zero twists from the number of
 positive-sign twists. Both have density one half among all signed square-free
 parameters. Theorem 1.2.2 applies the resulting estimate to the two curves.
 -/
@@ -162,7 +162,7 @@ theorem tendsto_negativeRankExceptions_of_rankOneDensity {E : RationalEllipticCu
   congr! 5
 
 open Classical in
-/-- **Theorem 1.2.2** (`thm:goldfeld`, final manuscript, lines 106–110).
+/-- **Theorem 1.2.2** (`thm:goldfeld`).
 Assume rank-zero density one half for each curve and a single common
 positive-sign twist. The functional equations (§2.1.2), periodicity and
 positive-sign densities (§2.2.1) are explicit literature inputs. -/
@@ -196,7 +196,7 @@ theorem GoldfeldDensityFor.rankOne {E : RationalEllipticCurve} (h : GoldfeldDens
     AnalyticRankDensityFor E 1 := h 1
 
 open Classical in
-/-- Remark 1.2.4 (lines 116–122). Granting the announced densities for all
+/-- Remark 1.2.4. Granting the announced densities for all
 curves supplies the rank-zero hypotheses of Theorem 1.2.2 for any pair. -/
 theorem simultaneousNonvanishingOfGoldfeldAnalyticDensity (h : GoldfeldAnalyticDensity)
     (E₁ E₂ : RationalEllipticCurve)

@@ -11,8 +11,11 @@ The two twists have positive sign throughout the progression by FLPT's
 root-number calculation. Smith's corank estimate for the one curve controls
 both the parameter and its negative. Counting the three admissible lifts
 modulo 72 gives this progression positive density in the size ordering.
-This proves the assertion at manuscript line 481, using parity and the
-rank-zero converse for the abelian two-division field of this curve.
+This proves the ordinary density-one assertion of §6.5.1 using parity and the
+rank-zero converse for this curve. FLPT give relative density 0.144394… within
+this congruence class for twists with both analytic Tate–Shafarevich orders odd.
+They first take the size limit at a fixed number of prime factors, then let
+that number tend to infinity.
 -/
 
 public section

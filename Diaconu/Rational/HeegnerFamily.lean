@@ -9,7 +9,7 @@ import Mathlib.NumberTheory.LSeries.PrimesInAP
 /-!
 # Imaginary quadratic fields satisfying the Heegner splitting condition
 
-Lines 430–442 of Corollary 6.3.1 index the fields by their unique negative
+Corollary 6.3.1(i) indexes the fields by their unique negative
 square-free radicands. A prime splits precisely when the radicand is a square
 in its completion. Dirichlet supplies a seed and the progression sieve gives
 a linear lower bound in both orderings. These counts are independent of

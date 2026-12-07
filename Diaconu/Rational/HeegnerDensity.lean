@@ -24,7 +24,7 @@ the two possibilities. Modularity supplies a signed equation. -/
 noncomputable def rootSignUnit (W : WeierstrassCurve ℚ) : ℤˣ :=
   if HasPositiveRootNumber W then 1 else -1
 
-/-- The arithmetic sign input in line 440 of Corollary 6.3.1(i). The bad primes
+/-- The arithmetic sign input in the proof of Corollary 6.3.1(i). The bad primes
 of this curve split, so the two signs above each of them agree (Cowland
 Kellock–Dokchitser, Lemma 2.8). Good finite places contribute one and the
 complex place contributes minus one. The base-change factorization therefore

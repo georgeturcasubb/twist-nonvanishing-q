@@ -7,7 +7,7 @@ public import Mathlib.AlgebraicGeometry.EllipticCurve.Reduction
 /-!
 # Bad reduction at rational primes
 
-Corollaries 6.3.1 and 6.4.1 (lines 431 and 454) use the prime support of a
+Corollaries 6.3.1 and 6.4.1 use the prime support of a
 conductor. A prime belongs to this support exactly when the minimal model
 over its completion has bad reduction. We prove that only finitely many
 primes occur by bounding the denominators of the coefficients and of the

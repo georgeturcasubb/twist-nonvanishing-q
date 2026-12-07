@@ -8,7 +8,7 @@ public import Diaconu.Rational.DensityComparison
 
 On two copies of one curve, simultaneous nonvanishing means rank zero.
 The relative proportion on positive signs is multiplied by their signed
-half-density to recover the absolute density in Remark 5.1.1 (lines 325–326).
+half-density to recover the absolute density in Remark 5.1.1.
 -/
 
 public section

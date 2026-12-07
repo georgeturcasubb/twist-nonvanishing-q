@@ -7,7 +7,7 @@ import Diaconu.Rational.FunctionalEquation
 /-!
 # The factors of the base-change L-function in Corollary 6.4.1
 
-Lines 463–469 use the splitting hypotheses and CKD locality to equate
+The proof of Corollary 6.4.1 uses the splitting hypotheses and CKD locality to equate
 the rational root numbers. Their product is positive because the field
 degree is even. Artin factorization identifies the product of the rational
 factors with the continuation of the base change.

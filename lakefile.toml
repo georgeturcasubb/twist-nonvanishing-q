@@ -12,3 +12,9 @@ name = "Diaconu"
 [[lean_lib]]
 name = "Review"
 globs = ["Review.+"]
+
+[[lean_lib]]
+name = "Challenge"
+
+[[lean_lib]]
+name = "Solution"

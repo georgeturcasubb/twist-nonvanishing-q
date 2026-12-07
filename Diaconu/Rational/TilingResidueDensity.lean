@@ -10,7 +10,7 @@ After excluding squares of primes at least five, every residue class modulo
 72 has the same density. The other prime squares exclude the classes divisible
 by four or nine. Fourteen of the 48 surviving classes lie above the five
 tiling residues modulo 24, and three lie above seven. This is the arithmetic
-argument at lines 495–497 of Corollary 6.5.2. The counts follow from the
+argument in the proof of Corollary 6.5.2(i). The counts follow from the
 square-free sieve and the Chinese remainder theorem.
 -/
 

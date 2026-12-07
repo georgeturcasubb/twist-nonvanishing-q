@@ -7,7 +7,7 @@ public import Diaconu.Rational.Counting
 
 The same size argument applies to a pair, a fixed finite family or a
 family with prescribed local conditions. Only the linear lower bound and
-the size estimates on exceptions are used (lines 319–389).
+the size estimates on exceptions are used in §§5.1–5.4.
 -/
 
 public section

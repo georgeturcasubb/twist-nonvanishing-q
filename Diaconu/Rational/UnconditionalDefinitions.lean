@@ -10,7 +10,7 @@ public import Mathlib.RingTheory.MvPolynomial.Homogeneous
 /-!
 # The two geometric hypotheses of Theorem 1.2.3 over ℚ
 
-Geometric hypotheses of `thm:uncond` in `paper/rational-twists-final.tex`, lines 112–114.
+Geometric hypotheses of Theorem 1.2.3 (`thm:uncond`).
 The two geometric alternatives are described in §2.1.1.
 
 Each curve in Theorem 1.2.3 has complex multiplication or abelian two-division field. Mathlib

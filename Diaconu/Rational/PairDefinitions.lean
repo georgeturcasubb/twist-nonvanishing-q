@@ -7,8 +7,8 @@ public import Mathlib.Data.Int.ModEq
 /-!
 # Root numbers, common positive twists and central values (§§1.2.1, 2.1.2, 2.2.1)
 
-Definitions needed to state Theorem 1.2.2 (`thm:goldfeld`, rational-twists-final.tex, lines 106–110).
-The analytic normalization and functional equation are in lines 192–199.
+Definitions needed to state Theorem 1.2.2 (`thm:goldfeld`).
+The analytic normalization and functional equation are in §2.1.2.
 
 * `IsHasseWeilLFunction W L` says that `L` is the entire continuation of the Hasse–Weil series
   of `W`.

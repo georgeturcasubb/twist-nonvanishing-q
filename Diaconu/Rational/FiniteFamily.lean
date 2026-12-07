@@ -8,7 +8,7 @@ import Diaconu.Rational.FamilyProgression
 /-!
 # Finite families with prescribed signs and local conditions (§§5.2–5.4)
 
-At lines 333–353 and 365–375, one twist realizing the prescribed signs
+In §§5.2–5.4, one twist realizing the prescribed signs
 gives a progression on which all
 signs and local characters agree. Its square-free parameters give the
 linear lower bound in the denominator of Proposition 5.4.1. For the
@@ -134,7 +134,7 @@ theorem finiteFamilyNonvanishingAtPlaces (hPer : ∀ i, RootNumberPeriodicFor (E
   exact ⟨fun he ↦ hd.2 (Subtype.ext he), hd.1⟩
 
 attribute [-instance] Fintype.decidableForallFintype in
-/-- **Corollary 5.2.1** (lines 333–344). Among the twists where every
+/-- **Corollary 5.2.1**. Among the twists where every
 root number is positive, almost all have nonzero central value for every
 curve. Infinitely many of these twists are nontrivial. -/
 theorem finiteFamilyNonvanishing (hPer : ∀ i, RootNumberPeriodicFor (E i))

@@ -6,7 +6,7 @@ public import Diaconu.Rational.FamilyInputs
 /-!
 # The absolute density of simultaneous non-vanishing
 
-Corollary 6.1.1 (lines 398–412) uses all signed square-free parameters in its denominator.
+Corollary 6.1.1 uses all signed square-free parameters in its denominator.
 The periodic signs give a density for the simultaneous positive signs even
 when that family is empty. Under the three alternatives, the non-vanishing
 and simultaneous-positive counts differ by only `o(X)`.

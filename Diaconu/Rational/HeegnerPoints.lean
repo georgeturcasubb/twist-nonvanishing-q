@@ -9,7 +9,7 @@ public import Mathlib.FieldTheory.Galois.Abelian
 /-!
 # Heegner traces and the Gross–Zagier implication
 
-Lines 434 and 444 of Corollary 6.3.1(ii) apply the Gross–Zagier height
+The proof of Corollary 6.3.1(ii) applies the Gross–Zagier height
 identity to the trace of a conductor-one Heegner point under a modular
 parametrization. The Lean implication applies to any point over the Hilbert
 class field whose Galois trace satisfies that identity. The modular origin

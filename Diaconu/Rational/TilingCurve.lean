@@ -8,7 +8,7 @@ import Mathlib.Algebra.Polynomial.Splits
 /-!
 # The tiling-number curve and congruent triangular dissections (§6.5)
 
-At lines 478–483 the paper fixes one curve and uses ordinary positive
+Section 6.5.1 fixes one curve and uses ordinary positive
 square-free parameters. It defines tilings by Euclidean dissections.
 The equivalence to positive Mordell–Weil rank is a separate cited input.
 -/

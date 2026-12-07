@@ -8,7 +8,7 @@ import Diaconu.Rational.FamilyProgression
 /-!
 # Rational twists over a multiquadratic field (Corollary 6.4.1)
 
-In lines 469–473 every character factor has the same rational root number
+In the proof of Corollary 6.4.1, every character factor has the same rational root number
 by CKD locality. Artin factorization identifies their product with the
 base-change L-function. The field degree
 is even. At a positive rational twist, the exceptions for each character

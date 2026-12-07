@@ -7,7 +7,7 @@ import Mathlib.Data.Rat.Squarefree
 /-!
 # Multiplication on signed square-free parameters (§6.4)
 
-Line 471 of Corollary 6.4.1 pulls back single-curve exceptional sets along
+The proof of Corollary 6.4.1(iii) pulls back single-curve exceptional sets along
 multiplication by a fixed rational square class. The map is an involution
 on the canonical representatives and enlarges heights by at most a constant.
 These two facts give the required count without a density assumption on

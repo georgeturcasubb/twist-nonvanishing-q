@@ -6,7 +6,7 @@ import Diaconu.Rational.TilingResidueDensity
 /-!
 # Central values and triangular dissections (Corollary 6.5.2)
 
-Lines 486–502 use the FLPT root-number table to single out five residue classes for which both
+Corollary 6.5.2 uses the FLPT root-number table to single out five residue classes for which both
 twists, by `d` and by `-d`, have positive sign. Smith, Monsky and the
 abelian-two-division converse give rank zero for both twists away from an
 exceptional set of density zero. Kolyvagin's theorem then excludes a tiling.

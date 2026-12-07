@@ -13,7 +13,7 @@ The Tate–Shafarevich set is the carrier of the group of locally trivial
 continuous Galois one-cocycles modulo global coboundaries. Local triviality
 uses points over the algebraic closure of the completion, at every place of ℚ.
 For a product both the point group and the cocycle conditions are componentwise.
-The input at manuscript line 415 is Kolyvagin for each individual factor.
+Section 6.1.2 applies Kolyvagin’s theorem to each individual factor.
 -/
 
 @[expose] public section

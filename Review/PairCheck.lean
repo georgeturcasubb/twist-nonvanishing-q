@@ -5,10 +5,9 @@ import Diaconu
 /-!
 # Statement check for Theorem 1.2.2
 
-This example applies the public theorem to the two conclusions at lines 106–110 of
-`paper/rational-twists-final.tex`. The predicates below spell out the analytic functions,
-the plus sign in the functional equation (lines 192–199), and the signed periodicity
-input (lines 204–211).
+This example applies the public theorem to the two conclusions of Theorem 1.2.2.
+The predicates below spell out the analytic functions, the plus sign in the
+functional equation (§2.1.2), and the signed periodicity input (§2.2.1).
 -/
 
 namespace Diaconu.Rational

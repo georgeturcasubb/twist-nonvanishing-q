@@ -13,7 +13,7 @@ In Proposition 5.3.1 the characters of two square classes agree at a place
 exactly when their quotient is a square in the corresponding completion of ℚ.
 A positive multiplier congruent to one modulo the odd primes in the prescribed
 set and modulo eight at the prime two is a square at all the prescribed places.
-The proof at lines 352–354 uses the p-adic Hensel lemma proved in Mathlib.
+The proof of Proposition 5.3.1 uses the p-adic Hensel lemma proved in Mathlib.
 -/
 
 @[expose] public section

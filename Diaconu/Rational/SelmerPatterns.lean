@@ -20,7 +20,7 @@ open Filter Classical
 open scoped Topology
 
 attribute [-instance] Fintype.decidableForallFintype in
-/-- Remark 5.4.2, lines 386–390. For arbitrary curves, Smith's distribution
+/-- Remark 5.4.2. For arbitrary curves, Smith's distribution
 and Monsky's parity force corank zero at positive signs and corank one at
 negative signs for almost every twist in each realized class. The same proof
 allows finite local restrictions; use `S = ∅` for the sign class alone. -/

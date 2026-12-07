@@ -7,7 +7,7 @@ import Mathlib.Analysis.SpecificLimits.FloorPow
 /-!
 # Passing from positive integers to signed square-free parameters
 
-In the proof of Corollary 6.1.1(i) (line 409), the root numbers may depend
+In the proof of Corollary 6.1.1(i), the root numbers may depend
 on the sign of the twisting parameter. Count positive and negative parameters
 separately by their absolute values. The sieve in §3 gives a positive linear
 lower bound, which suffices to normalize by the total number of twists.

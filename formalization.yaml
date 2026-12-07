@@ -1,0 +1,87 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+version: v0.4
+project:
+  name: Simultaneous non-vanishing for pairs of quadratic twists over ℚ
+  description: >-
+    Lean verifies two conditional results of Adrian Diaconu for pairs of elliptic curves
+    over ℚ admitting a common twist of root number +1 on both curves. The first assumes
+    rank-zero twist density one half for each curve and the cited analytic inputs. The
+    second allows each curve independently to have complex multiplication or abelian
+    two-division field and uses explicit root-number and Selmer hypotheses. In either
+    case, among signed square-free twists with both signs positive, ordered by absolute
+    value, the fraction with both central L-values nonzero tends to one. In particular,
+    infinitely many twists have simultaneous non-vanishing.
+  authors: ["George-Cătălin Țurcaș"]
+  responsible_maintainers: ["George-Cătălin Țurcaș"]
+  license: Apache-2.0
+classification:
+  arxiv: [math.NT]
+  msc2020: ["11G05", "11G40"]
+sources:
+  - title: "Goldfeld's conjecture implies simultaneous non-vanishing"
+    authors: ["Adrian Diaconu"]
+    type: manuscript
+    relationship: formalizes
+    id: "sha256:7ffd673d789d57984931e6956b3f2a46df9b0b7926a605812bedf0273dc8cd96"
+    location: "paper/paper.pdf, Theorems 1.2.2 and 1.2.3 (page 3), §§2–5.1"
+    note: The source is the author's submission manuscript. The repository code license excludes this PDF.
+status:
+  scope: >-
+    The two compared declarations prove the relative forms of Theorems 1.2.2 and 1.2.3.
+    Lean proves a linear lower bound for the common positive-sign family, bounds the
+    exceptional sets for the individual curves, and deduces the joint density and infinitude.
+    The library also covers extensions and applications in §§5–6 with their own stated inputs.
+    The Comparator configuration selects only the two pair results.
+  sorry_count: 0
+  sorry_in_definitions: 0
+  axioms: [propext, Classical.choice, Quot.sound]
+alignment:
+  namespace: Diaconu.Rational
+  statements:
+    - source: "Theorem 1.2.2 (thm:goldfeld)"
+      lean: Diaconu.Rational.simultaneousNonvanishingOfRankZeroDensity
+      module: Diaconu.Rational.RankZero
+      status: proved relative to the cited arithmetic inputs
+      note: >-
+        For each curve the rank-zero density is taken over all signed square-free twists.
+        The proof also takes per-curve root-number periodicity, density one half for the
+        positive sign, and the modular functional equation for its twists.
+    - source: "Theorem 1.2.3 (thm:uncond)"
+      lean: Diaconu.Rational.simultaneousNonvanishingOfCMOrAbelianTwoDivisionFieldOfSelmerInputs
+      module: Diaconu.Rational.Unconditional
+      status: proved relative to the cited arithmetic inputs
+      note: >-
+        The geometric alternative is chosen separately for each curve. Along with root-number
+        periodicity, Lean takes a common natural-valued corank function, the needed direction
+        of parity, Smith's distribution on all nonzero integer twist parameters for each
+        curve, and the two rank-zero converse implications. This gives the same conclusion
+        without assuming an analytic rank density.
+fidelity:
+  divergences: >-
+    The proofs take the cited results above as hypotheses. The geometric proof abstracts
+    the 2-power Selmer corank by its needed properties. The goals with only the printed
+    hypotheses are recorded with theorem_wanted in Review/Pair.lean and
+    Review/Unconditional.lean and remain open. The two deliberate proof holes in
+    Challenge.lean specify the comparison targets. Solution.lean exports their proofs.
+    The source audits in Review/ and docs/ERRATA-AND-DEVIATIONS.md give the translation
+    choices and the qualifications for the applications.
+automation:
+  methods:
+    - method: agent
+      framework: OpenAI Codex
+      models: ["OpenAI GPT"]
+      tool_setup: Lean 4, Mathlib, Lake, and Scott Armstrong's LeanAutoformalizationSkills.
+      prompting_notes: >-
+        George-Cătălin Țurcaș supervised the development. Agents compared proposed statements
+        with the manuscript, developed the proofs, and checked the declarations and documentation.
+    - method: agent
+      models: ["Anthropic Claude"]
+      tool_setup: Independent statement review, clean Linux builds, and axiom checks of earlier revisions.
+  spend_usd: not tracked
+review:
+  status: agent-reviewed
+  reviewers: ["Anthropic Claude", "OpenAI Codex agents"]
+  notes: >-
+    Review/README.md records the revisions examined in the independent Linux checks.
+    For the submission manuscript, separate agents compared the numbered results,
+    both theorem interfaces, and the README against the supplied source.

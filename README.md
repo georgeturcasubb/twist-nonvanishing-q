@@ -1,6 +1,6 @@
 # Goldfeld’s conjecture implies simultaneous non-vanishing
 
-**Paper author: Adrian Diaconu** · [Read the paper (PDF)](paper/paper.pdf)
+**Paper author: Adrian Diaconu** · [Read the submission manuscript (PDF)](paper/paper.pdf)
 
 This Lean 4 companion follows the paper section by section.
 Take two elliptic curves over ℚ and twist both by the same nonzero square-free integer d. If
@@ -22,9 +22,10 @@ the seed d₀ may share primes with either conductor. Its central values may van
 | Theorem 1.2.2 | A common positive-sign seed, and rank-zero twist density 1/2 for each curve | Relative density one and infinitely many twists |
 | Theorem 1.2.3 | A common positive-sign seed, and each curve has complex multiplication or abelian two-division field | The same conclusion |
 
-The theorem and section numbers below follow the paper. The Lean proofs use the cited results
-listed under [What is assumed](#what-is-assumed). The [review notes](Review/README.md)
-compare the two main Lean statements with the paper.
+Lean proves both implications with the cited arithmetic results as explicit hypotheses.
+The statements with only the hypotheses printed on page 3 remain open in the review library.
+The review records the fingerprints of the submission manuscript and compares each hypothesis
+and conclusion. [What is assumed](#what-is-assumed) · [Source and statement checks](Review/README.md#pinned-sources)
 
 ## Finding your way
 
@@ -352,7 +353,7 @@ theorem rationalTwistsOverMultiquadratic (E : RationalEllipticCurve)
 
 For the curve y² = x(x−1)(x+3), count **positive** square-free d in the ordinary size ordering. Almost every d congruent to 7 modulo 24 gives nonzero values on both twists by d and −d. This single class has density 1/16. Across the five classes 1, 2, 3, 7 and 14 modulo 24 the proportion with two nonzero values again tends to one, and at least one value vanishes for every d outside them. The 14 admissible lifts out of 48 modulo 72 give absolute density 7/24. [The class 7](Diaconu/Rational/TilingSeven.lean) · [The residue calculation](Diaconu/Rational/TilingResidueDensity.lean)
 
-A tiling number admits a dissection of an equilateral triangle into d times a square number of congruent triangles. The lower density of non-tiling numbers is at least 7/24. Assuming rank-one twist density for this curve, the density of tiling numbers is exactly 17/24. The second part uses Kolyvagin, and only the third part needs the rank-one density. These deductions use the quoted sign table, the tiling criterion and the rank theorems listed below. [Corollary 6.5.2](Diaconu/Rational/TilingNumbers.lean) · [The geometry](Diaconu/Rational/TilingCurve.lean)
+A tiling number admits a dissection of an equilateral triangle into d times a square number of congruent triangles. In part (i) the rank-zero converse gives nonzero central values. In part (ii) Kolyvagin’s theorem gives a lower density of at least 7/24 for non-tiling numbers. Part (iii) also uses rank-one twist density for this curve and gives the exact tiling density 17/24. These deductions use the quoted sign table, the tiling criterion and the rank theorems listed below. [Corollary 6.5.2](Diaconu/Rational/TilingNumbers.lean) · [The geometry](Diaconu/Rational/TilingCurve.lean)
 
 <details>
 <summary>Lean statements</summary>
@@ -695,7 +696,11 @@ points of order two have x-coordinates 0, 1 and −1. In Lean these are
 5. **Toric periods.** The elliptic nonvanishing theorem feeds three cited automorphic implications. AP’s Theorem 1.4 and Lemma 10.1 say “inert”. Their proof at the distinguished place invokes Lemma 10.5, formulated for a quadratic field extension. In the finite, split-quaternion case Lean applies the odd-residue-characteristic and supercuspidality conditions also when that quadratic field is ramified, following George’s ruling. In the classical elliptic application over ℚ the real place can serve as the distinguished place. The split real transfer is discrete series of weight two, and the division case has compact norm-one group. Lean proves that square-integrability at the real place suffices. Identifying the classical real representation remains an external step. [Weight two at infinity, Humphries, Example 5.2](https://doi.org/10.1017/S1474748024000227) · [Real unit quaternions](https://link.springer.com/chapter/10.1007/978-3-030-56694-4_2) · [Local condition](Diaconu/Rational/ToricLocal.lean) · [AP, statement](https://www.math.iitb.ac.in/~dprasad/comp2013.pdf#page=6) · [AP, local lemma and proof](https://www.math.iitb.ac.in/~dprasad/comp2013.pdf#page=28)
 6. **Heegner points.** Positive root numbers follow from the quoted sign product and the negative sign of the original curve. Nonvanishing of the derivative times the twist value makes the prescribed height nonzero. A torsion point has height zero. The modular parametrization and evaluation on a conductor-one Heegner point belong to the arithmetic interpretation of the supplied points. [Sign and density](Diaconu/Rational/HeegnerDensity.lean) · [Trace and height](Diaconu/Rational/HeegnerPoints.lean)
 7. **Multiquadratic fields.** Each rational character factor has the same rational root number. Multiplying the completed functional equations gives positive sign over F since the degree is even. For a negative rational sign, each factor vanishes to order at least one. [Factor calculation](Diaconu/Rational/MultiquadraticFactors.lean)
-8. **Tilings.** Smith’s distribution for E controls both d and −d. For part (iii) Lean discards the exceptional d for either sign of the parameter and uses only the “both +1” part of the sign table. The paper applies the prescribed-rank theorem separately in each residue class. The cited FLPT density for odd analytic Tate–Shafarevich orders fixes the number of prime factors before taking the second limit. The limit in §6.5.1 orders the whole class by size. [Single residue class](Diaconu/Rational/TilingSeven.lean) · [Tiling theorem](Diaconu/Rational/TilingNumbers.lean)
+8. **Tilings.** Smith’s distribution for E controls both d and −d. For part (iii) Lean discards the exceptional d for either sign of the parameter and uses only the “both +1” part of the sign table. The paper applies the prescribed-rank theorem separately in each residue class. Section 6.5.1 cites FLPT’s relative limit density 0.144394… for odd analytic Tate–Shafarevich orders within the class of positive square-free d congruent to 7 modulo 24. FLPT first take the size limit with the number of prime factors fixed, then let that number grow. The result proved here is density one for simultaneous central non-vanishing in the same class, ordered by size. [Single residue class](Diaconu/Rational/TilingSeven.lean) · [Tiling theorem](Diaconu/Rational/TilingNumbers.lean)
+
+## Errata and deviations
+
+The comparison with Diaconu’s submission manuscript records **0 confirmed mathematical errata and 7 grouped differences** in hypotheses, models and proof methods. The main proofs take the cited arithmetic results as inputs. The Heegner-point application takes a trace and height formula as data, and the toric-period application uses an explicit condition at its distinguished place. [Errata and deviations](docs/ERRATA-AND-DEVIATIONS.md)
 
 ## What is trusted
 
@@ -706,7 +711,7 @@ points of order two have x-coordinates 0, 1 and −1. In Lean these are
 
 ## Building and checking
 
-You need [Lean 4](https://lean-lang.org/install/) and, for the last step, Python 3.
+Install Lean with elan and use Python 3.9 or later for the README checker. [Lean installation](https://lean-lang.org/install/)
 
 ```sh
 lake exe cache get                # download the compiled Mathlib
@@ -719,6 +724,21 @@ The toolchain is `leanprover/lean4:v4.36.0` (see [`lean-toolchain`](lean-toolcha
 is pinned to the release `v4.36.0` in [`lake-manifest.json`](lake-manifest.json). The two `lake build` commands should finish
 without errors or warnings, and the last command should end with `README.md: all Lean excerpts
 match the sources`.
+
+The Palomar submission package covers the two **relative** theorems. On Linux with
+`bubblewrap` installed, check their challenge statements against the public proofs with
+
+```sh
+lake build Challenge Solution
+lake env lake comparator
+```
+
+The challenge contains two intentional `sorry` proofs, one per theorem. The solution imports
+the proved declarations from the public library, which builds independently of the challenge.
+The comparator checks the statements and their definitions against the solution and replays
+the exported proofs with the independent kernel checker. The separate `theorem_wanted`
+declarations in `Review` describe the open goals with only the printed assumptions.
+[Palomar metadata](formalization.yaml) · [Comparator configuration](comparator.json) · [Challenge](Challenge.lean) · [Solution](Solution.lean)
 
 To ask Lean directly for the hypotheses and the axioms of the two theorems:
 
@@ -735,6 +755,12 @@ LEAN
 ```
 
 Both `#print axioms` commands report `[propext, Classical.choice, Quot.sound]`.
+
+## License
+
+The project’s code and original documentation are licensed under Apache License 2.0.
+Adrian Diaconu’s accompanying manuscript is excluded from that license.
+[License](LICENSE) · [Manuscript](paper/paper.pdf)
 
 ## Layout
 
@@ -785,13 +811,12 @@ The editions below follow the bibliography in the pinned manuscript.
 - **[FLPT]** K. Feng, Q. Liu, J. Pan and Y. Tian, *Quadratic twists of tiling number elliptic curves*, preprint (2024). [arXiv:2405.11132](https://arxiv.org/abs/2405.11132)
 - **[GZ]** B. H. Gross and D. B. Zagier, *Heegner points and derivatives of L-series*, Invent. Math. 84 (1986), 225–320.
 - **[Kol]** V. A. Kolyvagin, *Finiteness of E(ℚ) and SH(E,ℚ) for a subclass of Weil curves*, Izv. Akad. Nauk SSSR Ser. Mat. 52 (1988), 522–540. English translation, Math. USSR-Izv. 32 (1989), 523–541.
-- **[Kol2]** V. A. Kolyvagin, *The Mordell–Weil and Shafarevich–Tate groups for Weil elliptic curves*, Math. USSR-Izv. 33 (1989), 473–499. [Paper](https://doi.org/10.1070/IM1989v033n03ABEH000853)
+- **[Kol2]** V. A. Kolyvagin, *On the Mordell–Weil and Shafarevich–Tate groups for Weil elliptic curves*, Math. USSR-Izv. 33 (1989), 473–499. [Paper](https://doi.org/10.1070/IM1989v033n03ABEH000853)
 - **[Lac]** M. Laczkovich, *Rational points of some elliptic curves related to the tilings of the equilateral triangle*, Discrete Comput. Geom. 64 (2020), 985–994. [Paper](https://doi.org/10.1007/s00454-019-00143-5)
 - **[Wal1]** J.-L. Waldspurger, *Sur les valeurs de certaines fonctions L automorphes en leur centre de symétrie*, Compositio Math. 54 (1985), 173–242.
 - **[YZZ]** X. Yuan, S.-W. Zhang and W. Zhang, *The Gross–Zagier formula on Shimura curves*, Ann. of Math. Stud. 184, Princeton University Press, 2013.
 
-The paper over function fields has a repository of its own,
-[twist-nonvanishing-ff](https://github.com/georgeturcasubb/twist-nonvanishing-ff).
+The companion paper over function fields has a separate formalization.
 
 ## How this was made
 

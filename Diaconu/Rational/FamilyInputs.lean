@@ -9,7 +9,7 @@ import Diaconu.Rational.TwoDivisionField
 /-!
 # The single-curve alternatives in §§5–6
 
-Each member of a finite family chooses a hypothesis independently (lines 333–344).
+Each member of a finite family chooses a hypothesis independently in Corollary 5.2.1.
 On a geometric branch, Proposition 4.2.1 combines Smith's distribution for that
 curve with parity and the applicable rank-zero converse for its twists. On the
 analytic branch, Lemma 4.1.1 uses the rank-zero density and the two cited facts
