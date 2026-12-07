@@ -24,7 +24,12 @@ sources:
     relationship: formalizes
     id: "sha256:7ffd673d789d57984931e6956b3f2a46df9b0b7926a605812bedf0273dc8cd96"
     location: "paper/paper.pdf, Theorems 1.2.2 and 1.2.3 (page 3), §§2–5.1"
-    note: The source is the author's submission manuscript. The repository code license excludes this PDF.
+    license: Apache-2.0
+    note: >-
+      On 7 December 2026, maintainer George-Cătălin Țurcaș confirmed that Adrian Diaconu
+      approved Apache-2.0 for both PDF editions. This license permits Palomar to permanently
+      archive and publicly redistribute them with the repository and its history. The License
+      section of README.md identifies both editions by SHA-256.
 status:
   scope: >-
     The two compared declarations prove the relative forms of Theorems 1.2.2 and 1.2.3.

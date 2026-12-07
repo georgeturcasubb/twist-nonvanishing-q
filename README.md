@@ -758,9 +758,18 @@ Both `#print axioms` commands report `[propext, Classical.choice, Quot.sound]`.
 
 ## License
 
-The project’s code and original documentation are licensed under Apache License 2.0.
-Adrian Diaconu’s accompanying manuscript is excluded from that license.
-[License](LICENSE) · [Manuscript](paper/paper.pdf)
+The project’s code and original documentation are licensed under Apache License 2.0. [License](LICENSE)
+
+**Manuscript.** On 7 December 2026, maintainer George-Cătălin Țurcaș confirmed that Adrian
+Diaconu authorized both editions of his paper *Goldfeld’s conjecture implies simultaneous
+non-vanishing* to be released under the same Apache License 2.0. Under its terms, Palomar may
+copy, permanently archive, display and publicly redistribute the PDFs as part of the submitted
+repository and its history. The two licensed editions of `paper/paper.pdf` are identified below.
+
+| Edition | SHA-256 |
+| --- | --- |
+| [Submission manuscript](paper/paper.pdf) | `7ffd673d789d57984931e6956b3f2a46df9b0b7926a605812bedf0273dc8cd96` |
+| [Earlier manuscript](https://github.com/georgeturcasubb/twist-nonvanishing-q/blob/38a3c0b24b9c2e45b5d3d7a3d4f91e6622795432/paper/paper.pdf) | `450b7f06e4fab4c3b87fffce7ca4495a6f7fc447cc519acd1fb7149e635a214f` |
 
 ## Layout
 
